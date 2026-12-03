@@ -6,3 +6,5 @@ server/data/
 public/**/*.log
 *.log
 .DS_Store
+.playwright-cli/
+shots/

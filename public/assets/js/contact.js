@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const { qs, qsa, api, apiUp, toast } = window.BYWC;
+  const { qs, qsa, api, apiUp, toast, url } = window.BYWC;
 
   const form = qs("#leadForm");
   if (!form) return;
@@ -93,7 +93,7 @@
       <p class="lede">Reference <code>${id}</code>. A reply will come from a person, within one business day — usually the same day if the request is time-sensitive.</p>
       <div class="stack" style="gap:.6rem">
         <p class="muted">While you wait, these are the pages people ask us for most:</p>
-        <div class="row"><a class="btn btn--ghost btn--sm" href="/solutions">Industry solutions</a><a class="btn btn--ghost btn--sm" href="/pricing">Engagement models</a><a class="btn btn--ghost btn--sm" href="/blog">Field notes</a></div>
+        <div class="row"><a class="btn btn--ghost btn--sm" href="${url("/solutions/")}">Industry solutions</a><a class="btn btn--ghost btn--sm" href="${url("/pricing/")}">Engagement models</a><a class="btn btn--ghost btn--sm" href="${url("/blog/")}">Field notes</a></div>
       </div>`;
   }
 

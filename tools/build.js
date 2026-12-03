@@ -7,6 +7,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = join(ROOT, "src");
 const OUT = join(ROOT, "public");
 const SITE = (process.env.SITE_ORIGIN || "https://bytewave.consultancy").replace(/\/$/, "");
+const BASE = (process.env.SITE_BASE || "").replace(/\/$/, "");
 
 const PAGES = [
   {
@@ -134,11 +135,12 @@ function layout(page) {
       ROBOTS: page.robots || "index,follow",
       CSP: CSP_PUBLIC,
       TOKENS: asset("assets/css/00-tokens.css"),
-      BASE: asset("assets/css/10-base.css"),
+      BASE_CSS: asset("assets/css/10-base.css"),
       LAYOUT: asset("assets/css/20-layout.css"),
       COMPONENTS: asset("assets/css/30-components.css"),
       PAGES: asset("assets/css/40-pages.css"),
       SCRIPTS: scripts,
+      PREFIX: BASE,
       CORE: asset("assets/js/core.js"),
     }),
     fill(read(join(SRC, "partials", "header.html")), {}),
@@ -147,8 +149,8 @@ function layout(page) {
   ].join("\n");
 }
 
-function absoluteRoutes(doc) {
-  return ROUTES.reduce(
+function resolveHrefs(doc) {
+  const slashed = ROUTES.reduce(
     (d, route) =>
       d
         .split(`href="${route}"`)
@@ -159,6 +161,7 @@ function absoluteRoutes(doc) {
         .join(`href="${route}/#`),
     doc
   );
+  return BASE ? slashed.replace(/\b(href|src)="\/(?!\/)/g, `$1="${BASE}/`) : slashed;
 }
 
 const targets = [];
@@ -170,7 +173,7 @@ for (const page of PAGES) {
     page.file ?? join(OUT, page.path === "/" ? "index.html" : join(page.path.slice(1), "index.html"));
   const out = page.file ? join(OUT, page.file) : file;
   mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(out, absoluteRoutes(layout(page)) + "\n");
+  writeFileSync(out, resolveHrefs(layout(page)) + "\n");
   targets.push(out.replace(OUT + "/", ""));
 }
 
@@ -178,12 +181,13 @@ const adminOut = join(OUT, "admin", "index.html");
 mkdirSync(dirname(adminOut), { recursive: true });
 writeFileSync(
   adminOut,
-  fill(read(join(SRC, "admin.html")), {
+  resolveHrefs(fill(read(join(SRC, "admin.html")), {
     CSP: CSP_ADMIN,
     TOKENS: asset("assets/css/00-tokens.css"),
     ADMIN_CSS: asset("assets/css/50-admin.css"),
     ADMIN_JS: asset("assets/js/admin.js"),
-  }) + "\n"
+    PREFIX: BASE,
+  })) + "\n"
 );
 targets.push("admin/index.html");
 

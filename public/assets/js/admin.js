@@ -26,6 +26,9 @@
     };
   };
 
+  const BASE = (document.querySelector('meta[name="bywc-base"]')?.content || "").replace(/\/$/, "");
+  const postHref = (slug) => BASE + "/blog/post?slug=" + slug;
+
   const S = { user: null, csrf: "", cache: {} };
 
   async function req(path, { method = "GET", body } = {}) {
@@ -381,7 +384,7 @@
       <div class="toolbar" style="margin:0">
         <button class="btn btn--p" id="n-publish" type="button">${p ? "Save and publish" : "Create and publish"}</button>
         <button class="btn" id="n-draft" type="button">Save as draft</button>
-        <a class="btn" href="/blog/post?slug=${val("slug")}" target="_blank" rel="noopener">View live</a>
+        <a class="btn" href="${postHref(val("slug"))}" target="_blank" rel="noopener">View live</a>
         <button class="btn" id="n-close" type="button">Close</button>
       </div>
     </div>`;

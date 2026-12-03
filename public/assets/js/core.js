@@ -6,7 +6,9 @@
   const prefersReduced =
     matchMedia("(prefers-reduced-motion: reduce)").matches ||
     new URLSearchParams(location.search).has("nomotion");
-  const API = (window.BYWC && window.BYWC.api) || "/api";
+  const BASE = (document.querySelector('meta[name="bywc-base"]')?.content || "").replace(/\/$/, "");
+  const url = (href) => (typeof href === "string" && href.startsWith("/") ? BASE + href : href);
+  const API = (window.BYWC && window.BYWC.api) || url("/api");
 
   const mem = new Map();
   const once = (key, factory) => {
@@ -19,7 +21,7 @@
       let lastErr;
       for (let i = 0; i <= retry; i++) {
         try {
-          const res = await fetch(`/content/${path}`, {
+          const res = await fetch(url("/content/" + path), {
             cache: "no-store",
             headers: { accept: "application/json" },
           });
@@ -36,14 +38,14 @@
 
   const prefetched = new Set();
   function prefetch(href) {
-    let url;
+    let target;
     try {
-      url = new URL(href, location.href);
+      target = new URL(href, location.href);
     } catch {
       return;
     }
-    if (url.origin !== location.origin || url.hash) return;
-    const key = url.pathname + url.search;
+    if (target.origin !== location.origin || target.hash) return;
+    const key = target.pathname + target.search;
     if (prefetched.has(key) || key === location.pathname + location.search) return;
     prefetched.add(key);
     const l = document.createElement("link");
@@ -74,7 +76,7 @@
     "/security",
   ];
   function warm() {
-    const go = () => WARM.slice(0, 6).forEach(prefetch);
+    const go = () => WARM.slice(0, 6).forEach((r) => prefetch(url(r)));
     "requestIdleCallback" in window ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 1400);
   }
 
@@ -330,5 +332,7 @@
     csrf,
     setCsrf,
     prefersReduced,
+    url,
+    base: BASE,
   });
 })();
