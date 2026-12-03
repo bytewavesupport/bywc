@@ -32,13 +32,21 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --no-audit --no-fund
+      - name: Build and test at the repository default base
+        run: |
+          npm run build
+          npm test
       - id: pages
         uses: actions/configure-pages@v5
-      - run: npm run build
+      - name: Rebuild for the Pages base path
+        run: npm run build
         env:
           SITE_BASE: ${{ steps.pages.outputs.base_path }}
           SITE_ORIGIN: ${{ vars.SITE_ORIGIN }}
-      - run: npm test
+      - name: Confirm the deployed build carries the Pages base path
+        run: |
+          grep -q 'name="bywc-base" content="${{ steps.pages.outputs.base_path }}"' public/index.html
+          grep -q 'href="${{ steps.pages.outputs.base_path }}/assets/css/00-tokens.css?v=' public/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
