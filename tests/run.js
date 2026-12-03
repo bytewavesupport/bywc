@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const suites = ["sanitize.js", "config.js", "api.js", "two-factor.js", "render.js", "interact.js"].filter(
+const suites = ["sanitize.js", "config.js", "api.js", "two-factor.js", "layout.js", "render.js", "interact.js"].filter(
   (f) => readdirSync(HERE).includes(f)
 );
 let failed = [];
