@@ -1,0 +1,238 @@
+<section class="page-head">
+  <div class="wrap">
+    <p class="breadcrumbs">
+      <a href="/">BYWC</a>
+      / Security
+    </p>
+    <p class="eyebrow">Security &amp; data handling</p>
+    <h1 class="display">Because we touch other people’s systems, we hold ourselves to the boring standard.</h1>
+    <p class="lede">
+      This page describes how BYWC handles credentials, protected data and client infrastructure — on client engagements and on this
+      website. If something is missing, ask; we answer control questions in writing, usually within a day.
+    </p>
+    <div class="page-head__aside">
+      <span class="chip chip--mint">Client-side secrets stay client-side</span>
+      <span class="chip">Least privilege by default</span>
+      <span class="chip">Handover test on every engagement</span>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap split split--7-5">
+    <div>
+      <p class="eyebrow">Credentials</p>
+      <h2 class="h2">We use your vault, not ours.</h2>
+      <p class="muted">
+        Where a client has a secret store, that is where credentials live — AWS Secrets Manager, Azure Key Vault, GCP Secret Manager,
+        HashiCorp Vault or an on-prem equivalent. The automation reads a short-lived credential at execution time. Where none exists, we
+        stand one up in your account as part of the build rather than keeping keys in a workflow definition.
+      </p>
+      <ul class="check-grid" style="margin-top: 1.2rem">
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+          <span>No credentials in workflow JSON, git, chat logs, tickets or our own admin panel.</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+          <span>Per-environment identity — dev, staging and production never share a service account.</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+          <span>Scoped to the minimum the workflow can survive; every unavoidable grant is written down with a justification.</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+          <span>Rotation dates are data, not memory: expiry is alerted at 30, 14 and 3 days.</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+          <span>Dual-key rotation so a credential swap never causes an outage.</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+          <span>Log-layer redaction: secrets and card numbers are masked before they reach a dashboard.</span>
+        </li>
+      </ul>
+    </div>
+    <div class="card stack">
+      <p class="eyebrow no-rule">Admin portal — this website</p>
+      <ul class="card__list card__list--check">
+        <li>Access limited to a named allowlist you control</li>
+        <li>Google OAuth (authorisation code + PKCE) or one-time code by email/SMS</li>
+        <li>Mutual verification required: both factors on a fresh session</li>
+        <li>Session token is random, server-side hashed, idle-expiring, never readable by JavaScript</li>
+        <li>Rate limits, attempt lockout and full login audit trail</li>
+        <li>CSRF token in memory only; strict CSP with no third-party scripts</li>
+      </ul>
+      <p class="dim">
+        The portal’s source and deployment notes live in our internal handbook; the controls above are the ones a client assessor usually
+        asks about.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section section--surface">
+  <div class="wrap">
+    <p class="eyebrow">Data classes and handling</p>
+    <h2 class="h2">What we hold, where it sits, and how long.</h2>
+    <table class="spec-table" style="margin-top: 1.5rem">
+      <thead>
+        <tr>
+          <th>Data</th>
+          <th>Location</th>
+          <th>Controls</th>
+          <th>Retention</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>PHI / clinical records</b></td>
+          <td>Client cloud only. BAA in place before any access.</td>
+          <td>Field-level access, per-workflow scoping, no storage in our systems, audit on every read/write.</td>
+          <td>Zero retention by BYWC; client policy governs their own systems.</td>
+        </tr>
+        <tr>
+          <td><b>Financial and identity documents</b></td>
+          <td>Client bucket or database, encrypted at rest, in-region.</td>
+          <td>Presigned short-lived access; no copies on laptops; sub-processors listed per contract.</td>
+          <td>As contracted; deleted at project close on request.</td>
+        </tr>
+        <tr>
+          <td><b>Website enquiry data</b></td>
+          <td>Our own server, in the client’s preferred region.</td>
+          <td>TLS only, no third-party processors, access limited to the engagement lead.</td>
+          <td>24 months, or immediately on request.</td>
+        </tr>
+        <tr>
+          <td><b>Admin account data</b></td>
+          <td>Our own server: name, email/phone, role, session hashes, login audit log.</td>
+          <td>Allowlist-gated, OTP hashes salted, tokens hashed, no password material.</td>
+          <td>Removed on request, and automatically after 12 months of non-membership.</td>
+        </tr>
+        <tr>
+          <td><b>Model provider traffic</b></td>
+          <td>Configured per engagement — client’s own key, self-hosted model, or zero-retention API.</td>
+          <td>No training on client data, ever. De-identification before any third-party call where feasible.</td>
+          <td>Provider-dependent, documented per project.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap split">
+    <div>
+      <p class="eyebrow">Operating practice</p>
+      <h2 class="h2">The controls behind the pitch.</h2>
+      <div class="feature-row">
+        <span class="num">IAM</span>
+        <div>
+          <h3 class="h4">Named accounts, MFA everywhere, quarterly access review</h3>
+          <p>
+            No shared logins at BYWC or in client systems. Every human account requires a second factor; every machine identity uses
+            short-lived credentials. Access reviews are run as a scheduled workflow, because we are the automation company and it would be
+            embarrassing otherwise.
+          </p>
+        </div>
+      </div>
+      <div class="feature-row">
+        <span class="num">DEV</span>
+        <div>
+          <h3 class="h4">Dependency and secret scanning in CI</h3>
+          <p>
+            Pinned lockfiles, automated updates behind tests, secret scanning on every push, and container images built from minimal bases.
+            Two engineers review anything that touches production credentials.
+          </p>
+        </div>
+      </div>
+      <div class="feature-row">
+        <span class="num">OPS</span>
+        <div>
+          <h3 class="h4">Incident response that has been rehearsed</h3>
+          <p>
+            Written plan, named roles, 60-minute acknowledgement target for a suspected breach, and a client notification commitment
+            measured in hours rather than weeks. Restore drills run quarterly; the last one took 41 minutes to full recovery of the
+            automation stack.
+          </p>
+        </div>
+      </div>
+      <div class="feature-row">
+        <span class="num">HUM</span>
+        <div>
+          <h3 class="h4">Background checks and signed confidentiality</h3>
+          <p>
+            Everyone who reaches a client environment is screened and contracted, including contractors. Security training is annual and
+            practical — phishing simulation results are shared with the whole team.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="card stack">
+      <p class="eyebrow no-rule">Framework alignment</p>
+      <ul class="card__list">
+        <li>
+          <b>HIPAA Security Rule</b>
+          — §164.308/310/312/314 mapped per workflow; BAA provided
+        </li>
+        <li>
+          <b>GDPR</b>
+          — Art. 28 processor terms, DPA per engagement, EU-region hosting available, DSAR path in 30 days
+        </li>
+        <li>
+          <b>SOC 2 Type II</b>
+          — evidence collection support; our own report available under NDA
+        </li>
+        <li>
+          <b>ISO 27001</b>
+          — control set mirrored; certification of the consultancy is planned, not claimed
+        </li>
+        <li>
+          <b>PCI DSS</b>
+          — avoided by design: tokenised payments only, card data never in a workflow
+        </li>
+      </ul>
+      <p class="notice notice--warn">
+        We state alignment, not certificates we do not hold. Where a framework requires a formal audit, that is your assessor’s job and we
+        will prepare the artefacts.
+      </p>
+      <p class="eyebrow no-rule">Disclosure policy</p>
+      <p class="muted">
+        Found something in our own systems? Write to
+        <a class="link-arrow" href="mailto:security@bytewave.consultancy">security@bytewave.consultancy</a>
+        . We acknowledge within one business day, ask for 7 days before public disclosure, and will not pursue good-faith research.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section section--surface">
+  <div class="wrap">
+    <div class="cta-band">
+      <p class="eyebrow">Vendor assessment</p>
+      <h2 class="h2">Send us your questionnaire early.</h2>
+      <p class="lede">
+        Security reviews are part of the work, not an obstacle to it. We answer 300-question spreadsheets, join your assessor’s call, and
+        put the completed artefacts in your repository.
+      </p>
+      <div class="row">
+        <a class="btn btn--primary btn--lg" href="/contact">Request our security pack</a>
+        <a class="btn btn--ghost btn--lg" href="/privacy">Browser data policy</a>
+      </div>
+    </div>
+  </div>
+</section>

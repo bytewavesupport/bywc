@@ -1,0 +1,27 @@
+{
+  "name": "bywc",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ByteWave Consultancy — website, content store and admin portal",
+  "type": "module",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "build": "node tools/build.js && node tools/sitemap.js",
+    "serve": "PORT=3000 SITE_ORIGIN=http://localhost:3000 AUTH_DEV_ECHO=response node server/index.js",
+    "secret": "node tools/secret.js",
+    "test": "node tests/run.js",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "nodemailer": "^6.9.16"
+  },
+  "devDependencies": {
+    "prettier": "^3.0.0"
+  }
+}

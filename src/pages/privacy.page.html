@@ -1,0 +1,146 @@
+<section class="page-head">
+  <div class="wrap">
+    <p class="breadcrumbs">
+      <a href="/">BYWC</a>
+      / Privacy
+    </p>
+    <p class="eyebrow">Privacy posture</p>
+    <h1 class="display">This website stores nothing on your device.</h1>
+    <p class="lede">
+      Written as a commitment rather than a clause list: no cookies, no local or session storage, no IndexedDB, no service worker, no
+      third-party scripts, no analytics, no fonts pulled from another company’s server.
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap split split--7-5">
+    <div>
+      <p class="eyebrow">What runs in your browser</p>
+      <h2 class="h2">Everything you see comes from one origin.</h2>
+      <p class="muted">
+        The pages are static HTML, CSS and JavaScript served from our own servers. The typefaces are self-hosted. There is no tag manager,
+        no pixel, no chat widget, no session replay and no A/B framework — which is also why the first paint is fast: fewer than ten
+        requests, none of them to a third party.
+      </p>
+      <table class="spec-table" style="margin-top: 1.6rem">
+        <tbody>
+          <tr>
+            <th>Cookies set</th>
+            <td>None on public pages. The admin portal uses one session cookie, and only after you authenticate.</td>
+          </tr>
+          <tr>
+            <th>localStorage / sessionStorage</th>
+            <td>Never used. Not for theme, not for language, not for search history.</td>
+          </tr>
+          <tr>
+            <th>IndexedDB / Cache API</th>
+            <td>Not used. No service worker is registered, so nothing persists between visits.</td>
+          </tr>
+          <tr>
+            <th>Third-party requests</th>
+            <td>None. Content Security Policy forbids script and style sources other than our own origin.</td>
+          </tr>
+          <tr>
+            <th>Analytics &amp; consent banners</th>
+            <td>None, therefore none. Visitor counts, if we need them, come from server request logs, uncorrelated and rotated weekly.</td>
+          </tr>
+          <tr>
+            <th>Fingerprinting</th>
+            <td>Not performed. No canvas, font or device probing of any kind.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="muted" style="margin-top: 1.4rem">
+        Search terms and filters on the blog are kept in the address bar, not on your machine. That means a filtered view is shareable and
+        bookmarkeable, and it disappears when you leave; it also means the site cannot remember you, which is the point.
+      </p>
+    </div>
+    <aside class="card stack">
+      <p class="eyebrow no-rule">CSP, verbatim</p>
+      <code style="white-space: pre-wrap">
+        default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self';
+        form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+      </code>
+      <p class="dim">
+        Inline styles are permitted so SVG can carry presentation attributes; inline and remote scripts are not, which is the line that
+        matters.
+      </p>
+      <p class="eyebrow no-rule">Performance without caching your data</p>
+      <p class="muted">
+        Speed comes from small files, self-hosted fonts, hover-time prefetching and long-lived HTTP caching of static assets — server-side
+        caching, not a copy stored on your device. Content JSON is fetched with
+        <code>no-store</code>
+        , so admin edits are visible on the next reload for everyone at once.
+      </p>
+    </aside>
+  </div>
+</section>
+
+<section class="section section--surface">
+  <div class="wrap split">
+    <div>
+      <p class="eyebrow">Personal data we do handle</p>
+      <h2 class="h2">Three places, each with a reason.</h2>
+      <div class="feature-row">
+        <span class="num">1</span>
+        <div>
+          <h3 class="h4">Enquiries you send us</h3>
+          <p>
+            Name, email, optional phone and organisation, plus your message. Stored on our own server to answer you and to reference later.
+            Not shared, not sold, not used for marketing unless you ask to hear about future notes.
+          </p>
+        </div>
+      </div>
+      <div class="feature-row">
+        <span class="num">2</span>
+        <div>
+          <h3 class="h4">Engagement records</h3>
+          <p>
+            Contracts, project artefacts and any data you place with us under a DPA or BAA. Governed by the agreement, not by this page, and
+            returned or destroyed at the end with written confirmation.
+          </p>
+        </div>
+      </div>
+      <div class="feature-row">
+        <span class="num">3</span>
+        <div>
+          <h3 class="h4">Admin portal accounts</h3>
+          <p>
+            For the people added to the allowlist: name, email, phone if enabled, role, hashed session records, one-time-code hashes, and a
+            login audit log. No passwords are ever stored — authentication is OAuth or OTP.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="card stack">
+      <p class="eyebrow no-rule">Your rights, plainly</p>
+      <ul class="card__list card__list--check">
+        <li>Ask what we hold about you — answered within 30 days, free</li>
+        <li>Ask for correction or deletion — done, with confirmation in writing</li>
+        <li>Object to processing, or ask for it to be paused</li>
+        <li>Complain to your supervisory authority; we will not make that harder</li>
+      </ul>
+      <p class="eyebrow no-rule">Controller &amp; contact</p>
+      <p class="muted">
+        ByteWave Consultancy ·
+        <a class="link-arrow" href="mailto:privacy@bytewave.consultancy">privacy@bytewave.consultancy</a>
+        · EU representative on request for public-sector engagements.
+      </p>
+      <p class="eyebrow no-rule">Hosting</p>
+      <p class="muted">
+        Own infrastructure, region selected per engagement. Email OTP via a contracted SMTP relay; SMS OTP via a contracted carrier. Both
+        are processors under written terms and never see more than the destination address and the code.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <p class="dim">
+      Last updated November 2026. This page changes when the facts change — if we add a processor, a region or a retention rule, it appears
+      here first.
+    </p>
+  </div>
+</section>

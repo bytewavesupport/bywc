@@ -1,0 +1,242 @@
+<section class="page-head">
+  <div class="wrap">
+    <p class="breadcrumbs"><a href="/">BYWC</a> / Solutions</p>
+    <p class="eyebrow">Reference automations by operating environment</p>
+    <h1 class="display">Compliance-shaped automation for six industries that run on handoffs.</h1>
+    <p class="lede">Each entry below is a pattern we have shipped, with the constraints that shaped it. Not a promise about your numbers — an audit is where those come from.</p>
+    <div class="page-head__aside">
+      <span class="chip chip--ember">PHI handled with BAAs</span>
+      <span class="chip">Fair-housing aware</span>
+      <span class="chip">EDI &amp; legacy bridges</span>
+      <span class="chip">Audit evidence as a by-product</span>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap" data-tabs>
+    <div class="tabs" role="tablist" aria-label="Industry">
+      <button class="tab" role="tab" data-tab="healthcare" aria-selected="true">Healthcare</button>
+      <button class="tab" role="tab" data-tab="real-estate" aria-selected="false">Real estate</button>
+      <button class="tab" role="tab" data-tab="logistics" aria-selected="false">Logistics</button>
+      <button class="tab" role="tab" data-tab="fintech" aria-selected="false">Fintech</button>
+      <button class="tab" role="tab" data-tab="ecommerce" aria-selected="false">Retail</button>
+      <button class="tab" role="tab" data-tab="public" aria-selected="false">Public</button>
+    </div>
+
+    <div class="panel" data-panel="healthcare" id="healthcare">
+      <div class="split split--7-5 section--tight">
+        <div class="stack">
+          <h2 class="h2">Clinics, allied health and care delivery</h2>
+          <p class="lede">Front-office load in most practices is coordination labour: chasing confirmations, re-keying referrals, and proving a message actually reached the patient. Automating it changes staffing math, and it has to be done inside consent, retention and access rules that leave no room for improvisation.</p>
+          <div class="feature-row"><span class="num">RX</span><div><h3 class="h4">Referral &amp; fax intake</h3><p>Inbound PDFs and images classified, patient-matched and written as FHIR resources, with a coordinator reviewing only the fields the model is unsure about. Everything else carries the source document reference so the record can be defended.</p></div></div>
+          <div class="feature-row"><span class="num">APPT</span><div><h3 class="h4">Scheduling, reminders, no-show recovery</h3><p>Multi-channel confirmations, reschedule without phone contact, waitlist backfill from a ranked queue, and interpreter or transport flags surfaced at booking rather than at arrival.</p></div></div>
+          <div class="feature-row"><span class="num">AUTH</span><div><h3 class="h4">Prior authorisation</h3><p>Document assembly from the chart, payer portal status pulls where APIs are absent, deadline tracking and a follow-up queue that stops a nurse from babysitting eleven tabs.</p></div></div>
+          <div class="feature-row"><span class="num">BILL</span><div><h3 class="h4">Claims follow-up</h3><p>Denial triage by reason code, corrected claim routing, and reconciliation of remittance against what the practice-management system thinks was billed.</p></div></div>
+          <div class="feature-row"><span class="num">RPM</span><div><h3 class="h4">Post-discharge follow-up</h3><p>Patient-reported outcomes collected on schedule, escalation thresholds honoured, care-team summaries written automatically into the note.</p></div></div>
+        </div>
+        <aside class="card stack">
+          <p class="eyebrow no-rule">Constraints we design around</p>
+          <ul class="card__list card__list--check">
+            <li>PHI never leaves your cloud, and our BAA covers every component</li>
+            <li>Per-field access scoping for agents; no “admin” service accounts</li>
+            <li>Immutable audit log: actor, purpose, source, output, reviewer</li>
+            <li>Retention and deletion honoured, including in backups</li>
+            <li>Break-glass manual path documented and tested</li>
+            <li>HIPAA Security Rule §164.312 controls mapped per workflow</li>
+          </ul>
+          <p class="eyebrow no-rule">Seen on live builds</p>
+          <div class="sol-card__metrics">
+            <div><b>71%</b><span>re-keying removed</span></div>
+            <div><b>−38%</b><span>no-show rate</span></div>
+            <div><b>31 min</b><span>saved per intake</span></div>
+          </div>
+          <a class="link-arrow" href="/contact">Request a healthcare workflow map
+            <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h9M8 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></a>
+        </aside>
+      </div>
+    </div>
+
+    <div class="panel" data-panel="real-estate" id="real-estate" hidden>
+      <div class="split split--7-5 section--tight">
+        <div class="stack">
+          <h2 class="h2">Brokerages, portfolios and proptech</h2>
+          <p class="lede">Two currencies in property: minutes and documents. Speed to lead decides whether you get the appraisal, and tenancy paperwork decides whether you get sued. Both are automatable without removing the agent from the relationship.</p>
+          <div class="feature-row"><span class="num">LEAD</span><div><h3 class="h4">Speed-to-lead pipeline</h3><p>Portal and website enquiries de-duplicated, enriched, scored against portfolio fit, assigned with an SLA clock, and greeted with something specific enough to feel like a person wrote it.</p></div></div>
+          <div class="feature-row"><span class="num">LIST</span><div><h3 class="h4">Listing operations</h3><p>Copy generation with compliance checks, photo and floorplan QC, syndication with drift detection across portals, auction and open-home calendars kept in one source.</p></div></div>
+          <div class="feature-row"><span class="num">TEN</span><div><h3 class="h4">Application and tenancy</h3><p>Document collection, identity and reference verification nudges, lease assembly, e-sign routing and state-specific disclosure packets generated at the right step.</p></div></div>
+          <div class="feature-row"><span class="num">MAINT</span><div><h3 class="h4">Maintenance triage</h3><p>Tenant reports classified by urgency and statutory response window, vendor dispatched with scope attached, tenant updated in their own channel until closure.</p></div></div>
+          <div class="feature-row"><span class="num">RENT</span><div><h3 class="h4">Rent, arrears and renewals</h3><p>Arrears sequences that escalate politely but predictably, renewal windows flagged with market data, owner statements assembled from live ledgers.</p></div></div>
+        </div>
+        <aside class="card stack">
+          <p class="eyebrow no-rule">Constraints we design around</p>
+          <ul class="card__list card__list--check">
+            <li>Consent-to-contact and suppression checked inside every send</li>
+            <li>Fair-housing language screening on agent-authored text, review not silent block</li>
+            <li>State/province disclosure requirements generated, not assumed</li>
+            <li>Trust-account and ledger changes made only through audited steps</li>
+            <li>Full message history retained per jurisdiction rules</li>
+          </ul>
+          <p class="eyebrow no-rule">Seen on live builds</p>
+          <div class="sol-card__metrics">
+            <div><b>90 sec</b><span>median first touch</span></div>
+            <div><b>2.4×</b><span>qualified response rate</span></div>
+            <div><b>−54%</b><span>“no one called back” complaints</span></div>
+          </div>
+          <a class="link-arrow" href="/contact">Map a lead pipeline with us
+            <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h9M8 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></a>
+        </aside>
+      </div>
+    </div>
+
+    <div class="panel" data-panel="logistics" id="logistics" hidden>
+      <div class="split split--7-5 section--tight">
+        <div class="stack">
+          <h2 class="h2">3PL, freight and supply chain</h2>
+          <p class="lede">Exception management is the actual job. Everything else is a happy path that runs itself; the value is in how fast a delay, a shortage or a damaged pallet becomes an owned task with a timestamp and a trail.</p>
+          <div class="feature-row"><span class="num">DOC</span><div><h3 class="h4">Document extraction</h3><p>POs, BOLs, customs paperwork, invoices and PODs read from PDF, photo or email — matched against the order and pushed to the ERP with confidence, mismatch flags included.</p></div></div>
+          <div class="feature-row"><span class="num">EDI</span><div><h3 class="h4">EDI &amp; carrier bridges</h3><p>X12 204/214/215 flows, API-poor carrier portals, email-update parsing and a normalised event model so your TMS stops depending on six vendors’ whims.</p></div></div>
+          <div class="feature-row"><span class="num">EXC</span><div><h3 class="h4">Exception queues</h3><p>Late, short, damaged or refused consignments surfaced by owner and age, with customer notifications generated from the same record.</p></div></div>
+          <div class="feature-row"><span class="num">INV</span><div><h3 class="h4">Inventory &amp; replenishment</h3><p>Cross-system stock reconciliation, reorder triggers with supplier acknowledgement tracking, variance reports that name the discrepancy and its cause.</p></div></div>
+          <div class="feature-row"><span class="num">COST</span><div><h3 class="h4">Freight billing &amp; landed cost</h3><p>Carrier invoice audit against contracted rates and accessorial rules, dispute packs assembled, landed cost re-computed nightly into margin views.</p></div></div>
+        </div>
+        <aside class="card stack">
+          <p class="eyebrow no-rule">Constraints we design around</p>
+          <ul class="card__list card__list--check">
+            <li>Partner connectivity that predates APIs — fax, email, FTP, EDI VANs</li>
+            <li>Timezone and cut-off correctness on carrier event timestamps</li>
+            <li>Dollar and unit rounding reconciled to the pence, in writing</li>
+            <li>Driver and tenant comms on the channel they already use</li>
+            <li>Zero-trust between partner networks; no shared logins</li>
+          </ul>
+          <p class="eyebrow no-rule">Seen on live builds</p>
+          <div class="sol-card__metrics">
+            <div><b>1,900</b><span>documents/mo</span></div>
+            <div><b>99.4%</b><span>extraction accuracy</span></div>
+            <div><b>4.1 days</b><span>faster DSO</span></div>
+          </div>
+          <a class="link-arrow" href="/contact">Audit your document trail
+            <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h9M8 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></a>
+        </aside>
+      </div>
+    </div>
+
+    <div class="panel" data-panel="fintech" id="fintech" hidden>
+      <div class="split split--7-5 section--tight">
+        <div class="stack">
+          <h2 class="h2">Lending, payments and insurance</h2>
+          <p class="lede">In regulated operations the deliverable is not speed alone — it is speed with evidence. Every automated step writes who decided what, on which inputs, under which rule version.</p>
+          <div class="feature-row"><span class="num">KYC</span><div><h3 class="h4">Onboarding &amp; KYB</h3><p>Document collection with quality checks before submission, registry lookups, UBO assembly, risk-scored queues and expiry tracking that flags well before a relationship goes stale.</p></div></div>
+          <div class="feature-row"><span class="num">UW</span><div><h3 class="h4">Underwriting operations</h3><p>Rules engine for the mechanical 60%, AI-generated file summaries for the judgement 40%, with a reviewer sign-off that carries the model version and inputs used.</p></div></div>
+          <div class="feature-row"><span class="num">RECON</span><div><h3 class="h4">Reconciliation</h3><p>Bank files, gateway settlements and ledger entries matched with a dispute trail, and break reports that say which transaction is missing rather than that something is off.</p></div></div>
+          <div class="feature-row"><span class="num">FNOL</span><div><h3 class="h4">Claims &amp; FNOL</h3><p>First notice captured from any channel, triaged by severity and policy, evidence chased on schedule, status visible to the claimant without a phone call.</p></div></div>
+          <div class="feature-row"><span class="num">RPT</span><div><h3 class="h4">Regulatory reporting</h3><p>Submission packs assembled from source records with reconciliation proofs, version-controlled templates and a change log your auditor can follow.</p></div></div>
+        </div>
+        <aside class="card stack">
+          <p class="eyebrow no-rule">Constraints we design around</p>
+          <ul class="card__list card__list--check">
+            <li>Decision rules versioned; no silent changes to an approved model</li>
+            <li>Four-eyes controls automated but never bypassed</li>
+            <li>Explainability kept at the field level for adverse decisions</li>
+            <li>Data residency per jurisdiction; EU-region defaults on request</li>
+            <li>Full replay: given an execution ID, we can rebuild what happened</li>
+          </ul>
+          <p class="eyebrow no-rule">Seen on live builds</p>
+          <div class="sol-card__metrics">
+            <div><b>63%</b><span>shorter TAT/file</span></div>
+            <div><b>100%</b><span>decision audit coverage</span></div>
+            <div><b>12 hrs</b><span>analyst time back/week</span></div>
+          </div>
+          <a class="link-arrow" href="/security">How we handle sensitive data
+            <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h9M8 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></a>
+        </aside>
+      </div>
+    </div>
+
+    <div class="panel" data-panel="ecommerce" id="ecommerce" hidden>
+      <div class="split split--7-5 section--tight">
+        <div class="stack">
+          <h2 class="h2">Retail, e-commerce and D2C brands</h2>
+          <p class="lede">Catalogue truth, order flow, and support volume. The automations that pay are the ones that remove re-entry between commerce, warehouse and finance — where an inventory number currently lives in four places and agrees with none of them.</p>
+          <div class="feature-row"><span class="num">CAT</span><div><h3 class="h4">Catalogue &amp; feed operations</h3><p>PIM-to-channel sync, image and spec enrichment, rule-based taxonomy, market feeds ready for Google, Amazon and TikTok without a Friday evening of spreadsheet surgery.</p></div></div>
+          <div class="feature-row"><span class="num">ORD</span><div><h3 class="h4">Order exception handling</h3><p>Address validation, fraud-hold triage, backorder and split-shipment comms, and cancellations that stop the warehouse rather than apologising afterwards.</p></div></div>
+          <div class="feature-row"><span class="num">RET</span><div><h3 class="h4">Returns &amp; refund policy</h3><p>RMA generation with condition classification from customer photos, refund decisioning inside policy limits, and the rest queued for a human with the evidence attached.</p></div></div>
+          <div class="feature-row"><span class="num">CX</span><div><h3 class="h4">Support deflection that is measured</h3><p>Order-context answers from live systems, escalation with full history, and reporting on which deflections later turned into repeat contacts, so you stop shipping confident wrong answers.</p></div></div>
+          <div class="feature-row"><span class="num">REV</span><div><h3 class="h4">Reviews, retention and ops reporting</h3><p>Post-purchase review asks, negative-sentiment routing to a named person, and daily trading dashboards replacing the hand-built one.</p></div></div>
+        </div>
+        <aside class="card stack">
+          <p class="eyebrow no-rule">Constraints we design around</p>
+          <ul class="card__list card__list--check">
+            <li>Card data never touches the workflow — gateway tokens only</li>
+            <li>Channel API rate limits and 14-day reconciliation windows respected</li>
+            <li>Multilingual catalogue rules with a human review gate</li>
+            <li>WMS and accounting cut-offs protected</li>
+            <li>Marketing consent honoured across regions</li>
+          </ul>
+          <p class="eyebrow no-rule">Seen on live builds</p>
+          <div class="sol-card__metrics">
+            <div><b>−41%</b><span>ticket volume</span></div>
+            <div><b>3.5 hrs</b><span>daily ops meeting saved</span></div>
+            <div><b>98.8%</b><span>feed acceptance</span></div>
+          </div>
+          <a class="link-arrow" href="/work">See a retail automation</a>
+        </aside>
+      </div>
+    </div>
+
+    <div class="panel" data-panel="public" id="public" hidden>
+      <div class="split split--7-5 section--tight">
+        <div class="stack">
+          <h2 class="h2">Public sector, education and non-profits</h2>
+          <p class="lede">Case backlogs, FOI and SAR deadlines, and reporting obligations that consume the same handful of people every single month. Automation here has to be explainable, accessible and procurement-friendly.</p>
+          <div class="feature-row"><span class="num">CASE</span><div><h3 class="h4">Case intake &amp; routing</h3><p>Requests from portal, email or counter triaged into one queue, acknowledged against statutory response windows, and distributed by workload rather than by who notices first.</p></div></div>
+          <div class="feature-row"><span class="num">FOI</span><div><h3 class="h4">Disclosure deadlines</h3><p>FOI, SAR and records requests tracked with clock escalation, redaction assistance, and a defensible log of what was disclosed and why.</p></div></div>
+          <div class="feature-row"><span class="num">ADM</span><div><h3 class="h4">Admissions &amp; enrolment</h3><p>Application completeness checks, document chasing that stops a term-counsellor doing it manually, conditional-offer assembly and interview scheduling.</p></div></div>
+          <div class="feature-row"><span class="num">GRANT</span><div><h3 class="h4">Grants, tenders, reporting</h3><p>Funder report drafts generated from live programme data, eligibility pre-screening, deadline calendars and evidence packs kept current automatically.</p></div></div>
+          <div class="feature-row"><span class="num">ACC</span><div><h3 class="h4">Accessibility as a requirement</h3><p>Every interface we deliver to a public body is WCAG 2.2 AA tested — keyboard paths, contrast, focus order, and screen-reader labels written into the acceptance criteria.</p></div></div>
+        </div>
+        <aside class="card stack">
+          <p class="eyebrow no-rule">Constraints we design around</p>
+          <ul class="card__list card__list--check">
+            <li>Data residency and on-prem options, including air-gapped runs</li>
+            <li>Procurement paperwork prepped: framework responses, security questions</li>
+            <li>No personal data in third-party model providers unless agreed in writing</li>
+            <li>Union and role-boundary consultation built into the timeline</li>
+            <li>Open standards and exportable artefacts only</li>
+          </ul>
+          <p class="eyebrow no-rule">Seen on live builds</p>
+          <div class="sol-card__metrics">
+            <div><b>−28 days</b><span>median case age</span></div>
+            <div><b>100%</b><span>statutory deadlines met</span></div>
+            <div><b>AA</b><span>WCAG 2.2 verified</span></div>
+          </div>
+          <a class="link-arrow" href="/contact">Talk to us about a pilot</a>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--surface">
+  <div class="wrap">
+    <div class="sec-head"><p class="eyebrow">Cross-industry patterns</p><h2 class="h2">Different vocabulary, same four engines.</h2></div>
+    <div class="grid grid-4">
+      <div class="card card--hover reveal"><span class="card__ico">⌁</span><h3>Intake normaliser</h3><p>Whatever channel a request arrives on — portal, fax, email, WhatsApp, EDI — it becomes one structured record with an identity and a timestamp.</p></div>
+      <div class="card card--hover reveal" data-delay="1"><span class="card__ico">✦</span><h3>Classifier with confidence</h3><p>Rules for what is certain, a model for what is merely predictable, and a human for what is genuinely ambiguous. Every decision keeps its evidence.</p></div>
+      <div class="card card--hover reveal" data-delay="2"><span class="card__ico">⇄</span><h3>Owner &amp; SLA binding</h3><p>Nothing is “in the system” without a person accountable, a clock running and an escalation that is polite but unavoidable.</p></div>
+      <div class="card card--hover reveal" data-delay="3"><span class="card__ico">▤</span><h3>Replayable audit trail</h3><p>Given an execution ID, we can show you every input, output, decision and notification — which is what turns an automation into an asset an auditor accepts.</p></div>
+    </div>
+    <p class="dim" style="margin-top:1.6rem">The same four engines account for about 70% of what we build. Which is why the second workflow on a platform usually costs a fraction of the first.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="cta-band">
+      <p class="eyebrow">Not listed?</p>
+      <h2 class="h2">Manufacturing, legal, hospitality, energy, universities — we have worked in all of them.</h2>
+      <p class="lede">If your industry is not above, describe the process rather than the sector. That is usually enough to tell both of us whether this is work we do well.</p>
+      <div class="row"><a class="btn btn--primary btn--lg" href="/contact">Describe your process</a><a class="btn btn--quiet btn--lg" href="/services">How we work</a></div>
+    </div>
+  </div>
+</section>

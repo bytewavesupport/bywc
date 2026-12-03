@@ -1,0 +1,814 @@
+<section class="hero">
+  <div class="wrap hero__grid">
+    <div>
+      <p class="eyebrow">Automation &amp; development studio</p>
+      <h1 class="display" style="margin-top: 1.1rem">
+        Automate the work that happens
+        <span class="gradient-text">between</span>
+        your systems.
+      </h1>
+      <p class="hero__sub">
+        BYWC builds production automation for operations teams: AI agents that read what humans used to read, integrations that no longer
+        break on Tuesday, and platforms engineered so the next workflow takes hours, not weeks.
+      </p>
+      <div class="hero__actions">
+        <a class="btn btn--primary btn--lg" href="/contact">Book an automation audit</a>
+        <a class="btn btn--ghost btn--lg" href="/work">
+          See measured results
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3 8h9M8 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </a>
+      </div>
+      <div class="hero__trust">
+        <span>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z" stroke="currentColor" stroke-width="1.8" />
+            <path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          HIPAA-aware delivery
+        </span>
+        <span>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+          Self-hosted &amp; cloud
+        </span>
+        <span>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+          You own every credential
+        </span>
+      </div>
+    </div>
+
+    <div class="canvas" id="heroCanvas">
+      <div class="canvas__bar">
+        <span class="pip"></span>
+        <span class="pip"></span>
+        <span class="pip"></span>
+        <span class="canvas__name">patient-intake-sync.workflow.json</span>
+        <span class="canvas__live">
+          <i></i>
+          live
+        </span>
+      </div>
+      <div class="canvas__flow" id="heroFlow">
+        <svg viewBox="0 0 640 440" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="edge" x1="0" y1="0" x2="640" y2="0" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#4DD8FF" stop-opacity=".55" />
+              <stop offset="1" stop-color="#7A5CFF" stop-opacity=".55" />
+            </linearGradient>
+            <linearGradient id="edgeHot" x1="0" y1="0" x2="640" y2="0" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#4DD8FF" />
+              <stop offset="1" stop-color="#FF7A50" />
+            </linearGradient>
+          </defs>
+          <g id="heroEdges" fill="none" stroke="url(#edge)" stroke-width="1.6"></g>
+          <g id="heroPackets"></g>
+        </svg>
+        <div class="node node--trigger" data-node="trigger" data-x="20" data-y="14">
+          <i aria-hidden="true">⌁</i>
+          <b>Web form intake</b>
+          <small>trigger</small>
+        </div>
+        <div class="node" data-node="parse" data-x="51" data-y="10">
+          <i aria-hidden="true">▤</i>
+          <b>Parse &amp; de-dupe</b>
+          <small>transform</small>
+        </div>
+        <div class="node" data-node="ai" data-x="80" data-y="27">
+          <i aria-hidden="true">✦</i>
+          <b>AI triage</b>
+          <small>llm · confidence</small>
+        </div>
+        <div class="node" data-node="ehr" data-x="52" data-y="45">
+          <i aria-hidden="true">⚕</i>
+          <b>EHR / FHIR write</b>
+          <small>http request</small>
+        </div>
+        <div class="node" data-node="route" data-x="19" data-y="57">
+          <i aria-hidden="true">⇄</i>
+          <b>Assign coordinator</b>
+          <small>router</small>
+        </div>
+        <div class="node" data-node="notify" data-x="79" data-y="64">
+          <i aria-hidden="true">✉</i>
+          <b>SMS + email confirm</b>
+          <small>notify</small>
+        </div>
+        <div class="node" data-node="audit" data-x="28" data-y="75">
+          <i aria-hidden="true">⏱</i>
+          <b>Audit log</b>
+          <small>append-only</small>
+        </div>
+        <div class="canvas__log" id="heroLog">
+          <b>exec_9f2c</b>
+          <span>queued</span>
+          <span class="ms">—</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight" aria-labelledby="stack-h">
+  <div class="wrap">
+    <p class="eyebrow" id="stack-h" style="justify-content: center; margin-bottom: 1.6rem">Wired into the stack you already run</p>
+    <div class="marquee">
+      <div class="marquee__track">
+        <span class="marquee__item">
+          <i></i>
+          Epic · Cerner · athenahealth
+        </span>
+        <span class="marquee__item">
+          <i></i>
+          HubSpot · Salesforce
+        </span>
+        <span class="marquee__item">
+          <i></i>
+          AppFolio · Yardi · Buildium
+        </span>
+        <span class="marquee__item">
+          <i></i>
+          n8n · Make · Power Automate
+        </span>
+        <span class="marquee__item">
+          <i></i>
+          Postgres · Supabase · Snowflake
+        </span>
+        <span class="marquee__item">
+          <i></i>
+          OpenAI · Anthropic · Mistral
+        </span>
+        <span class="marquee__item">
+          <i></i>
+          Twilio · WhatsApp · Telegram
+        </span>
+        <span class="marquee__item">
+          <i></i>
+          Stripe · Razorpay
+        </span>
+        <span class="marquee__item">
+          <i></i>
+          Shopify · WooCommerce
+        </span>
+        <span class="marquee__item">
+          <i></i>
+          SAP · Oracle NetSuite
+        </span>
+        <span class="marquee__item">
+          <i></i>
+          Slack · Teams · Notion
+        </span>
+        <span class="marquee__item">
+          <i></i>
+          AWS · Azure · GCP · Hetzner
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="cap-h">
+  <div class="wrap">
+    <div class="sec-head sec-head--split">
+      <div>
+        <p class="eyebrow">What we build</p>
+        <h2 class="h2" id="cap-h">Six disciplines, one delivery team.</h2>
+      </div>
+      <p class="muted">
+        Most agencies hand you a diagram. We hand you running software — with monitoring, retry logic, an owner on call, and documentation
+        your team can actually extend.
+      </p>
+    </div>
+
+    <div class="grid grid-3">
+      <a class="card card--hover card--link reveal" href="/services#automation">
+        <span class="card__ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M13 3L5 14h5l-1 7 8-11h-5z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <h3>Workflow automation</h3>
+        <p>
+          Manual handoffs replaced with deterministic pipelines — n8n, Make, Power Automate or code, chosen for the job rather than the
+          licence.
+        </p>
+        <ul class="card__list">
+          <li>Approval chains, escalation, SLA clocks</li>
+          <li>Idempotent retries and dead-letter queues</li>
+          <li>Version-controlled, exportable, portable</li>
+        </ul>
+        <span class="link-arrow">
+          Explore workflow work
+          <svg viewBox="0 0 16 16" fill="none">
+            <path d="M3 8h9M8 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </span>
+      </a>
+
+      <a class="card card--hover card--link reveal" data-delay="1" href="/services#ai">
+        <span class="card__ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <rect x="6" y="6" width="12" height="12" rx="3" stroke="currentColor" stroke-width="1.7" />
+            <path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+        </span>
+        <h3>AI agents &amp; LLM systems</h3>
+        <p>
+          Agents that read documents, classify intent, draft actions — and stop when confidence is low so a human stays in the loop where it
+          matters.
+        </p>
+        <ul class="card__list">
+          <li>RAG over your real corpus, with citations</li>
+          <li>Structured tool-calling against your APIs</li>
+          <li>Eval harness + drift monitoring before go-live</li>
+        </ul>
+        <span class="link-arrow">
+          How we ship AI safely
+          <svg viewBox="0 0 16 16" fill="none">
+            <path d="M3 8h9M8 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </span>
+      </a>
+
+      <a class="card card--hover card--link reveal" data-delay="2" href="/services#integration">
+        <span class="card__ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle cx="7" cy="7" r="3.2" stroke="currentColor" stroke-width="1.7" />
+            <circle cx="17" cy="17" r="3.2" stroke="currentColor" stroke-width="1.7" />
+            <path d="M10.2 7H14a3 3 0 013 3v4" stroke="currentColor" stroke-width="1.7" />
+          </svg>
+        </span>
+        <h3>Integrations &amp; APIs</h3>
+        <p>
+          EHR, CRM, PMS, ERP, payment gateways, SMS, and the 1998 desktop app nobody can replace. Webhooks where possible, bridges where
+          not.
+        </p>
+        <ul class="card__list">
+          <li>HL7 v2 / FHIR, EDI, CSV-by-email legacy paths</li>
+          <li>Contract tests so a vendor change can't blindside you</li>
+          <li>Rate-limit, pagination and reconciliation handled</li>
+        </ul>
+        <span class="link-arrow">
+          Integration patterns
+          <svg viewBox="0 0 16 16" fill="none">
+            <path d="M3 8h9M8 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </span>
+      </a>
+
+      <a class="card card--hover card--link reveal" href="/services#development">
+        <span class="card__ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13 5l-2 14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+        </span>
+        <h3>Platform development</h3>
+        <p>
+          Portals, internal tools and customer-facing products built API-first, so every feature you launch is automatable the day it ships.
+        </p>
+        <ul class="card__list">
+          <li>Web apps, dashboards, admin panels</li>
+          <li>SSO, RBAC, audit trails as defaults, not add-ons</li>
+          <li>Migrate-off-nothing plans for legacy builds</li>
+        </ul>
+        <span class="link-arrow">
+          Engineering standards
+          <svg viewBox="0 0 16 16" fill="none">
+            <path d="M3 8h9M8 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </span>
+      </a>
+
+      <a class="card card--hover card--link reveal" data-delay="1" href="/services#data">
+        <span class="card__ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <ellipse cx="12" cy="6" rx="7" ry="3" stroke="currentColor" stroke-width="1.7" />
+            <path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6" stroke="currentColor" stroke-width="1.7" />
+          </svg>
+        </span>
+        <h3>Data &amp; reporting</h3>
+        <p>Pipelines that land the numbers, dashboards that answer the actual question, and alerts that reach the person who can act.</p>
+        <ul class="card__list">
+          <li>ELT into Postgres, Snowflake or BigQuery</li>
+          <li>Lineage, freshness checks, incident ownership</li>
+          <li>Nightly board packs written automatically</li>
+        </ul>
+        <span class="link-arrow">
+          Data work
+          <svg viewBox="0 0 16 16" fill="none">
+            <path d="M3 8h9M8 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </span>
+      </a>
+
+      <a class="card card--hover card--link reveal" data-delay="2" href="/services#cloud">
+        <span class="card__ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path
+              d="M7 18a4 4 0 010-8 5 5 0 019.6-1.4A3.5 3.5 0 0117 18z"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </span>
+        <h3>Cloud, DevOps &amp; security</h3>
+        <p>
+          Infrastructure as code, secret handling your auditors will accept, and monitoring that tells you about the failure before your
+          clients do.
+        </p>
+        <ul class="card__list">
+          <li>SOC 2 / HIPAA / GDPR readiness support</li>
+          <li>Least-privilege access reviews and rotation</li>
+          <li>Run-book, on-call, and restore drills</li>
+        </ul>
+        <span class="link-arrow">
+          Security posture
+          <svg viewBox="0 0 16 16" fill="none">
+            <path d="M3 8h9M8 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section section--surface" aria-labelledby="ind-h">
+  <div class="wrap" data-tabs>
+    <div class="sec-head sec-head--split">
+      <div>
+        <p class="eyebrow">By operating environment</p>
+        <h2 class="h2" id="ind-h">The constraints change. The method does not.</h2>
+      </div>
+      <p class="muted">
+        Healthcare forbids what real estate requires. We work inside your rules — audit trails, retention, consent, PHI — and automate
+        within them, not around them.
+      </p>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Industries">
+      <button class="tab" role="tab" data-tab="healthcare" aria-selected="true">Healthcare</button>
+      <button class="tab" role="tab" data-tab="real-estate" aria-selected="false">Real estate</button>
+      <button class="tab" role="tab" data-tab="logistics" aria-selected="false">Logistics</button>
+      <button class="tab" role="tab" data-tab="fintech" aria-selected="false">Fintech</button>
+    </div>
+
+    <div class="panel" data-panel="healthcare">
+      <div class="split split--7-5">
+        <div class="stack">
+          <h3 class="h3">Clinics and care operations</h3>
+          <p class="muted">
+            Front-desk work is usually three jobs pretending to be one: chasing confirmations, re-keying referrals, and reconciling what the
+            EHR never received. We take the copying out of care without taking the clinician out of the loop.
+          </p>
+          <ul class="check-grid">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              </svg>
+              <span>Referral intake → structured FHIR resource, with human review on low confidence</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              </svg>
+              <span>Appointment reminders, no-show recovery and waitlist backfill over SMS, WhatsApp and voice</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              </svg>
+              <span>Prior-auth document assembly and payer follow-up queues</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              </svg>
+              <span>Consent, retention and access logging that survive an audit</span>
+            </li>
+          </ul>
+          <a class="link-arrow" href="/solutions#healthcare">
+            Healthcare solution detail
+            <svg viewBox="0 0 16 16" fill="none">
+              <path d="M3 8h9M8 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+          </a>
+        </div>
+        <div class="card">
+          <p class="eyebrow no-rule">Measured on live builds</p>
+          <div class="sol-card__metrics">
+            <div>
+              <b>71%</b>
+              <span>less front-desk re-keying</span>
+            </div>
+            <div>
+              <b>31 min</b>
+              <span>median intake time saved</span>
+            </div>
+            <div>
+              <b>0</b>
+              <span>PHI left in vendor logs</span>
+            </div>
+          </div>
+          <p class="dim">Multi-site allied-health group, 4 locations, Epic + athenahealth. Nine weeks from audit to run-state.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" data-panel="real-estate" hidden>
+      <div class="split split--7-5">
+        <div class="stack">
+          <h3 class="h3">Agencies, portfolios and proptech</h3>
+          <p class="muted">
+            Speed wins listings and tenancies. We make the first five minutes automatic — qualification, routing, portfolio match, follow-up
+            — and keep compliance evidence tidy while doing it.
+          </p>
+          <ul class="check-grid">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              </svg>
+              <span>Portal leads enriched, scored and assigned before the enquiry form cools</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              </svg>
+              <span>Listing syndication with drift detection across portals, CRM and website</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              </svg>
+              <span>AI property descriptions, compliance document generation, e-sign routing</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              </svg>
+              <span>Maintenance triage with vendor dispatch and tenant status updates</span>
+            </li>
+          </ul>
+          <a class="link-arrow" href="/solutions#real-estate">
+            Real estate solution detail
+            <svg viewBox="0 0 16 16" fill="none">
+              <path d="M3 8h9M8 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+          </a>
+        </div>
+        <div class="card">
+          <p class="eyebrow no-rule">Measured on live builds</p>
+          <div class="sol-card__metrics">
+            <div>
+              <b>2.4×</b>
+              <span>lead response rate</span>
+            </div>
+            <div>
+              <b>90 sec</b>
+              <span>median first touch</span>
+            </div>
+            <div>
+              <b>18 hrs</b>
+              <span>saved per week, per agent</span>
+            </div>
+          </div>
+          <p class="dim">Residential brokerage, 3 branches, AppFolio + HubSpot + custom CRM. Six weeks to first live workflow.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" data-panel="logistics" hidden>
+      <div class="split split--7-5">
+        <div class="stack">
+          <h3 class="h3">Freight, 3PL and supply teams</h3>
+          <p class="muted">
+            Your exceptions live in email and WhatsApp. We pull them into a queue with owners, timers and proof, so dispatch stops managing
+            inboxes.
+          </p>
+          <ul class="check-grid">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              </svg>
+              <span>PO and invoice extraction from PDF and scanned documents</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              </svg>
+              <span>EDI / CSV bridges into TMS and ERP without vendor change requests</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              </svg>
+              <span>Delivery exception alerts, POD capture, driver status broadcasts</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              </svg>
+              <span>Landed-cost and margin reconciliation runs, nightly</span>
+            </li>
+          </ul>
+          <a class="link-arrow" href="/solutions#logistics">
+            Logistics solution detail
+            <svg viewBox="0 0 16 16" fill="none">
+              <path d="M3 8h9M8 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+          </a>
+        </div>
+        <div class="card">
+          <p class="eyebrow no-rule">Measured on live builds</p>
+          <div class="sol-card__metrics">
+            <div>
+              <b>1,900</b>
+              <span>documents/mo automated</span>
+            </div>
+            <div>
+              <b>99.4%</b>
+              <span>extraction accuracy</span>
+            </div>
+            <div>
+              <b>4.1 days</b>
+              <span>faster DSO</span>
+            </div>
+          </div>
+          <p class="dim">Regional 3PL, 60k shipments/yr, SAP B1 + NetSuite. Eleven weeks across four workflows.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" data-panel="fintech" hidden>
+      <div class="split split--7-5">
+        <div class="stack">
+          <h3 class="h3">Lending, payments and insurance</h3>
+          <p class="muted">
+            Regulated work automates best when evidence is a by-product. Every step writes who saw what, when, and why the decision moved.
+          </p>
+          <ul class="check-grid">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              </svg>
+              <span>KYC/KYB document collection, verification and expiry tracking</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              </svg>
+              <span>Underwriting queues with policy rules plus AI-assisted summaries</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              </svg>
+              <span>Bank-file and gateway reconciliation with dispute trails</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              </svg>
+              <span>Claims intake, FNOL triage and status comms</span>
+            </li>
+          </ul>
+          <a class="link-arrow" href="/solutions#fintech">
+            Fintech solution detail
+            <svg viewBox="0 0 16 16" fill="none">
+              <path d="M3 8h9M8 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+          </a>
+        </div>
+        <div class="card">
+          <p class="eyebrow no-rule">Measured on live builds</p>
+          <div class="sol-card__metrics">
+            <div>
+              <b>63%</b>
+              <span>shorter TAT per file</span>
+            </div>
+            <div>
+              <b>100%</b>
+              <span>decision audit coverage</span>
+            </div>
+            <div>
+              <b>12</b>
+              <span>analyst hours back per week</span>
+            </div>
+          </div>
+          <p class="dim">SME lender, 2,400 applications/quarter. Rules engine plus document AI, self-hosted.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="proc-h">
+  <div class="wrap split split--5-7">
+    <div>
+      <p class="eyebrow">How an engagement runs</p>
+      <h2 class="h2" id="proc-h">Four stages. You see working software in the second one.</h2>
+      <p class="muted">
+        No 60-page discovery deck. We map the process with the people who do it, build the thin slice that proves the value, then widen it —
+        and we never leave without handing over the keys.
+      </p>
+      <a class="btn btn--ghost" href="/pricing">Compare engagement models</a>
+    </div>
+    <div>
+      <div class="feature-row reveal">
+        <span class="num">MAP</span>
+        <div>
+          <h3 class="h4">Automation audit</h3>
+          <p>
+            Two weeks shadowing the actual process: systems touched, handoffs, exception paths, volumes, and the compliance boundary. You
+            get a ranked backlog with effort, risk and payback per item — whether or not you hire us.
+          </p>
+        </div>
+      </div>
+      <div class="feature-row reveal">
+        <span class="num">BUILD</span>
+        <div>
+          <h3 class="h4">Thin slice to production</h3>
+          <p>
+            One workflow, end to end, in your environment with real data. Instrumented, retried, alarmed. Small enough to finish in a
+            fortnight, valuable enough to pay for itself.
+          </p>
+        </div>
+      </div>
+      <div class="feature-row reveal">
+        <span class="num">WIDEN</span>
+        <div>
+          <h3 class="h4">Roll out and change the habit</h3>
+          <p>
+            Adjacent steps automated, edge cases covered, staff trained on the exceptions instead of the happy path. Hand-off documentation
+            written while the context is still warm.
+          </p>
+        </div>
+      </div>
+      <div class="feature-row reveal">
+        <span class="num">RUN</span>
+        <div>
+          <h3 class="h4">Run-state and handover</h3>
+          <p>
+            We stay as owners or we train your team and leave — your choice, both priced up front. Monitoring, credential rotation,
+            vendor-change response and quarterly backlog review.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--surface" aria-labelledby="proof-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Proof</p>
+      <h2 class="h2" id="proof-h">Numbers we are willing to be audited on.</h2>
+    </div>
+    <div class="stats-row" style="margin-bottom: 2.6rem">
+      <div class="stat reveal">
+        <span class="stat__n">48k+</span>
+        <span class="stat__l">hours removed / yr</span>
+      </div>
+      <div class="stat reveal" data-delay="1">
+        <span class="stat__n">140</span>
+        <span class="stat__l">workflows in production</span>
+      </div>
+      <div class="stat reveal" data-delay="2">
+        <span class="stat__n">99.95%</span>
+        <span class="stat__l">execution uptime</span>
+      </div>
+      <div class="stat reveal" data-delay="3">
+        <span class="stat__n">6.4 mo</span>
+        <span class="stat__l">median payback</span>
+      </div>
+    </div>
+    <div class="grid" style="gap: 1.1rem">
+      <a class="case reveal" href="/work#clinic">
+        <div>
+          <span class="case__k">Healthcare</span>
+          <h3>A four-site allied health group stopped photocopying its own referrals</h3>
+          <p>
+            Referral PDFs arrived by fax-to-email and were retyped into two systems. BYWC reads them, writes FHIR, and flags anything the
+            model is unsure about — the coordinator now reviews exceptions only.
+          </p>
+          <div class="case__chips">
+            <span class="chip">Epic · athenahealth</span>
+            <span class="chip">FHIR R4</span>
+            <span class="chip">Document AI</span>
+            <span class="chip">Self-hosted n8n</span>
+          </div>
+        </div>
+        <div class="case__metrics">
+          <div>
+            <b>71%</b>
+            <span>re-keying removed</span>
+          </div>
+          <div>
+            <b>9 weeks</b>
+            <span>audit → run-state</span>
+          </div>
+        </div>
+      </a>
+      <a class="case reveal" href="/work#portfolio">
+        <div>
+          <span class="case__k">Real estate</span>
+          <h3>A three-branch brokerage that answered every lead in under two minutes</h3>
+          <p>
+            Portal leads were parked overnight. The new pipeline enriches, scores against portfolio fit, assigns, and starts a personalised
+            conversation while the enquiry is still warm — with compliance evidence attached.
+          </p>
+          <div class="case__chips">
+            <span class="chip">HubSpot</span>
+            <span class="chip">AppFolio</span>
+            <span class="chip">Twilio</span>
+            <span class="chip">LLM routing</span>
+          </div>
+        </div>
+        <div class="case__metrics">
+          <div>
+            <b>2.4×</b>
+            <span>lead response rate</span>
+          </div>
+          <div>
+            <b>18 hrs</b>
+            <span>per agent / week</span>
+          </div>
+        </div>
+      </a>
+    </div>
+    <p class="row" style="margin-top: 1.6rem"><a class="btn btn--ghost" href="/work">All case studies</a></p>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="voice-h">
+  <div class="wrap">
+    <div class="feature-quote reveal">
+      <p class="eyebrow">In their words</p>
+      <blockquote>
+        “We had eleven people doing a job that needed
+        <em>three of them and a workflow</em>
+        . BYWC found it in two weeks and shipped it in four.”
+      </blockquote>
+      <div class="author">
+        <span class="av" aria-hidden="true">MR</span>
+        <div>
+          <b>Marisa Reinhardt</b>
+          <span>COO · Northbank Health Group</span>
+        </div>
+      </div>
+    </div>
+    <div class="grid grid-3" style="margin-top: 2.6rem" id="homeTestimonials">
+      <div class="card skel" style="height: 210px"></div>
+      <div class="card skel" style="height: 210px"></div>
+      <div class="card skel" style="height: 210px"></div>
+    </div>
+    <p class="row" style="margin-top: 1.4rem">
+      <a class="link-arrow" href="/testimonials">
+        Read all client results
+        <svg viewBox="0 0 16 16" fill="none">
+          <path d="M3 8h9M8 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+      </a>
+    </p>
+  </div>
+</section>
+
+<section class="section section--surface" aria-labelledby="notes-h">
+  <div class="wrap">
+    <div class="sec-head sec-head--split">
+      <div>
+        <p class="eyebrow">Field notes</p>
+        <h2 class="h2" id="notes-h">What we learned building it this time.</h2>
+      </div>
+      <p><a class="btn btn--ghost" href="/blog">Browse all notes &amp; filter by topic</a></p>
+    </div>
+    <div class="grid grid-3" id="homePosts">
+      <div class="card skel" style="height: 300px"></div>
+      <div class="card skel" style="height: 300px"></div>
+      <div class="card skel" style="height: 300px"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="cta-h">
+  <div class="wrap">
+    <div class="cta-band reveal">
+      <p class="eyebrow">Next step</p>
+      <h2 class="h2" id="cta-h">Bring us your most annoying process.</h2>
+      <p class="lede">
+        Tell us what your team does manually every week. In a 45-minute call we will tell you which parts automate cleanly, which parts do
+        not, and roughly what either answer costs — before you commit to anything.
+      </p>
+      <div class="row">
+        <a class="btn btn--ember btn--lg" href="/contact">Book the audit</a>
+        <a class="btn btn--ghost btn--lg" href="/services">See what we deliver</a>
+      </div>
+      <p class="dim mono">No sales sequence. One call, one written scope, one number.</p>
+    </div>
+  </div>
+</section>

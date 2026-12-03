@@ -1,0 +1,274 @@
+<section class="page-head">
+  <div class="wrap">
+    <p class="breadcrumbs">
+      <a href="/">BYWC</a>
+      / Work
+    </p>
+    <p class="eyebrow">Selected engagements</p>
+    <h1 class="display">Six automations, with the numbers that were actually measured.</h1>
+    <p class="lede">
+      Client names are used with permission; some are anonymised under NDA. Every figure below comes from a dashboard the client can still
+      open — the method is described so you can check it, not so you have to trust it.
+    </p>
+    <div class="page-head__aside">
+      <span class="chip">9–14 week engagements</span>
+      <span class="chip">Self-hosted where required</span>
+      <span class="chip">Handover completed in every case</span>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap stack-lg">
+    <article class="case" id="clinic">
+      <div>
+        <span class="case__k">Healthcare · 4 sites · 11,000 patients/yr</span>
+        <h3>Turning referral PDFs into FHIR resources</h3>
+        <p>
+          Referrals arrived as fax-to-email PDFs of four different qualities and were retyped into two systems. BYWC built an intake
+          pipeline that classifies the document, matches the patient, writes a FHIR Bundle to the EHR, and puts only uncertain fields in
+          front of a coordinator. Two sites were on athenahealth and could not use the incumbent vendor’s integration without a seven-figure
+          project, so the pipeline runs self-hosted inside their own cloud account with a BAA over every component.
+        </p>
+        <div class="case__chips">
+          <span class="chip">Self-hosted n8n</span>
+          <span class="chip">HAPI FHIR</span>
+          <span class="chip">Document AI</span>
+          <span class="chip">Epic · athenahealth</span>
+          <span class="chip">9 weeks</span>
+        </div>
+      </div>
+      <div class="case__metrics">
+        <div>
+          <b>71%</b>
+          <span>re-keying removed</span>
+        </div>
+        <div>
+          <b>98.6%</b>
+          <span>patient match rate</span>
+        </div>
+        <div>
+          <b>14%</b>
+          <span>escalated to review</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="case" id="portfolio">
+      <div>
+        <span class="case__k">Real estate · 3 branches · 61 agents</span>
+        <h3>Answering every lead before the enquiry forgets you</h3>
+        <p>
+          Portal leads landed in a shared inbox that slept overnight. The new pipeline de-duplicates, enriches from the CRM, scores against
+          live portfolio fit, assigns on workload, and starts a personalised conversation in the buyer’s channel — with a compliance gate on
+          consent and disclosures that runs inside the same transaction as the send. The head of sales owns the scoring rules, versioned in
+          git, so changes are a pull request rather than a vendor ticket.
+        </p>
+        <div class="case__chips">
+          <span class="chip">HubSpot</span>
+          <span class="chip">AppFolio</span>
+          <span class="chip">Twilio + WhatsApp</span>
+          <span class="chip">LLM routing</span>
+          <span class="chip">6 weeks</span>
+        </div>
+      </div>
+      <div class="case__metrics">
+        <div>
+          <b>2.4×</b>
+          <span>qualified response</span>
+        </div>
+        <div>
+          <b>88 sec</b>
+          <span>median first touch</span>
+        </div>
+        <div>
+          <b>−54%</b>
+          <span>callbacks complaints</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="case" id="freight">
+      <div>
+        <span class="case__k">Logistics · 3PL · 60,000 shipments/yr</span>
+        <h3>Reading the paperwork a warehouse still types by hand</h3>
+        <p>
+          Proof-of-delivery images, carrier invoices and customer POs moved through the business as attachments. Extraction writes
+          structured records into SAP Business One with a match against the order, and anything that disagrees becomes a dispute pack with
+          the source image attached. Nightly reconciliation now finds the four percent of invoices that carriers bill incorrectly — a number
+          that paid for the engagement in its first quarter.
+        </p>
+        <div class="case__chips">
+          <span class="chip">SAP B1</span>
+          <span class="chip">X12 214</span>
+          <span class="chip">Vision extraction</span>
+          <span class="chip">Postgres + dbt</span>
+          <span class="chip">11 weeks</span>
+        </div>
+      </div>
+      <div class="case__metrics">
+        <div>
+          <b>1,900</b>
+          <span>docs/mo automated</span>
+        </div>
+        <div>
+          <b>99.4%</b>
+          <span>field accuracy</span>
+        </div>
+        <div>
+          <b>4.1 days</b>
+          <span>faster DSO</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="case" id="lender">
+      <div>
+        <span class="case__k">Fintech · SME lender · 2,400 applications/quarter</span>
+        <h3>Underwriting that explains itself</h3>
+        <p>
+          The credit policy was 90 pages of prose and one spreadsheet. BYWC modelled the mechanical rules into an explicit decision engine,
+          added document intelligence for bank statements and financials, and left the judgement calls with analysts — who now receive a
+          written summary with figures linked to their source. Every decision records rule version, inputs and reviewer, which cut
+          regulatory preparation from four months to two weeks.
+        </p>
+        <div class="case__chips">
+          <span class="chip">Rules engine</span>
+          <span class="chip">Four-eyes automation</span>
+          <span class="chip">Bank statement parsing</span>
+          <span class="chip">EU data residency</span>
+          <span class="chip">14 weeks</span>
+        </div>
+      </div>
+      <div class="case__metrics">
+        <div>
+          <b>63%</b>
+          <span>shorter TAT/file</span>
+        </div>
+        <div>
+          <b>100%</b>
+          <span>audit coverage</span>
+        </div>
+        <div>
+          <b>12 hrs</b>
+          <span>analyst time/wk</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="case" id="retail">
+      <div>
+        <span class="case__k">Retail · D2C brand · 9 SKUs → 2,400 SKUs</span>
+        <h3>A catalogue that stops needing a Friday</h3>
+        <p>
+          Range growth broke a process built on copy-paste: PIM to Shopify to three marketplaces, with images, specs and taxonomies
+          maintained by hand. Now feeds validate and repair themselves against channel schemas, enrichment runs under a human review gate
+          for new categories, and returns decisions execute inside policy with the customer’s photos attached as evidence. Support
+          deflection dropped ticket volume 41% — and, more usefully, the reporting shows which deflections came back as repeat contacts.
+        </p>
+        <div class="case__chips">
+          <span class="chip">Shopify</span>
+          <span class="chip">Marketplace feeds</span>
+          <span class="chip">Gorgias</span>
+          <span class="chip">Returns automation</span>
+          <span class="chip">10 weeks</span>
+        </div>
+      </div>
+      <div class="case__metrics">
+        <div>
+          <b>−41%</b>
+          <span>ticket volume</span>
+        </div>
+        <div>
+          <b>98.8%</b>
+          <span>feed acceptance</span>
+        </div>
+        <div>
+          <b>3.5 hrs</b>
+          <span>daily ops time</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="case" id="institute">
+      <div>
+        <span class="case__k">Public / Education · professional institute · 40,000 members</span>
+        <h3>Membership operations without the inbox</h3>
+        <p>
+          Renewals, CPD evidence and certification requests were handled by four people inside one shared mailbox, with a five-day average
+          response that nobody had chosen. The rebuild put a queue, owners, statutory clocks and self-service status in place, and moved the
+          reminders to a schedule members could actually act on. Written for accessibility testing at AA, because a public body’s software
+          has to be usable by everyone it serves.
+        </p>
+        <div class="case__chips">
+          <span class="chip">Salesforce</span>
+          <span class="chip">Document assembly</span>
+          <span class="chip">WCAG 2.2 AA</span>
+          <span class="chip">On-prem option</span>
+          <span class="chip">8 weeks</span>
+        </div>
+      </div>
+      <div class="case__metrics">
+        <div>
+          <b>−6 days</b>
+          <span>median response</span>
+        </div>
+        <div>
+          <b>+18%</b>
+          <span>renewal rate</span>
+        </div>
+        <div>
+          <b>0</b>
+          <span>missed deadlines</span>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="section section--surface">
+  <div class="wrap split">
+    <div>
+      <p class="eyebrow">How we choose what to show you</p>
+      <h2 class="h2">We publish the ones that measured themselves.</h2>
+      <p class="muted">
+        Every engagement ships with an ROI dashboard built from the workflow’s own execution data — time removed, exceptions raised, cost
+        per run. If a project cannot prove its numbers a year later, we do not put it on this page. Three of the eleven projects we finished
+        last year did not make the cut, and we are happy to tell you why on a call.
+      </p>
+      <a class="btn btn--ghost" href="/contact">Ask for a reference call</a>
+    </div>
+    <div class="stats-row" style="margin-top: 1.8rem">
+      <div class="stat">
+        <span class="stat__n">48k+</span>
+        <span class="stat__l">hours removed / yr</span>
+      </div>
+      <div class="stat">
+        <span class="stat__n">140</span>
+        <span class="stat__l">workflows live</span>
+      </div>
+      <div class="stat">
+        <span class="stat__n">99.95%</span>
+        <span class="stat__l">execution uptime</span>
+      </div>
+      <div class="stat">
+        <span class="stat__n">11</span>
+        <span class="stat__l">industries served</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="cta-band">
+      <p class="eyebrow">Your process could be the next one here</p>
+      <h2 class="h2">Two weeks to find out what is worth automating.</h2>
+      <p class="lede">The audit is fixed-fee and gives you a ranked backlog with payback per item — yours to keep, whoever builds it.</p>
+      <div class="row">
+        <a class="btn btn--ember btn--lg" href="/contact">Book an automation audit</a>
+        <a class="btn btn--ghost btn--lg" href="/testimonials">What clients say</a>
+      </div>
+    </div>
+  </div>
+</section>

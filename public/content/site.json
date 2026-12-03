@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "updated": "2026-12-03T13:07:05.433Z",
+  "contact": {
+    "email": "hello@bytewave.consultancy",
+    "careers": "careers@bytewave.consultancy",
+    "security": "security@bytewave.consultancy",
+    "phone": "+1 (415) 555-0147",
+    "hours": "Mon–Fri, 08:00–18:00 (client timezone agreed on engagement)",
+    "locations": [
+      "Toronto",
+      "Berlin",
+      "Singapore",
+      "Remote-first"
+    ],
+    "bookingUrl": "",
+    "response_sla": "First reply within one business day; a scoped written answer within three.",
+    "privacy": "privacy@bytewave.consultancy"
+  },
+  "stats": {
+    "hours_saved": "48k+",
+    "workflows": "140",
+    "uptime": "99.95%",
+    "payback": "6.4 mo"
+  },
+  "industries": [
+    "healthcare",
+    "real-estate",
+    "logistics",
+    "fintech",
+    "ecommerce",
+    "public",
+    "retail",
+    "proptech"
+  ],
+  "services": [
+    {
+      "id": "automation",
+      "name": "Workflow automation",
+      "summary": "n8n, Make, Power Automate or code — hardened for production, documented, owned by a schedule."
+    },
+    {
+      "id": "ai",
+      "name": "AI agents & LLM systems",
+      "summary": "Document intelligence, retrieval with citations, tool-calling with human review loops."
+    },
+    {
+      "id": "integration",
+      "name": "Integrations & APIs",
+      "summary": "EHR, CRM, PMS, ERP, payments and messaging, including legacy and bridge patterns."
+    },
+    {
+      "id": "development",
+      "name": "Platform development",
+      "summary": "API-first web apps, portals and internal tools engineered to be automatable."
+    },
+    {
+      "id": "data",
+      "name": "Data & reporting",
+      "summary": "Pipelines, warehouses, dashboards and automated operating reports."
+    },
+    {
+      "id": "cloud",
+      "name": "Cloud, DevOps & security",
+      "summary": "IaC, secrets, monitoring, access reviews, SOC 2 and HIPAA readiness."
+    }
+  ]
+}

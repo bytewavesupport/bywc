@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="BYWC field note">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0B1018"/><stop offset="1" stop-color="#141A26"/>
+    </linearGradient>
+    <linearGradient id="l1" x1="0" y1="0" x2="800" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4DD8FF"/><stop offset=".6" stop-color="#7A5CFF"/><stop offset="1" stop-color="#FF7A50"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <g stroke="url(#l1)" fill="none" stroke-width="2" opacity=".85">
+    <path d="M-20 300C80 300 90 180 170 180s95 120 175 120 95-120 175-120 95 120 175 120 90-120 170-120"/>
+    <path d="M-20 345C80 345 90 240 170 240s95 105 175 105 95-105 175-105 95 105 175 105 90-105 170-105" opacity=".5"/>
+    <path d="M-20 255C80 255 90 140 170 140s95 115 175 115 95-115 175-115 95 115 175 115 90-115 170-115" opacity=".3"/>
+  </g>
+  <g fill="#4DD8FF" opacity=".55">
+    <circle cx="170" cy="180" r="5"/><circle cx="520" cy="180" r="5"/>
+  </g>
+  <circle cx="695" cy="300" r="6" fill="#FF7A50" opacity=".8"/>
+  <g font-family="monospace" font-size="19" fill="#7D889E" letter-spacing="4">
+    <text x="48" y="64">BYWC / FIELD NOTE</text>
+  </g>
+</svg>

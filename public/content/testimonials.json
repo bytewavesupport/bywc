@@ -1,0 +1,83 @@
+[
+  {
+    "name": "Marisa Reinhardt",
+    "role": "Chief Operating Officer",
+    "org": "Northbank Health Group",
+    "initials": "MR",
+    "quote": "We had eleven people doing a job that needed three of them and a workflow. BYWC found it in a two-week audit, told us which piece we should not automate, and shipped the rest in four. Six months on, my coordinators review exceptions instead of retyping letters.",
+    "rating": 5,
+    "industry": "healthcare",
+    "outcome": "71% less re-keying",
+    "featured": true
+  },
+  {
+    "name": "Tom Ashworth",
+    "role": "Director of Operations",
+    "org": "Meridian Residential",
+    "initials": "TA",
+    "quote": "Every lead now gets answered inside two minutes, at midnight, with the right agent and the right portfolio. Our response rate more than doubled. The thing I did not expect was the complaints dropping — people stopped feeling ignored.",
+    "rating": 5,
+    "industry": "real-estate",
+    "outcome": "2.4× lead response rate"
+  },
+  {
+    "name": "Grace Lin",
+    "role": "VP Customer Operations",
+    "org": "Kestrel Logistics",
+    "initials": "GL",
+    "quote": "They read our scanned PODs and purchase orders like a person who had worked in a warehouse. Our reconciliation ran weekly before; it runs nightly now and disputes come with evidence attached.",
+    "rating": 5,
+    "industry": "logistics",
+    "outcome": "1,900 documents/mo automated"
+  },
+  {
+    "name": "Rahul Menon",
+    "role": "Head of Engineering",
+    "org": "Fenbrook Capital",
+    "initials": "RM",
+    "quote": "The audit trail was the win. Every decision now records who saw what and why it moved, which took our regulator conversation from four months of preparation to two weeks. They also wrote the runbook our team still uses.",
+    "rating": 5,
+    "industry": "fintech",
+    "outcome": "100% decision audit coverage"
+  },
+  {
+    "name": "Elena Duarte",
+    "role": "Practice Principal",
+    "org": "Southview Allied Health",
+    "initials": "ED",
+    "quote": "I have hired three automation vendors. BYWC was the only one that said no to a piece of the brief because it would not pay back. That single sentence is why we kept going with them.",
+    "rating": 5,
+    "industry": "healthcare",
+    "outcome": "9 weeks to run-state"
+  },
+  {
+    "name": "Jonas Ekberg",
+    "role": "Portfolio Manager",
+    "org": "Harbourline Property Group",
+    "initials": "JE",
+    "quote": "Maintenance triage used to live in my inbox. Now it is a queue with owners and timers, and tenants get status updates without anyone remembering to send them. Fourteen houses, one less full-time job's worth of chasing.",
+    "rating": 5,
+    "industry": "real-estate",
+    "outcome": "18 hrs/week saved"
+  },
+  {
+    "name": "Aisha Bello",
+    "role": "Chief Digital Officer",
+    "org": "Vantage Retail Group",
+    "initials": "AB",
+    "quote": "They built the pipeline and then made themselves unnecessary — trained our two engineers, documented every workflow, and rotated their own credentials out before the contract ended. That is a rare kind of professional.",
+    "rating": 5,
+    "industry": "retail",
+    "outcome": "Handover in 6 weeks"
+  },
+  {
+    "name": "Daniel Whitcombe",
+    "role": "Operations Lead",
+    "org": "Cobalt Freight Services",
+    "initials": "DW",
+    "quote": "The dashboards replaced the Friday spreadsheet, which sounds small until you realise eleven people were building it. Now the meeting is about the numbers instead of the assembly of them.",
+    "rating": 5,
+    "industry": "logistics",
+    "outcome": "4.1 days faster DSO"
+  }
+]
