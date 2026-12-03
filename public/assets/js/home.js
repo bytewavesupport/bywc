@@ -30,17 +30,33 @@
     const gPackets = qs("#heroPackets", box);
     const log = qs("#heroLog", box);
     const nodes = qsa(".node", box).map((el) => {
-      const n = { el, id: el.dataset.node, x: +el.dataset.x / 100, y: +el.dataset.y / 100 };
+      const n = { el, id: el.dataset.node, ax: +el.dataset.x / 100, ay: +el.dataset.y / 100, x: +el.dataset.x / 100, y: +el.dataset.y / 100 };
       el.style.left = `${n.x * 100}%`;
       el.style.top = `${n.y * 100}%`;
       return n;
     });
+
+    function contain() {
+      if (!container.clientWidth || !container.clientHeight) return;
+      for (const n of nodes) {
+        const halfX = n.el.offsetWidth / 2 + 4;
+        const halfY = n.el.offsetHeight / 2 + 4;
+        const cx = Math.min(Math.max(n.ax * container.clientWidth, halfX), container.clientWidth - halfX);
+        const cy = Math.min(Math.max(n.ay * container.clientHeight - 26, halfY), container.clientHeight - 52);
+        n.x = cx / container.clientWidth;
+        n.y = cy / container.clientHeight;
+        n.el.style.left = `${n.x * 100}%`;
+        n.el.style.top = `${n.y * 100}%`;
+      }
+    }
     const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
     let paths = [];
     let W = 0;
     let H = 0;
+    const container = box;
 
     function layout() {
+      contain();
       W = box.clientWidth;
       H = box.clientHeight;
       if (!W || !H) return;

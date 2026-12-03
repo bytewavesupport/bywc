@@ -1,8 +1,12 @@
 import { startSite, require } from "./dom-server.js";
 
 const { JSDOM, VirtualConsole } = require("jsdom");
+const LIVE = process.env.LIVE_URL;
 const PORT = 8941 + (process.pid % 40);
-const { base: BASE_URL, stop } = await startSite({ port: PORT });
+const hosted = LIVE ? await (async () => ({ base: LIVE, stop: () => {}, logs: () => "" }))() : await startSite({ port: PORT });
+const BASE_URL = hosted.base;
+const stop = hosted.stop;
+console.log(LIVE ? `\nchecking deployed site ${LIVE}` : "checking local build");
 
 let pass = 0,
   fail = 0;

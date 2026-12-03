@@ -1,8 +1,12 @@
 import { startSite, require } from "./dom-server.js";
 
 const { JSDOM, VirtualConsole } = require("jsdom");
+const LIVE = process.env.LIVE_URL;
 const PORT = 8901 + (process.pid % 60);
-const { base: BASE_URL, stop } = await startSite({ port: PORT });
+const hosted = LIVE ? await (async () => ({ base: LIVE, stop: () => {}, logs: () => "" }))() : await startSite({ port: PORT });
+const BASE_URL = hosted.base;
+const stop = hosted.stop;
+console.log(LIVE ? `\nchecking deployed site ${LIVE}` : "checking local build");
 
 let pass = 0,
   fail = 0;
@@ -57,7 +61,7 @@ async function render(path) {
 console.log("\nrendered content\n");
 
 const home = await render("/");
-t("home: no script errors", home.errors.length === 0, home.errors[0]);
+t("deployed: no script errors", home.errors.length === 0, home.errors[0]);
 t(
   "home: client reviews rendered",
   home.doc.querySelectorAll("#homeTestimonials .t-card").length === 3,

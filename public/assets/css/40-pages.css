@@ -1257,3 +1257,12 @@
     min-height: 430px;
   }
 }
+
+@media (max-width: 460px) {
+  .hero__actions { gap: 0.6rem; }
+  .hero__actions .btn { width: 100%; justify-content: center; padding-inline: 1.2rem; }
+  .hero__trust { gap: 0.5rem 1rem; font-size: 0.72rem; }
+  .sec-head { margin-bottom: 2rem; }
+  .cta-band { padding: 1.75rem 1.25rem; }
+  .case__metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

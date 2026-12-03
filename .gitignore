@@ -8,3 +8,6 @@ public/**/*.log
 .DS_Store
 .playwright-cli/
 shots/
+tmp-tools/
+domcheck/
+subtest/
