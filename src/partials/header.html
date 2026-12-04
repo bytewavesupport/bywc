@@ -7,13 +7,13 @@
     </a>
 
     <nav class="nav__links" id="navLinks" aria-label="Main">
-      <div class="nav__item" data-nav="solutions">
-        <button class="nav__link" aria-expanded="false" aria-controls="mega-solutions">
+      <details class="nav__item" data-nav="solutions">
+        <summary class="nav__link" aria-haspopup="true" id="mega-solutions-btn">
           Solutions
           <svg viewBox="0 0 10 6" fill="none" aria-hidden="true">
             <path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
           </svg>
-        </button>
+        </summary>
         <div class="mega mega--wide" id="mega-solutions" role="region" aria-label="Solutions by industry">
           <a class="mega__link" href="/solutions#healthcare">
             <span class="mega__ico" aria-hidden="true">
@@ -91,14 +91,15 @@
           </div>
         </div>
       </div>
+      </details>
 
-      <div class="nav__item" data-nav="services">
-        <button class="nav__link" aria-expanded="false" aria-controls="mega-services">
+      <details class="nav__item" data-nav="services">
+        <summary class="nav__link" aria-haspopup="true" id="mega-services-btn">
           Services
           <svg viewBox="0 0 10 6" fill="none" aria-hidden="true">
             <path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
           </svg>
-        </button>
+        </summary>
         <div class="mega" id="mega-services" role="region" aria-label="Services">
           <a class="mega__link" href="/services#automation">
             <span class="mega__ico" aria-hidden="true">
@@ -164,19 +165,19 @@
             <span class="mega__d">Deployment, monitoring, secrets, access reviews, SOC 2 and HIPAA readiness.</span>
           </a>
         </div>
-      </div>
+      </details>
 
       <div class="nav__item"><a class="nav__link" href="/work">Work</a></div>
       <div class="nav__item"><a class="nav__link" href="/pricing">Engagement</a></div>
       <div class="nav__item"><a class="nav__link" href="/blog">Field notes</a></div>
 
-      <div class="nav__item" data-nav="company">
-        <button class="nav__link" aria-expanded="false" aria-controls="mega-company">
+      <details class="nav__item" data-nav="company">
+        <summary class="nav__link" aria-haspopup="true" id="mega-company-btn">
           Company
           <svg viewBox="0 0 10 6" fill="none" aria-hidden="true">
             <path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
           </svg>
-        </button>
+        </summary>
         <div class="mega" id="mega-company" role="region" aria-label="Company">
           <a class="mega__link" href="/about">
             <span class="mega__ico" aria-hidden="true">
@@ -219,7 +220,8 @@
             <span class="mega__d">No cookies, no local storage, no trackers on this website.</span>
           </a>
         </div>
-      </div>
+      </details>
+
       <div class="nav__mobile-cta">
         <a class="btn btn--primary" href="/contact">Start a project</a>
         <a class="btn btn--ghost" href="/work">See the work</a>

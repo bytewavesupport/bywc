@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const { qs, qsa, esc, fmtDate, loadJSON, debounce, url } = window.BYWC;
-    const postUrl = (slug) => url(`/blog/post?slug=${encodeURIComponent(slug)}`);
+    const postUrl = (p) => (typeof p === "string" ? url("/blog/post/?slug=" + encodeURIComponent(p)) : url(p.static ? `/blog/${p.slug}/` : `/blog/post/?slug=${encodeURIComponent(p.slug)}`));
 
   const PAGE = 6;
   const state = { q: "", topics: new Set(), sort: "newest", view: "grid", shown: PAGE };
@@ -57,23 +57,23 @@
 
   const card = (p) => `
     <article class="card card--hover post-card reveal is-in">
-      <a class="post-card__thumb" href="${postUrl(p.slug)}" tabindex="-1" aria-hidden="true">
+      <a class="post-card__thumb" href="${postUrl(p)}" tabindex="-1" aria-hidden="true">
         <img src="${url(p.cover || '/assets/img/note-cover.svg')}" alt="" loading="lazy" decoding="async">
         <span>${esc(p.topic)}</span>
       </a>
       <div class="post-card__meta"><em>${esc(p.topic)}</em> · ${esc(fmtDate(p.date))} · ${p.read} min read</div>
-      <h3><a href="${postUrl(p.slug)}">${highlight(p.title)}</a></h3>
+      <h3><a href="${postUrl(p)}">${highlight(p.title)}</a></h3>
       <p>${esc(p.excerpt.slice(0, 165))}${p.excerpt.length > 165 ? "…" : ""}</p>
-      <a class="link-arrow" href="${postUrl(p.slug)}">Read note
+      <a class="link-arrow" href="${postUrl(p)}">Read note
         <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h9M8 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></a>
     </article>`;
 
   const row = (p) => `
     <article class="post-row reveal is-in">
-      <a class="thumb" href="${postUrl(p.slug)}" tabindex="-1" aria-hidden="true"><img src="${url("/assets/img/note-cover.svg")}" alt="" loading="lazy"></a>
+      <a class="thumb" href="${postUrl(p)}" tabindex="-1" aria-hidden="true"><img src="${url("/assets/img/note-cover.svg")}" alt="" loading="lazy"></a>
       <div>
         <div class="post-card__meta" style="margin-bottom:.4rem"><em>${esc(p.topic)}</em> · ${esc(fmtDate(p.date))} · ${p.read} min</div>
-        <h3 class="h4"><a href="${postUrl(p.slug)}">${highlight(p.title)}</a></h3>
+        <h3 class="h4"><a href="${postUrl(p)}">${highlight(p.title)}</a></h3>
         <p class="muted" style="font-size:.95rem;margin-top:.35rem">${esc(p.excerpt)}</p>
       </div>
       <div class="row" style="gap:.4rem">

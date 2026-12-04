@@ -114,6 +114,15 @@ const CSP_PUBLIC = [
 const CSP_ADMIN = CSP_PUBLIC.replace("; ", "; frame-ancestors 'none'; ");
 
 const read = (p) => readFileSync(p, "utf8");
+const readJSON = (p) => JSON.parse(readFileSync(p, "utf8"));
+const { cardHtml, rowHtml, reviewHtml, articleHtml, topicChips, industryChips } = await import("./render.js");
+
+const CONTENT = join(OUT, "content");
+const blogStore = readJSON(join(CONTENT, "blog.json"));
+blogStore.posts.forEach((p) => (p.static = true));
+writeFileSync(join(CONTENT, "blog.json"), JSON.stringify(blogStore, null, 2) + "\n");
+const REVIEW_STORE = readJSON(join(CONTENT, "testimonials.json"));
+const published = blogStore.posts.filter((p) => p.state !== "draft");
 const fill = (tpl, vars) => Object.entries(vars).reduce((s, [k, v]) => s.split(`{{${k}}}`).join(v), tpl);
 const hash = (rel) =>
   createHash("sha256")
@@ -122,13 +131,52 @@ const hash = (rel) =>
     .slice(8, 16);
 const asset = (rel) => `/${rel}?v=${hash(rel)}`;
 
-function layout(page) {
-  const body = read(join(SRC, "pages", `${page.page}.page.html`));
+function replaceInner(html, id, inner) {
+  const at = html.indexOf(`id="${id}"`);
+  if (at < 0) return html;
+  const open = html.indexOf(">", at);
+  const tag = /<([a-z0-9]+)/i.exec(html.slice(html.lastIndexOf("<", at), at));
+  const name = tag ? tag[1].toLowerCase() : "div";
+  const re = new RegExp(`<${name}\\b|</${name}>`, "gi");
+  let depth = 1, end = -1, m;
+  re.lastIndex = open + 1;
+  while ((m = re.exec(html))) {
+    if (m[0][1] === "/") {
+      depth--;
+      if (!depth) { end = m.index; break; }
+    } else depth++;
+  }
+  if (end < 0) return html;
+  return html.slice(0, open + 1) + inner + html.slice(end);
+}
+
+function hydrate(page, doc) {
+  const B = BASE;
+  if (page.page === "index") {
+    doc = replaceInner(doc, "homeTestimonials", REVIEW_STORE.slice(0, 3).map((t) => reviewHtml(t)).join(""));
+    doc = replaceInner(doc, "homePosts", published.slice(0, 3).map((p) => cardHtml(p, B)).join(""));
+  }
+  if (page.page === "blog") {
+    doc = replaceInner(doc, "bGrid", published.slice(0, 6).map((p) => cardHtml(p, B)).join(""));
+    doc = replaceInner(doc, "bList", "");
+    doc = replaceInner(doc, "bTopics", topicChips(published, B));
+    doc = replaceInner(doc, "bPopular", topicChips(published, B).split("</button>").slice(0, 6).join("</button>") + "</button>");
+    doc = doc.replace(/<span class="chip" id="bTotal">[^<]*<\/span>/, `<span class="chip" id="bTotal">${published.length} notes</span>`);
+    doc = doc.replace(/<span id="bResultsInfo">[^<]*<\/span>/, `<span id="bResultsInfo">${published.length} notes · showing ${Math.min(6, published.length)}</span>`);
+  }
+  if (page.page === "testimonials") {
+    doc = replaceInner(doc, "tGrid", REVIEW_STORE.map((t) => reviewHtml(t)).join(""));
+    doc = replaceInner(doc, "tIndustries", industryChips(REVIEW_STORE));
+    doc = doc.replace(/<span id="tCount">[^<]*<\/span>/, `<span id="tCount">${REVIEW_STORE.length} of ${REVIEW_STORE.length} published reviews</span>`);
+  }
+  return doc;
+}
+
+function headHtml(page) {
   const scripts = (page.scripts || [])
     .map((n) => `    <script defer src="${asset(`assets/js/${n}`)}"></script>`)
     .join("\n");
-  return [
-    fill(read(join(SRC, "partials", "head.html")), {
+  return fill(read(join(SRC, "partials", "head.html")), {
       TITLE: page.title,
       DESC: page.desc,
       CANONICAL: SITE + page.path + (page.path === "/" ? "" : "/"),
@@ -142,11 +190,16 @@ function layout(page) {
       SCRIPTS: scripts,
       PREFIX: BASE,
       CORE: asset("assets/js/core.js"),
-    }),
-    fill(read(join(SRC, "partials", "header.html")), {}),
-    body.trim(),
-    read(join(SRC, "partials", "footer.html")).trim(),
-  ].join("\n");
+      PROBE: asset("assets/js/probe.js"),
+  });
+}
+
+function shell(page, body) {
+  return [headHtml(page), fill(read(join(SRC, "partials", "header.html")), {}), body.trim(), read(join(SRC, "partials", "footer.html")).trim()].join("\n");
+}
+
+function layout(page) {
+  return shell(page, read(join(SRC, "pages", `${page.page}.page.html`)));
 }
 
 function resolveHrefs(doc) {
@@ -173,8 +226,23 @@ for (const page of PAGES) {
     page.file ?? join(OUT, page.path === "/" ? "index.html" : join(page.path.slice(1), "index.html"));
   const out = page.file ? join(OUT, page.file) : file;
   mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(out, resolveHrefs(layout(page)) + "\n");
+  const html = resolveHrefs(hydrate(page, layout(page)));
+  writeFileSync(out, html + "\n");
   targets.push(out.replace(OUT + "/", ""));
+  if (page.page === "blog") {
+    for (const post of published) {
+      const pageDoc = resolveHrefs(
+        shell(
+          { ...page, title: `${post.title} — BYWC`, desc: post.excerpt.slice(0, 155), path: `/blog/${post.slug}`, scripts: [] },
+          articleHtml(post, published, BASE)
+        )
+      );
+      const dir = join(OUT, "blog", post.slug);
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(dir, "index.html"), pageDoc + "\n");
+    }
+    console.log(`  static notes: ${published.length}`);
+  }
 }
 
 const adminOut = join(OUT, "admin", "index.html");

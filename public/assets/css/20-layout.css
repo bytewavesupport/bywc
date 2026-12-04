@@ -16,24 +16,24 @@
   padding-block: clamp(2.4rem, 5vw, 4.2rem);
 }
 .section--surface {
-  background: var(--ink-2);
+  background: var(--bg-cool);
   border-block: 1px solid var(--line);
 }
 .section--paper {
-  background: var(--paper);
-  color: var(--fg-ink);
+  background: var(--bg-alt);
+  color: var(--fg);
 }
 .section--paper h1,
 .section--paper h2,
 .section--paper h3 {
-  color: var(--fg-ink);
+  color: var(--fg);
 }
 .section--paper .lede,
 .section--paper .muted {
-  color: var(--fg-ink-2);
+  color: var(--fg-2);
 }
 .section--paper .eyebrow {
-  color: var(--fg-ink-2);
+  color: var(--fg-2);
 }
 
 .sec-head {
@@ -128,8 +128,8 @@
   height: var(--nav-h);
   display: flex;
   align-items: center;
-  background: rgba(8, 10, 16, 0.72);
-  backdrop-filter: blur(14px) saturate(150%);
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(16px) saturate(160%);
   -webkit-backdrop-filter: blur(14px) saturate(150%);
   border-bottom: 1px solid transparent;
   transition:
@@ -138,7 +138,8 @@
 }
 .site-header.is-stuck {
   border-bottom-color: var(--line);
-  background: rgba(8, 10, 16, 0.9);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 6px 22px -18px rgba(31, 36, 52, 0.4);
 }
 
 .nav {
@@ -163,6 +164,13 @@
 .nav__item {
   position: static;
 }
+.nav__item > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.nav__item > summary::-webkit-details-marker {
+  display: none;
+}
 .nav__link {
   display: inline-flex;
   align-items: center;
@@ -177,8 +185,10 @@
     background 0.2s var(--ease);
 }
 .nav__link:hover,
-.nav__item.is-open .nav__link {
-  color: var(--fg);
+.nav__item.is-open .nav__link,
+.nav__item:hover .nav__link {
+  color: var(--brand);
+  background: var(--surface-3);
 }
 .nav__link[aria-current="page"] {
   color: var(--fg);
@@ -188,7 +198,8 @@
   opacity: 0.6;
   transition: transform 0.24s var(--ease);
 }
-.nav__item.is-open .nav__link svg {
+.nav__item.is-open .nav__link svg,
+.nav__item[open] .nav__link svg {
   transform: rotate(180deg);
 }
 
@@ -218,10 +229,25 @@
   width: max(700px, 60vw);
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-.nav__item.is-open .mega {
+.nav__item.is-open .mega,
+.nav__item[open] .mega,
+.nav__item:hover > .mega,
+.nav__item:focus-within > .mega {
   opacity: 1;
   visibility: visible;
   transform: translateY(0);
+}
+@media (hover: none) {
+  .nav__item:hover > .mega {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .nav__item[open]:hover > .mega,
+  .nav__item[open] .mega {
+    opacity: 1;
+    visibility: visible;
+  }
 }
 .mega__link {
   display: grid;
@@ -231,8 +257,9 @@
   border-radius: var(--r-md);
   transition: background 0.2s var(--ease);
 }
-.mega__link:hover {
-  background: var(--surface-2);
+.mega__link:hover,
+.mega__link:focus-visible {
+  background: var(--surface-3);
 }
 .mega__ico {
   grid-row: span 2;
@@ -241,9 +268,9 @@
   display: grid;
   place-items: center;
   border-radius: 9px;
-  background: var(--grad-wave-soft);
+  background: var(--surface-3);
   border: 1px solid var(--line-2);
-  color: var(--sky);
+  color: var(--brand);
 }
 .mega__ico svg {
   width: 17px;
@@ -307,6 +334,18 @@
 }
 
 @media (max-width: 1040px) {
+  .no-js .nav__links {
+    display: flex;
+    position: static;
+    max-height: none;
+    overflow: visible;
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+  .no-js .nav__toggle {
+    display: none;
+  }
   .nav__links {
     position: fixed;
     inset: var(--nav-h) 0 auto;
@@ -344,13 +383,14 @@
   .nav__mobile-cta .btn {
     width: 100%;
   }
-  .mega {
+  .mega,
+  .mega--wide {
     position: static;
     left: auto;
     right: auto;
     translate: none;
     width: auto;
-    max-width: none;
+    max-width: 100%;
     grid-template-columns: 1fr;
     border: 0;
     background: transparent;
@@ -361,14 +401,19 @@
     transform: none;
     display: none;
   }
-  .nav__item.is-open .mega {
+  .nav__item.is-open .mega,
+  .nav__item[open] .mega {
     display: grid;
+  }
+  .nav__item > summary::after {
+    content: "";
   }
 }
 
 .site-footer {
-  background: var(--ink-2);
-  border-top: 1px solid var(--line);
+  background: var(--ink);
+  color: var(--fg-inv-2);
+  border-top: 0;
   padding-block: clamp(3rem, 6vw, 5rem) 2rem;
   margin-top: clamp(3rem, 6vw, 5rem);
 }
@@ -377,7 +422,7 @@
   grid-template-columns: 1.5fr repeat(4, 1fr);
   gap: 2.2rem;
   padding-bottom: 2.6rem;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--line-ink);
 }
 @media (max-width: 1000px) {
   .footer-top {
@@ -400,19 +445,19 @@
   font-size: var(--t-100);
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--fg-3);
+  color: var(--fg-inv-3);
   font-weight: 500;
   margin-bottom: 0.9rem;
 }
 .footer-col a {
   display: block;
   font-size: var(--t-200);
-  color: var(--fg-2);
+  color: var(--fg-inv-2);
   padding: 0.3rem 0;
   transition: color 0.18s;
 }
 .footer-col a:hover {
-  color: var(--sky);
+  color: var(--sky-pale);
 }
 .footer-meta {
   display: flex;
@@ -422,7 +467,8 @@
   align-items: center;
   padding-top: 1.6rem;
   font-size: var(--t-100);
-  color: var(--fg-3);
+  color: var(--fg-inv-3);
+  border-color: var(--line-ink);
 }
 .footer-status {
   display: inline-flex;
@@ -434,8 +480,8 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--mint);
-  box-shadow: 0 0 0 3px rgba(70, 232, 180, 0.16);
+  background: var(--green-2);
+  box-shadow: 0 0 0 3px rgba(39, 162, 107, 0.16);
 }
 .social {
   display: flex;
@@ -446,15 +492,15 @@
   height: 34px;
   display: grid;
   place-items: center;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-ink);
   border-radius: var(--r-sm);
-  color: var(--fg-3);
+  color: var(--fg-inv-2);
   transition: 0.2s var(--ease);
 }
 .social a:hover {
-  color: var(--fg);
-  border-color: var(--line-2);
-  background: var(--surface-2);
+  color: #fff;
+  border-color: var(--sky-pale);
+  background: rgba(255, 255, 255, 0.08);
 }
 .social svg {
   width: 15px;
@@ -483,13 +529,22 @@
   text-transform: uppercase;
   font-weight: 500;
 }
+.site-footer .wordmark {
+  color: #fff;
+}
+.site-footer .wordmark .dot-biz {
+  color: var(--fg-inv-3);
+}
+.site-footer .dim {
+  color: var(--fg-inv-3);
+}
 
 .footer-inline {
   display: flex;
   gap: 0.55rem;
 }
 .footer-inline a:hover {
-  color: var(--sky);
+  color: var(--brand);
 }
 
 .nav__item:nth-last-of-type(2) .mega,

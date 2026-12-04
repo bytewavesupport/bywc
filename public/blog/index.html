@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="no-js">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -7,7 +7,7 @@
     <meta name="description" content="Practical write-ups on workflow automation, AI agent design, healthcare and real estate integrations and build-versus-buy calls. Searchable and filterable." />
     <link rel="canonical" href="https://bytewave.consultancy/blog/" />
     <meta name="robots" content="index,follow" />
-    <meta name="theme-color" content="#080a10" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'" />
     <meta property="og:type" content="website" />
@@ -22,13 +22,14 @@
     <link rel="preload" href="/assets/fonts/spacegrotesk.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/assets/fonts/ibmplexsans.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/assets/fonts/fonts.css" />
-    <link rel="stylesheet" href="/assets/css/00-tokens.css?v=4ce3e9e4" />
-    <link rel="stylesheet" href="/assets/css/10-base.css?v=80bdf0e5" />
-    <link rel="stylesheet" href="/assets/css/20-layout.css?v=59b76f96" />
-    <link rel="stylesheet" href="/assets/css/30-components.css?v=d7fa5e50" />
-    <link rel="stylesheet" href="/assets/css/40-pages.css?v=1a474c56" />
-    <script defer src="/assets/js/core.js?v=af81982a"></script>
-        <script defer src="/assets/js/blog.js?v=20d74bbe"></script>
+    <link rel="stylesheet" href="/assets/css/00-tokens.css?v=f612721e" />
+    <link rel="stylesheet" href="/assets/css/10-base.css?v=77e2f5ab" />
+    <link rel="stylesheet" href="/assets/css/20-layout.css?v=1f01d210" />
+    <link rel="stylesheet" href="/assets/css/30-components.css?v=13a9cc11" />
+    <link rel="stylesheet" href="/assets/css/40-pages.css?v=781b197d" />
+    <script src="/assets/js/probe.js?v=d8cb4a80"></script>
+    <script defer src="/assets/js/core.js?v=d94c8789"></script>
+        <script defer src="/assets/js/blog.js?v=1c779ec4"></script>
   </head>
   <body>
     <meta name="bywc-base" content="" />
@@ -44,13 +45,13 @@
     </a>
 
     <nav class="nav__links" id="navLinks" aria-label="Main">
-      <div class="nav__item" data-nav="solutions">
-        <button class="nav__link" aria-expanded="false" aria-controls="mega-solutions">
+      <details class="nav__item" data-nav="solutions">
+        <summary class="nav__link" aria-haspopup="true" id="mega-solutions-btn">
           Solutions
           <svg viewBox="0 0 10 6" fill="none" aria-hidden="true">
             <path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
           </svg>
-        </button>
+        </summary>
         <div class="mega mega--wide" id="mega-solutions" role="region" aria-label="Solutions by industry">
           <a class="mega__link" href="/solutions/#healthcare">
             <span class="mega__ico" aria-hidden="true">
@@ -128,14 +129,15 @@
           </div>
         </div>
       </div>
+      </details>
 
-      <div class="nav__item" data-nav="services">
-        <button class="nav__link" aria-expanded="false" aria-controls="mega-services">
+      <details class="nav__item" data-nav="services">
+        <summary class="nav__link" aria-haspopup="true" id="mega-services-btn">
           Services
           <svg viewBox="0 0 10 6" fill="none" aria-hidden="true">
             <path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
           </svg>
-        </button>
+        </summary>
         <div class="mega" id="mega-services" role="region" aria-label="Services">
           <a class="mega__link" href="/services/#automation">
             <span class="mega__ico" aria-hidden="true">
@@ -201,19 +203,19 @@
             <span class="mega__d">Deployment, monitoring, secrets, access reviews, SOC 2 and HIPAA readiness.</span>
           </a>
         </div>
-      </div>
+      </details>
 
       <div class="nav__item"><a class="nav__link" href="/work/">Work</a></div>
       <div class="nav__item"><a class="nav__link" href="/pricing/">Engagement</a></div>
       <div class="nav__item"><a class="nav__link" href="/blog/">Field notes</a></div>
 
-      <div class="nav__item" data-nav="company">
-        <button class="nav__link" aria-expanded="false" aria-controls="mega-company">
+      <details class="nav__item" data-nav="company">
+        <summary class="nav__link" aria-haspopup="true" id="mega-company-btn">
           Company
           <svg viewBox="0 0 10 6" fill="none" aria-hidden="true">
             <path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
           </svg>
-        </button>
+        </summary>
         <div class="mega" id="mega-company" role="region" aria-label="Company">
           <a class="mega__link" href="/about/">
             <span class="mega__ico" aria-hidden="true">
@@ -256,7 +258,8 @@
             <span class="mega__d">No cookies, no local storage, no trackers on this website.</span>
           </a>
         </div>
-      </div>
+      </details>
+
       <div class="nav__mobile-cta">
         <a class="btn btn--primary" href="/contact/">Start a project</a>
         <a class="btn btn--ghost" href="/work/">See the work</a>
@@ -288,7 +291,7 @@
       Written by the person who did the work, usually within two weeks of finishing it.
     </p>
     <div class="page-head__aside">
-      <span class="chip" id="bTotal">— notes</span>
+      <span class="chip" id="bTotal">8 notes</span>
       <span class="chip">Updated from the server, no cookies needed</span>
     </div>
   </div>
@@ -327,10 +330,10 @@
         </div>
       </div>
 
-      <div class="tagfilter" id="bTopics" role="group" aria-label="Filter by topic"></div>
+      <div class="tagfilter" id="bTopics" role="group" aria-label="Filter by topic"><button type="button" data-topic="method" aria-pressed="false">method<span class="badge-count">2</span></button><button type="button" data-topic="ai-agents" aria-pressed="false">ai-agents<span class="badge-count">1</span></button><button type="button" data-topic="healthcare" aria-pressed="false">healthcare<span class="badge-count">1</span></button><button type="button" data-topic="real-estate" aria-pressed="false">real-estate<span class="badge-count">1</span></button><button type="button" data-topic="architecture" aria-pressed="false">architecture<span class="badge-count">2</span></button><button type="button" data-topic="security" aria-pressed="false">security<span class="badge-count">1</span></button></div>
 
       <div class="filters__meta">
-        <span id="bResultsInfo">—</span>
+        <span id="bResultsInfo">8 notes · showing 6</span>
         <button class="btn btn--quiet btn--sm" id="bClear" hidden>Clear filters</button>
       </div>
     </div>
@@ -340,25 +343,72 @@
 <section class="section section--tight">
   <div class="wrap">
     <div class="grid grid-3" id="bGrid">
-      <article class="card post-card">
-        <div class="skel" style="height: 112px"></div>
-        <div class="skel skel-line" style="width: 40%"></div>
-        <div class="skel skel-line" style="width: 90%"></div>
-        <div class="skel skel-line" style="width: 70%"></div>
+      <article class="card card--hover post-card">
+        <a class="post-card__thumb" href="/blog/automation-audit-checklist/" tabindex="-1" aria-hidden="true">
+          <img src="/assets/img/note-cover.svg" alt="" loading="lazy" decoding="async">
+          <span>method</span>
+        </a>
+        <div class="post-card__meta"><em>method</em> · Nov 24, 2026 · 8 min read</div>
+        <h3><a href="/blog/automation-audit-checklist/">The two-week automation audit that decides what we actually build</a></h3>
+        <p>Before a single workflow gets built we spend two weeks shadowing the people doing the work. Here is the exact checklist, and the five questions that decide whether a…</p>
+        <a class="link-arrow" href="/blog/automation-audit-checklist/">Read note
+          <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h9M8 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></a>
       </article>
-      <article class="card post-card">
-        <div class="skel" style="height: 112px"></div>
-        <div class="skel skel-line" style="width: 40%"></div>
-        <div class="skel skel-line" style="width: 90%"></div>
-        <div class="skel skel-line" style="width: 70%"></div>
+      <article class="card card--hover post-card">
+        <a class="post-card__thumb" href="/blog/ai-agent-that-knows-when-to-stop/" tabindex="-1" aria-hidden="true">
+          <img src="/assets/img/note-cover.svg" alt="" loading="lazy" decoding="async">
+          <span>ai-agents</span>
+        </a>
+        <div class="post-card__meta"><em>ai-agents</em> · Nov 9, 2026 · 11 min read</div>
+        <h3><a href="/blog/ai-agent-that-knows-when-to-stop/">Designing an AI agent that knows when to stop</a></h3>
+        <p>Confidence thresholds, escalation paths and the audit record: the four guards we put on every document-reading agent before it touches production data.</p>
+        <a class="link-arrow" href="/blog/ai-agent-that-knows-when-to-stop/">Read note
+          <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h9M8 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></a>
       </article>
-      <article class="card post-card">
-        <div class="skel" style="height: 112px"></div>
-        <div class="skel skel-line" style="width: 40%"></div>
-        <div class="skel skel-line" style="width: 90%"></div>
-        <div class="skel skel-line" style="width: 70%"></div>
+      <article class="card card--hover post-card">
+        <a class="post-card__thumb" href="/blog/fhir-without-a-600k-project/" tabindex="-1" aria-hidden="true">
+          <img src="/assets/img/note-cover.svg" alt="" loading="lazy" decoding="async">
+          <span>healthcare</span>
+        </a>
+        <div class="post-card__meta"><em>healthcare</em> · Oct 28, 2026 · 10 min read</div>
+        <h3><a href="/blog/fhir-without-a-600k-project/">FHIR without the $600k integration project</a></h3>
+        <p>Healthcare integration budgets are frightening mostly because they are scoped around screens instead of resources. A pragmatic route from fax-era referral intake to …</p>
+        <a class="link-arrow" href="/blog/fhir-without-a-600k-project/">Read note
+          <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h9M8 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></a>
       </article>
-    </div>
+      <article class="card card--hover post-card">
+        <a class="post-card__thumb" href="/blog/real-estate-speed-to-lead/" tabindex="-1" aria-hidden="true">
+          <img src="/assets/img/note-cover.svg" alt="" loading="lazy" decoding="async">
+          <span>real-estate</span>
+        </a>
+        <div class="post-card__meta"><em>real-estate</em> · Oct 14, 2026 · 7 min read</div>
+        <h3><a href="/blog/real-estate-speed-to-lead/">Speed to lead is an automation problem wearing a sales costume</a></h3>
+        <p>Property portals bury leads under the same inbox as maintenance requests. What ninety seconds of automated response actually does to conversion, and the compliance y…</p>
+        <a class="link-arrow" href="/blog/real-estate-speed-to-lead/">Read note
+          <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h9M8 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></a>
+      </article>
+      <article class="card card--hover post-card">
+        <a class="post-card__thumb" href="/blog/build-buy-or-glue/" tabindex="-1" aria-hidden="true">
+          <img src="/assets/img/note-cover.svg" alt="" loading="lazy" decoding="async">
+          <span>architecture</span>
+        </a>
+        <div class="post-card__meta"><em>architecture</em> · Sep 30, 2026 · 6 min read</div>
+        <h3><a href="/blog/build-buy-or-glue/">Build, buy, or glue: a decision that stops being a debate</a></h3>
+        <p>We use the same four questions on every platform choice, and clients disagree with us about once a quarter. Here is the sheet.</p>
+        <a class="link-arrow" href="/blog/build-buy-or-glue/">Read note
+          <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h9M8 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></a>
+      </article>
+      <article class="card card--hover post-card">
+        <a class="post-card__thumb" href="/blog/credential-hygiene-for-automations/" tabindex="-1" aria-hidden="true">
+          <img src="/assets/img/note-cover.svg" alt="" loading="lazy" decoding="async">
+          <span>security</span>
+        </a>
+        <div class="post-card__meta"><em>security</em> · Sep 17, 2026 · 9 min read</div>
+        <h3><a href="/blog/credential-hygiene-for-automations/">Credential hygiene for people who automate other people&#39;s systems</a></h3>
+        <p>Automations outlive the employees who created them. Six controls that keep API keys, EHR service accounts and portal logins from becoming a liability.</p>
+        <a class="link-arrow" href="/blog/credential-hygiene-for-automations/">Read note
+          <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h9M8 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></a>
+      </article></div>
 
     <div class="post-list" id="bList" hidden></div>
 
@@ -396,7 +446,7 @@
     </div>
     <div class="card stack">
       <p class="eyebrow no-rule">Popular topics</p>
-      <div class="tagfilter" id="bPopular"></div>
+      <div class="tagfilter" id="bPopular"><button type="button" data-topic="method" aria-pressed="false">method<span class="badge-count">2</span></button><button type="button" data-topic="ai-agents" aria-pressed="false">ai-agents<span class="badge-count">1</span></button><button type="button" data-topic="healthcare" aria-pressed="false">healthcare<span class="badge-count">1</span></button><button type="button" data-topic="real-estate" aria-pressed="false">real-estate<span class="badge-count">1</span></button><button type="button" data-topic="architecture" aria-pressed="false">architecture<span class="badge-count">2</span></button><button type="button" data-topic="security" aria-pressed="false">security<span class="badge-count">1</span></button></div>
       <p class="dim">New notes land here first, then get indexed. Nothing is behind a form wall.</p>
     </div>
   </div>

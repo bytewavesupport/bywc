@@ -1,56 +1,66 @@
 :root {
-  color-scheme: dark;
+  color-scheme: light;
+  --brand: #244b62;
+  --brand-deep: #1b3f55;
+  --brand-soft: #3f5867;
+  --steel: #2d6c8f;
+  --sky-blue: #4f92bd;
+  --sky-pale: #8cc8ea;
+  --ice: #b7cedb;
 
-  --sky: #4dd8ff;
-  --sky-deep: #1ea8d8;
-  --orchid: #7a5cff;
-  --orchid-soft: #a794ff;
-  --ember: #ff7a50;
-  --ember-deep: #e05a30;
-  --mint: #46e8b4;
+  --green: #1c7f55;
+  --green-2: #27a26b;
+  --green-soft: #2f7a4a;
+  --mint-soft: #7fd1a8;
 
-  --ink: #080a10;
-  --ink-2: #0b0e15;
-  --surface: #0f131c;
-  --surface-2: #141a25;
-  --surface-3: #1b2230;
-  --paper: #f1f4f9;
-  --paper-2: #e2e8f2;
+  --gold: #e7b05a;
+  --clay: #c46a0c;
+  --coral: #d97757;
+  --danger: #b13d36;
+  --bg: #ffffff;
+  --bg-alt: #f6faf6;
+  --bg-cool: #dee6ed;
+  --bg-warm: #faf9f5;
+  --surface: #ffffff;
+  --surface-2: #f7f8f7;
+  --surface-3: #e8f1f6;
 
-  --fg: #e9edf5;
-  --fg-2: #bfc9db;
-  --fg-3: #8d98ae;
-  --fg-ink: #0c1018;
-  --fg-ink-2: #4a5568;
-
-  --line: rgba(233, 237, 245, 0.09);
-  --line-2: rgba(233, 237, 245, 0.16);
-  --line-ink: rgba(12, 16, 24, 0.12);
-
-  --grad-wave: linear-gradient(100deg, var(--sky) 0%, var(--orchid) 62%, var(--ember) 128%);
+  --ink: #1f2434;
+  --ink-2: #0f1d26;
+  --ink-3: #061722;
+  --fg: #070707;
+  --fg-2: #617484;
+  --fg-3: #5d7480;
+  --fg-4: #7d97a1;
+  --fg-inv: #ffffff;
+  --fg-inv-2: #dde9ec;
+  --fg-inv-3: #b3c6cd;
+  --line: #e4e2de;
+  --line-2: #d5dee3;
+  --line-3: #c3ccd1;
+  --line-ink: rgba(255, 255, 255, 0.14);
+  --grad-wave: linear-gradient(100deg, var(--steel) 0%, var(--brand) 52%, var(--green) 118%);
   --grad-wave-soft: linear-gradient(
     140deg,
-    rgba(77, 216, 255, 0.14),
-    rgba(122, 92, 255, 0.12) 58%,
-    rgba(255, 122, 80, 0.08)
+    rgba(45, 108, 143, 0.1),
+    rgba(36, 75, 98, 0.08) 55%,
+    rgba(28, 127, 85, 0.08)
   );
-  --grad-card: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012));
-  --glow-sky: 0 0 0 1px rgba(77, 216, 255, 0.35), 0 12px 40px -12px rgba(77, 216, 255, 0.4);
-
+  --grad-card: linear-gradient(180deg, #ffffff, #fbfcfd);
+  --glow-sky: 0 0 0 1px rgba(36, 75, 98, 0.16), 0 14px 34px -18px rgba(36, 75, 98, 0.4);
   --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
   --font-body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
 
-  --t-900: clamp(2.9rem, 6.4vw, 5.1rem);
-  --t-800: clamp(2.3rem, 4.4vw, 3.6rem);
-  --t-700: clamp(1.85rem, 3vw, 2.7rem);
-  --t-600: clamp(1.45rem, 2.1vw, 1.95rem);
-  --t-500: clamp(1.2rem, 1.5vw, 1.4rem);
-  --t-400: 1.125rem;
+  --t-900: clamp(2.75rem, 6vw, 4.75rem);
+  --t-800: clamp(2.2rem, 4.2vw, 3.4rem);
+  --t-700: clamp(1.75rem, 2.8vw, 2.55rem);
+  --t-600: clamp(1.4rem, 2vw, 1.85rem);
+  --t-500: clamp(1.15rem, 1.4vw, 1.35rem);
+  --t-400: 1.1rem;
   --t-300: 1rem;
   --t-200: 0.9rem;
   --t-100: 0.78rem;
-
   --sp-1: 0.25rem;
   --sp-2: 0.5rem;
   --sp-3: 0.75rem;
@@ -75,10 +85,7 @@
   --ease: cubic-bezier(0.22, 0.68, 0.28, 1);
   --dur: 0.34s;
 
-  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 30px -18px rgba(0, 0, 0, 0.8);
-  --shadow-2: 0 24px 70px -30px rgba(4, 6, 12, 0.95);
-}
-
-:root {
-  --focus: 0 0 0 2px var(--ink), 0 0 0 4px var(--sky);
+  --shadow-1: 0 1px 2px rgba(31, 36, 52, 0.05), 0 10px 26px -18px rgba(31, 36, 52, 0.28);
+  --shadow-2: 0 22px 56px -28px rgba(31, 36, 52, 0.26);
+  --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--brand);
 }

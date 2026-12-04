@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const { qs, qsa, esc, loadJSON, toast, prefersReduced, url } = window.BYWC;
-    const postUrl = (slug) => url(`/blog/post?slug=${encodeURIComponent(slug)}`);
+    const postUrl = (p) => url(p.static ? `/blog/${p.slug}/` : `/blog/post/?slug=${encodeURIComponent(p.slug)}`);
 
   const EDGES = [
     ["trigger", "parse"],
@@ -137,8 +137,8 @@
       return new Promise((resolve) => {
         const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
         dot.setAttribute("r", "4");
-        dot.setAttribute("fill", "#4DD8FF");
-        dot.style.filter = "drop-shadow(0 0 7px rgba(77,216,255,.9))";
+        dot.setAttribute("fill", "#2D6C8F");
+        dot.style.filter = "drop-shadow(0 0 7px rgba(45,108,143,.55))";
         gPackets.appendChild(dot);
         edge.el.setAttribute("stroke", "url(#edgeHot)");
         edge.el.setAttribute("opacity", "1");
@@ -241,21 +241,20 @@
           "beforeend",
           `
           <article class="card card--hover post-card reveal is-in" data-delay="${i}">
-            <a class="post-card__thumb" href="${postUrl(p.slug)}" tabindex="-1" aria-hidden="true">
+            <a class="post-card__thumb" href="${postUrl(p)}" tabindex="-1" aria-hidden="true">
               <img src="${url(p.cover || '/assets/img/note-cover.svg')}" alt="" loading="lazy">
               <span>${esc(p.topic)}</span>
             </a>
             <div class="post-card__meta"><em>${esc(p.topic)}</em> · ${esc(p.date)} · ${p.read} min</div>
-            <h3><a href="${postUrl(p.slug)}">${esc(p.title)}</a></h3>
+            <h3><a href="${postUrl(p)}">${esc(p.title)}</a></h3>
             <p>${esc(p.excerpt)}</p>
-            <a class="link-arrow" href="${postUrl(p.slug)}">Read note
+            <a class="link-arrow" href="${postUrl(p)}">Read note
               <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h9M8 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></a>
           </article>`
         );
       });
     } catch {
-      root.textContent = "";
-      root.insertAdjacentHTML("beforeend", `<p class="dim">Field notes are temporarily unavailable.</p>`);
+      if (!root.querySelector(".post-card")) root.insertAdjacentHTML("beforeend", `<p class="dim">Field notes are temporarily unavailable.</p>`);
     }
   }
 

@@ -31,7 +31,7 @@ const xml = [
   `  <url><loc>${SITE}/blog/</loc><changefreq>daily</changefreq></url>`,
   ...posts.map(
     (p) =>
-      `  <url><loc>${SITE}/blog/post/?slug=${p.slug}</loc><lastmod>${p.date}</lastmod><changefreq>yearly</changefreq></url>`
+      `  <url><loc>${SITE}${p.static ? "/blog/" + p.slug + "/" : "/blog/post/?slug=" + p.slug}</loc><lastmod>${p.date}</lastmod><changefreq>yearly</changefreq></url>`
   ),
   "</urlset>",
 ].join("\n");

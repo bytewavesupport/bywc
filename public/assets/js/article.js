@@ -1,11 +1,12 @@
 (() => {
   "use strict";
   const { qs, qsa, esc, fmtDate, loadJSON, toast, url } = window.BYWC;
-    const postUrl = (slug) => url(`/blog/post?slug=${encodeURIComponent(slug)}`);
+    const postUrl = (p) => url(p.static ? `/blog/${p.slug}/` : `/blog/post/?slug=${encodeURIComponent(p.slug)}`);
 
   const slug = new URLSearchParams(location.search).get("slug") || "";
 
   async function main() {
+    if (!document.getElementById("aTitle")) return;
     let data, post;
     try {
       data = await loadJSON("blog.json");
@@ -27,8 +28,8 @@
     document.title = `${post.title} — BYWC Field Notes`;
     const meta = document.querySelector('meta[name="description"]');
     if (meta) meta.content = post.excerpt;
-    qs("#aTopic").innerHTML =
-      url(`/blog/?topic=${encodeURIComponent(post.topic)}`);
+    const topicLink = qs("#aTopic");
+    topicLink.innerHTML = `<a href="${url(`/blog/?topic=${encodeURIComponent(post.topic)}`)}">${esc(post.topic)}</a>`;
     qs("#aTitle").textContent = post.title;
     qs("#aExcerpt").textContent = post.excerpt;
     qs("#aDate").textContent = fmtDate(post.date);
@@ -85,7 +86,7 @@
         .filter(Boolean)
         .map(
           (p, k) => `
-      <a class="card card--hover" href="${postUrl(p.slug)}" style="grid-column:span ${p ? 1 : 2}">
+      <a class="card card--hover" href="${postUrl(p)}" style="grid-column:span ${p ? 1 : 2}">
         <p class="eyebrow no-rule">${k === 0 ? "Newer note" : "Older note"}</p>
         <h3 class="h4">${esc(p.title)}</h3>
         <p class="dim">${esc(p.topic)} · ${esc(fmtDate(p.date))}</p>
@@ -93,15 +94,13 @@
         )
         .join("") || "";
 
-    related(
-      data.posts
-        .filter(
-          (p) =>
-            p.slug !== post.slug &&
-            (p.topic === post.topic || (p.tags || []).some((t) => (post.tags || []).includes(t)))
-        )
-        .slice(0, 3)
+    const topical = data.posts.filter(
+      (p) => p.slug !== post.slug && (p.topic === post.topic || (p.tags || []).some((t) => (post.tags || []).includes(t)))
     );
+    const fresh = data.posts
+      .filter((p) => p.slug !== post.slug && !topical.includes(p))
+      .sort((a, b) => b.date.localeCompare(a.date));
+    related(topical.length >= 3 ? topical.slice(0, 3) : topical.concat(fresh.slice(0, 3 - topical.length)));
   }
 
   function related(list) {
@@ -112,9 +111,9 @@
         (p) => `
       <article class="card card--hover post-card">
         <div class="post-card__meta"><em>${esc(p.topic)}</em> · ${esc(fmtDate(p.date))}</div>
-        <h3><a href="${postUrl(p.slug)}">${esc(p.title)}</a></h3>
+        <h3><a href="${postUrl(p)}">${esc(p.title)}</a></h3>
         <p>${esc(p.excerpt.slice(0, 130))}…</p>
-        <a class="link-arrow" href="${postUrl(p.slug)}">Read
+        <a class="link-arrow" href="${postUrl(p)}">Read
           <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h9M8 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></a>
       </article>`
       )

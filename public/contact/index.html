@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="no-js">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -7,7 +7,7 @@
     <meta name="description" content="Tell us what is repetitive, error-prone or manual. We map it, price it and tell you honestly whether automation pays." />
     <link rel="canonical" href="https://bytewave.consultancy/contact/" />
     <meta name="robots" content="index,follow" />
-    <meta name="theme-color" content="#080a10" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'" />
     <meta property="og:type" content="website" />
@@ -22,12 +22,13 @@
     <link rel="preload" href="/assets/fonts/spacegrotesk.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/assets/fonts/ibmplexsans.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/assets/fonts/fonts.css" />
-    <link rel="stylesheet" href="/assets/css/00-tokens.css?v=4ce3e9e4" />
-    <link rel="stylesheet" href="/assets/css/10-base.css?v=80bdf0e5" />
-    <link rel="stylesheet" href="/assets/css/20-layout.css?v=59b76f96" />
-    <link rel="stylesheet" href="/assets/css/30-components.css?v=d7fa5e50" />
-    <link rel="stylesheet" href="/assets/css/40-pages.css?v=1a474c56" />
-    <script defer src="/assets/js/core.js?v=af81982a"></script>
+    <link rel="stylesheet" href="/assets/css/00-tokens.css?v=f612721e" />
+    <link rel="stylesheet" href="/assets/css/10-base.css?v=77e2f5ab" />
+    <link rel="stylesheet" href="/assets/css/20-layout.css?v=1f01d210" />
+    <link rel="stylesheet" href="/assets/css/30-components.css?v=13a9cc11" />
+    <link rel="stylesheet" href="/assets/css/40-pages.css?v=781b197d" />
+    <script src="/assets/js/probe.js?v=d8cb4a80"></script>
+    <script defer src="/assets/js/core.js?v=d94c8789"></script>
         <script defer src="/assets/js/contact.js?v=239fa92e"></script>
   </head>
   <body>
@@ -44,13 +45,13 @@
     </a>
 
     <nav class="nav__links" id="navLinks" aria-label="Main">
-      <div class="nav__item" data-nav="solutions">
-        <button class="nav__link" aria-expanded="false" aria-controls="mega-solutions">
+      <details class="nav__item" data-nav="solutions">
+        <summary class="nav__link" aria-haspopup="true" id="mega-solutions-btn">
           Solutions
           <svg viewBox="0 0 10 6" fill="none" aria-hidden="true">
             <path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
           </svg>
-        </button>
+        </summary>
         <div class="mega mega--wide" id="mega-solutions" role="region" aria-label="Solutions by industry">
           <a class="mega__link" href="/solutions/#healthcare">
             <span class="mega__ico" aria-hidden="true">
@@ -128,14 +129,15 @@
           </div>
         </div>
       </div>
+      </details>
 
-      <div class="nav__item" data-nav="services">
-        <button class="nav__link" aria-expanded="false" aria-controls="mega-services">
+      <details class="nav__item" data-nav="services">
+        <summary class="nav__link" aria-haspopup="true" id="mega-services-btn">
           Services
           <svg viewBox="0 0 10 6" fill="none" aria-hidden="true">
             <path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
           </svg>
-        </button>
+        </summary>
         <div class="mega" id="mega-services" role="region" aria-label="Services">
           <a class="mega__link" href="/services/#automation">
             <span class="mega__ico" aria-hidden="true">
@@ -201,19 +203,19 @@
             <span class="mega__d">Deployment, monitoring, secrets, access reviews, SOC 2 and HIPAA readiness.</span>
           </a>
         </div>
-      </div>
+      </details>
 
       <div class="nav__item"><a class="nav__link" href="/work/">Work</a></div>
       <div class="nav__item"><a class="nav__link" href="/pricing/">Engagement</a></div>
       <div class="nav__item"><a class="nav__link" href="/blog/">Field notes</a></div>
 
-      <div class="nav__item" data-nav="company">
-        <button class="nav__link" aria-expanded="false" aria-controls="mega-company">
+      <details class="nav__item" data-nav="company">
+        <summary class="nav__link" aria-haspopup="true" id="mega-company-btn">
           Company
           <svg viewBox="0 0 10 6" fill="none" aria-hidden="true">
             <path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
           </svg>
-        </button>
+        </summary>
         <div class="mega" id="mega-company" role="region" aria-label="Company">
           <a class="mega__link" href="/about/">
             <span class="mega__ico" aria-hidden="true">
@@ -256,7 +258,8 @@
             <span class="mega__d">No cookies, no local storage, no trackers on this website.</span>
           </a>
         </div>
-      </div>
+      </details>
+
       <div class="nav__mobile-cta">
         <a class="btn btn--primary" href="/contact/">Start a project</a>
         <a class="btn btn--ghost" href="/work/">See the work</a>

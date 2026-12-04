@@ -105,8 +105,8 @@ t(
   blog.doc.querySelector("#bResultsInfo").textContent
 );
 t("blog: empty state hidden with results", blog.doc.querySelector("#bEmpty").hidden === true);
-const href = blog.doc.querySelector('#bGrid a[href*="blog/post"]')?.getAttribute("href");
-t("blog: post link well formed", /^\/(?:bywc\/)?blog\/post\?slug=[a-z0-9-]+$/.test(href || ""), href);
+const href = blog.doc.querySelector('#bGrid .post-card h3 a')?.getAttribute("href");
+t("blog: post link resolves to a note", /^(\/bywc)?\/blog\/[a-z0-9-]+(\/|\/\?slug=[a-z0-9-]+)$/.test(href || ""), href);
 t("blog: load-more shown for larger index", blog.doc.querySelector("#bMore").hidden === false);
 
 const post = await render("/blog/post/?slug=build-buy-or-glue");

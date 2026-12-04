@@ -253,7 +253,7 @@
     if (health.devEcho) {
       const warn = document.createElement("div");
       warn.className = "card";
-      warn.style.borderLeft = "3px solid #FF7A50";
+      warn.style.borderLeft = "3px solid #C46A0C";
       warn.innerHTML =
         "<b>Demo configuration active.</b> <span class='dim sm'>AUTH_DEV_ECHO is on, so one-time codes bypass email/SMS. Set <code>NODE_ENV=production</code> and remove it before this portal faces the internet.</span>";
       if (!qs("#devWarn")) {
@@ -311,7 +311,7 @@
       .map((v, i) => {
         const d = new Date();
         d.setDate(d.getDate() - (13 - i));
-        return `<div title="${d.toDateString()}: ${v} ${v === 1 ? "enquiry" : "enquiries"}" style="flex:1;height:${v ? Math.max(9, (v / max) * 100) : 4}%;border-radius:3px;background:linear-gradient(180deg,#4DD8FF,#7A5CFF);opacity:${v ? 0.45 + 0.55 * (v / max) : 0.1}"></div>`;
+        return `<div title="${d.toDateString()}: ${v} ${v === 1 ? "enquiry" : "enquiries"}" style="flex:1;height:${v ? Math.max(9, (v / max) * 100) : 4}%;border-radius:3px;background:linear-gradient(180deg,#2D6C8F,#244B62);opacity:${v ? 0.45 + 0.55 * (v / max) : 0.1}"></div>`;
       })
       .join("");
     if (!leads.length) {

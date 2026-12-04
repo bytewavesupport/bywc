@@ -19,7 +19,7 @@ html {
 }
 
 body {
-  background: var(--ink);
+  background: var(--bg);
   color: var(--fg);
   font-family: var(--font-body);
   font-size: var(--t-300);
@@ -76,7 +76,7 @@ p {
   text-wrap: pretty;
 }
 ::selection {
-  background: rgba(122, 92, 255, 0.42);
+  background: rgba(36, 75, 98, 0.42);
   color: #fff;
 }
 
@@ -93,11 +93,11 @@ body::before {
   z-index: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(var(--line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    linear-gradient(rgba(36, 75, 98, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(36, 75, 98, 0.05) 1px, transparent 1px);
   background-size: 68px 68px;
   mask-image: radial-gradient(120% 70% at 50% 0%, #000 5%, transparent 62%);
-  opacity: 0.5;
+  opacity: 1;
 }
 body > *:not(style) {
   position: relative;
@@ -171,13 +171,13 @@ body > *:not(style) {
 }
 
 .tag-sky {
-  color: var(--sky);
+  color: var(--brand);
 }
 .tag-ember {
-  color: var(--ember);
+  color: var(--brand-soft);
 }
 .tag-orchid {
-  color: var(--orchid-soft);
+  color: var(--sky-blue);
 }
 
 .gradient-text {
@@ -198,7 +198,7 @@ code {
   border: 1px solid var(--line);
   padding: 0.1em 0.4em;
   border-radius: var(--r-sm);
-  color: var(--sky);
+  color: var(--brand);
 }
 
 hr {
@@ -216,8 +216,8 @@ hr {
   left: -9999px;
   top: 0;
   z-index: 200;
-  background: var(--sky);
-  color: #04121a;
+  background: var(--brand);
+  color: #ffffff;
   padding: 0.7rem 1.1rem;
   border-radius: 0 0 var(--r-md) 0;
   font-weight: 600;

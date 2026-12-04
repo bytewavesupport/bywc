@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="no-js">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -7,7 +7,7 @@
     <meta name="description" content="Feedback from operations, clinical, property and engineering leaders running BYWC automations in production." />
     <link rel="canonical" href="https://bytewave.consultancy/testimonials/" />
     <meta name="robots" content="index,follow" />
-    <meta name="theme-color" content="#080a10" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'" />
     <meta property="og:type" content="website" />
@@ -22,12 +22,13 @@
     <link rel="preload" href="/assets/fonts/spacegrotesk.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/assets/fonts/ibmplexsans.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/assets/fonts/fonts.css" />
-    <link rel="stylesheet" href="/assets/css/00-tokens.css?v=4ce3e9e4" />
-    <link rel="stylesheet" href="/assets/css/10-base.css?v=80bdf0e5" />
-    <link rel="stylesheet" href="/assets/css/20-layout.css?v=59b76f96" />
-    <link rel="stylesheet" href="/assets/css/30-components.css?v=d7fa5e50" />
-    <link rel="stylesheet" href="/assets/css/40-pages.css?v=1a474c56" />
-    <script defer src="/assets/js/core.js?v=af81982a"></script>
+    <link rel="stylesheet" href="/assets/css/00-tokens.css?v=f612721e" />
+    <link rel="stylesheet" href="/assets/css/10-base.css?v=77e2f5ab" />
+    <link rel="stylesheet" href="/assets/css/20-layout.css?v=1f01d210" />
+    <link rel="stylesheet" href="/assets/css/30-components.css?v=13a9cc11" />
+    <link rel="stylesheet" href="/assets/css/40-pages.css?v=781b197d" />
+    <script src="/assets/js/probe.js?v=d8cb4a80"></script>
+    <script defer src="/assets/js/core.js?v=d94c8789"></script>
         <script defer src="/assets/js/testimonials.js?v=2f8430e9"></script>
   </head>
   <body>
@@ -44,13 +45,13 @@
     </a>
 
     <nav class="nav__links" id="navLinks" aria-label="Main">
-      <div class="nav__item" data-nav="solutions">
-        <button class="nav__link" aria-expanded="false" aria-controls="mega-solutions">
+      <details class="nav__item" data-nav="solutions">
+        <summary class="nav__link" aria-haspopup="true" id="mega-solutions-btn">
           Solutions
           <svg viewBox="0 0 10 6" fill="none" aria-hidden="true">
             <path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
           </svg>
-        </button>
+        </summary>
         <div class="mega mega--wide" id="mega-solutions" role="region" aria-label="Solutions by industry">
           <a class="mega__link" href="/solutions/#healthcare">
             <span class="mega__ico" aria-hidden="true">
@@ -128,14 +129,15 @@
           </div>
         </div>
       </div>
+      </details>
 
-      <div class="nav__item" data-nav="services">
-        <button class="nav__link" aria-expanded="false" aria-controls="mega-services">
+      <details class="nav__item" data-nav="services">
+        <summary class="nav__link" aria-haspopup="true" id="mega-services-btn">
           Services
           <svg viewBox="0 0 10 6" fill="none" aria-hidden="true">
             <path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
           </svg>
-        </button>
+        </summary>
         <div class="mega" id="mega-services" role="region" aria-label="Services">
           <a class="mega__link" href="/services/#automation">
             <span class="mega__ico" aria-hidden="true">
@@ -201,19 +203,19 @@
             <span class="mega__d">Deployment, monitoring, secrets, access reviews, SOC 2 and HIPAA readiness.</span>
           </a>
         </div>
-      </div>
+      </details>
 
       <div class="nav__item"><a class="nav__link" href="/work/">Work</a></div>
       <div class="nav__item"><a class="nav__link" href="/pricing/">Engagement</a></div>
       <div class="nav__item"><a class="nav__link" href="/blog/">Field notes</a></div>
 
-      <div class="nav__item" data-nav="company">
-        <button class="nav__link" aria-expanded="false" aria-controls="mega-company">
+      <details class="nav__item" data-nav="company">
+        <summary class="nav__link" aria-haspopup="true" id="mega-company-btn">
           Company
           <svg viewBox="0 0 10 6" fill="none" aria-hidden="true">
             <path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
           </svg>
-        </button>
+        </summary>
         <div class="mega" id="mega-company" role="region" aria-label="Company">
           <a class="mega__link" href="/about/">
             <span class="mega__ico" aria-hidden="true">
@@ -256,7 +258,8 @@
             <span class="mega__d">No cookies, no local storage, no trackers on this website.</span>
           </a>
         </div>
-      </div>
+      </details>
+
       <div class="nav__mobile-cta">
         <a class="btn btn--primary" href="/contact/">Start a project</a>
         <a class="btn btn--ghost" href="/work/">See the work</a>
@@ -323,7 +326,7 @@
   <div class="wrap">
     <div class="row row--between" style="margin-bottom: 1.6rem">
       <h2 class="h3" id="all-voices">All client results</h2>
-      <div class="filters__meta"><span id="tCount">—</span></div>
+      <div class="filters__meta"><span id="tCount">8 of 8 published reviews</span></div>
     </div>
 
     <div class="filters stack" id="tFilters">
@@ -348,14 +351,106 @@
           <option value="name">Name A–Z</option>
         </select>
       </div>
-      <div class="tagfilter" id="tIndustries" role="group" aria-label="Filter by industry"></div>
+      <div class="tagfilter" id="tIndustries" role="group" aria-label="Filter by industry"><button type="button" data-ind="healthcare" aria-pressed="false">healthcare<span class="badge-count">2</span></button><button type="button" data-ind="real-estate" aria-pressed="false">real-estate<span class="badge-count">2</span></button><button type="button" data-ind="logistics" aria-pressed="false">logistics<span class="badge-count">2</span></button><button type="button" data-ind="fintech" aria-pressed="false">fintech<span class="badge-count">1</span></button><button type="button" data-ind="retail" aria-pressed="false">retail<span class="badge-count">1</span></button></div>
     </div>
 
     <div class="grid grid-3" id="tGrid" style="margin-top: 2.2rem">
-      <div class="card t-card skel" style="height: 250px"></div>
-      <div class="card t-card skel" style="height: 250px"></div>
-      <div class="card t-card skel" style="height: 250px"></div>
-    </div>
+      <figure class="card card--hover t-card">
+        <div class="row row--between" style="gap:.6rem">
+          <div class="stars" aria-label="5 out of 5"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg></div>
+          <span class="chip">healthcare</span>
+        </div>
+        <blockquote class="t-card__quote">We had eleven people doing a job that needed three of them and a workflow. BYWC found it in a two-week audit, told us which piece we should not automate, and shipped the rest in four. Six months on, my coordinators review exceptions instead of retyping letters.</blockquote>
+        <p class="tag-steel mono" style="font-size:.82rem">→ 71% less re-keying</p>
+        <figcaption class="t-card__who">
+          <span class="av" aria-hidden="true">MR</span>
+          <div><b>Marisa Reinhardt</b><span>Chief Operating Officer · Northbank Health Group</span></div>
+        </figcaption>
+      </figure>
+      <figure class="card card--hover t-card">
+        <div class="row row--between" style="gap:.6rem">
+          <div class="stars" aria-label="5 out of 5"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg></div>
+          <span class="chip">real-estate</span>
+        </div>
+        <blockquote class="t-card__quote">Every lead now gets answered inside two minutes, at midnight, with the right agent and the right portfolio. Our response rate more than doubled. The thing I did not expect was the complaints dropping — people stopped feeling ignored.</blockquote>
+        <p class="tag-steel mono" style="font-size:.82rem">→ 2.4× lead response rate</p>
+        <figcaption class="t-card__who">
+          <span class="av" aria-hidden="true">TA</span>
+          <div><b>Tom Ashworth</b><span>Director of Operations · Meridian Residential</span></div>
+        </figcaption>
+      </figure>
+      <figure class="card card--hover t-card">
+        <div class="row row--between" style="gap:.6rem">
+          <div class="stars" aria-label="5 out of 5"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg></div>
+          <span class="chip">logistics</span>
+        </div>
+        <blockquote class="t-card__quote">They read our scanned PODs and purchase orders like a person who had worked in a warehouse. Our reconciliation ran weekly before; it runs nightly now and disputes come with evidence attached.</blockquote>
+        <p class="tag-steel mono" style="font-size:.82rem">→ 1,900 documents/mo automated</p>
+        <figcaption class="t-card__who">
+          <span class="av" aria-hidden="true">GL</span>
+          <div><b>Grace Lin</b><span>VP Customer Operations · Kestrel Logistics</span></div>
+        </figcaption>
+      </figure>
+      <figure class="card card--hover t-card">
+        <div class="row row--between" style="gap:.6rem">
+          <div class="stars" aria-label="5 out of 5"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg></div>
+          <span class="chip">fintech</span>
+        </div>
+        <blockquote class="t-card__quote">The audit trail was the win. Every decision now records who saw what and why it moved, which took our regulator conversation from four months of preparation to two weeks. They also wrote the runbook our team still uses.</blockquote>
+        <p class="tag-steel mono" style="font-size:.82rem">→ 100% decision audit coverage</p>
+        <figcaption class="t-card__who">
+          <span class="av" aria-hidden="true">RM</span>
+          <div><b>Rahul Menon</b><span>Head of Engineering · Fenbrook Capital</span></div>
+        </figcaption>
+      </figure>
+      <figure class="card card--hover t-card">
+        <div class="row row--between" style="gap:.6rem">
+          <div class="stars" aria-label="5 out of 5"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg></div>
+          <span class="chip">healthcare</span>
+        </div>
+        <blockquote class="t-card__quote">I have hired three automation vendors. BYWC was the only one that said no to a piece of the brief because it would not pay back. That single sentence is why we kept going with them.</blockquote>
+        <p class="tag-steel mono" style="font-size:.82rem">→ 9 weeks to run-state</p>
+        <figcaption class="t-card__who">
+          <span class="av" aria-hidden="true">ED</span>
+          <div><b>Elena Duarte</b><span>Practice Principal · Southview Allied Health</span></div>
+        </figcaption>
+      </figure>
+      <figure class="card card--hover t-card">
+        <div class="row row--between" style="gap:.6rem">
+          <div class="stars" aria-label="5 out of 5"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg></div>
+          <span class="chip">real-estate</span>
+        </div>
+        <blockquote class="t-card__quote">Maintenance triage used to live in my inbox. Now it is a queue with owners and timers, and tenants get status updates without anyone remembering to send them. Fourteen houses, one less full-time job&#39;s worth of chasing.</blockquote>
+        <p class="tag-steel mono" style="font-size:.82rem">→ 18 hrs/week saved</p>
+        <figcaption class="t-card__who">
+          <span class="av" aria-hidden="true">JE</span>
+          <div><b>Jonas Ekberg</b><span>Portfolio Manager · Harbourline Property Group</span></div>
+        </figcaption>
+      </figure>
+      <figure class="card card--hover t-card">
+        <div class="row row--between" style="gap:.6rem">
+          <div class="stars" aria-label="5 out of 5"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg></div>
+          <span class="chip">retail</span>
+        </div>
+        <blockquote class="t-card__quote">They built the pipeline and then made themselves unnecessary — trained our two engineers, documented every workflow, and rotated their own credentials out before the contract ended. That is a rare kind of professional.</blockquote>
+        <p class="tag-steel mono" style="font-size:.82rem">→ Handover in 6 weeks</p>
+        <figcaption class="t-card__who">
+          <span class="av" aria-hidden="true">AB</span>
+          <div><b>Aisha Bello</b><span>Chief Digital Officer · Vantage Retail Group</span></div>
+        </figcaption>
+      </figure>
+      <figure class="card card--hover t-card">
+        <div class="row row--between" style="gap:.6rem">
+          <div class="stars" aria-label="5 out of 5"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg></div>
+          <span class="chip">logistics</span>
+        </div>
+        <blockquote class="t-card__quote">The dashboards replaced the Friday spreadsheet, which sounds small until you realise eleven people were building it. Now the meeting is about the numbers instead of the assembly of them.</blockquote>
+        <p class="tag-steel mono" style="font-size:.82rem">→ 4.1 days faster DSO</p>
+        <figcaption class="t-card__who">
+          <span class="av" aria-hidden="true">DW</span>
+          <div><b>Daniel Whitcombe</b><span>Operations Lead · Cobalt Freight Services</span></div>
+        </figcaption>
+      </figure></div>
   </div>
 </section>
 

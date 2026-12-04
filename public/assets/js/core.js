@@ -98,37 +98,53 @@
     const closeAll = (except) =>
       items.forEach((it) => {
         if (it === except) return;
-        it.classList.remove("is-open");
-        it.querySelector(".nav__link")?.setAttribute("aria-expanded", "false");
+        if (it.tagName === "DETAILS") it.open = false;
+        else it.classList.remove("is-open");
+        it.querySelector(".nav__link")?.setAttribute?.("aria-expanded", "false");
       });
 
     items.forEach((item) => {
       const trigger = item.querySelector(".nav__link");
-      if (!item.dataset.nav) return;
+      if (!item.dataset.nav || !trigger) return;
+      const panel = item.querySelector(".mega");
 
-      trigger.addEventListener("click", (e) => {
-        e.preventDefault();
-        const open = item.classList.toggle("is-open");
-        trigger.setAttribute("aria-expanded", String(open));
-        if (open) closeAll(item);
-      });
+      const setOpen = (open) => {
+        if (item.tagName === "DETAILS") item.open = open;
+        else item.classList.toggle("is-open", open);
+        if (trigger.tagName === "BUTTON") trigger.setAttribute("aria-expanded", String(open));
+      };
+      const isOpen = () => (item.tagName === "DETAILS" ? item.open : item.classList.contains("is-open"));
 
-      if (matchMedia("(min-width: 1041px)").matches) {
-        let t;
-        item.addEventListener("pointerenter", () => {
-          clearTimeout(t);
-          closeAll(item);
-          item.classList.add("is-open");
-          trigger.setAttribute("aria-expanded", "true");
-        });
-        item.addEventListener("pointerleave", () => {
-          t = setTimeout(() => {
-            item.classList.remove("is-open");
-            trigger.setAttribute("aria-expanded", "false");
-          }, 140);
+      if (trigger.tagName === "BUTTON") {
+        trigger.addEventListener("click", (e) => {
+          e.preventDefault();
+          const open = !isOpen();
+          if (open) items.forEach((o) => o !== item && o.querySelector(".nav__link")?.dataset?.nav && setOpenFor(o, false));
+          setOpen(open);
         });
       }
+      item.addEventListener("toggle", () => trigger.setAttribute?.("aria-expanded", String(item.open)));
+
+      if (matchMedia("(min-width: 1041px) and (hover: hover)").matches) {
+        let timer;
+        item.addEventListener("pointerenter", () => {
+          clearTimeout(timer);
+          items.forEach((o) => o !== item && o.dataset.nav && setOpenFor(o, false));
+          setOpen(true);
+        });
+        item.addEventListener("pointerleave", () => {
+          timer = setTimeout(() => setOpen(false), 160);
+        });
+      }
+      panel?.querySelector("a")?.addEventListener("focus", () => setOpen(true));
     });
+
+    function setOpenFor(item, open) {
+      const trigger = item.querySelector(".nav__link");
+      if (item.tagName === "DETAILS") item.open = open;
+      else item.classList.toggle("is-open", open);
+      trigger?.setAttribute?.("aria-expanded", String(open));
+    }
 
     addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
@@ -160,21 +176,36 @@
   function reveal() {
     const nodes = qsa(".reveal");
     if (!nodes.length) return;
+    const show = (el) => el.classList.add("is-in");
     if (prefersReduced || !("IntersectionObserver" in window)) {
-      nodes.forEach((n) => n.classList.add("is-in"));
+      nodes.forEach(show);
       return;
     }
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((en) => {
           if (!en.isIntersecting) return;
-          en.target.classList.add("is-in");
+          show(en.target);
           io.unobserve(en.target);
         });
       },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
+      { rootMargin: "0px 0px -6% 0px", threshold: 0.06 }
     );
     nodes.forEach((n) => io.observe(n));
+
+    const sweep = () => {
+      const vh = innerHeight;
+      nodes.forEach((n) => {
+        if (n.classList.contains("is-in")) return;
+        if (n.getBoundingClientRect().top < vh * 1.6) { show(n); io.unobserve(n); }
+      });
+    };
+    addEventListener("scroll", () => requestAnimationFrame(sweep), { passive: true });
+    addEventListener("resize", () => requestAnimationFrame(sweep), { passive: true });
+    setTimeout(sweep, 120);
+    setTimeout(() => { nodes.forEach(show); io.disconnect(); }, 900);
+    addEventListener("beforeprint", () => nodes.forEach(show));
+    addEventListener("pagehide", () => nodes.forEach(show));
   }
 
   function tabs() {
