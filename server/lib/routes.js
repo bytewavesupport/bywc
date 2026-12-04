@@ -1,4 +1,6 @@
+import crypto from "node:crypto";
 import { Router } from "express";
+import "./async-routes.js";
 import {
   issueSession,
   authenticate,
@@ -8,33 +10,37 @@ import {
   sessionCount,
   beginOtp,
   verifyOtp,
+  mask,
   findMember,
   allowlistFromEnv,
   normalizeEmail,
   normalizePhone,
-  googleAuthorizeUrl,
-  googleTokenExchange,
-  verifyIdToken,
-  googleStates,
-  TWO_FACTOR,
 } from "./auth.js";
-import { sendCodeEmail, sendCodeSms, notifyLead, smtpReady, smsReady } from "./notify.js";
-import { clientIp, rateLimit, newToken, setCookie, readCookie, delCookie, digest } from "./security.js";
+import { sendCodeEmail, notifyLead, smtpReady } from "./notify.js";
+import { clientIp, rateLimit, newToken, digest, safeEqual } from "./security.js";
 import { sanitize, toText, plainText } from "./sanitize.js";
-import crypto from "node:crypto";
 
-const PENDING_COOKIE = "bywc_pending";
+
+const DEV_ECHO = process.env.NODE_ENV !== "production" && process.env.AUTH_DEV_ECHO === "response";
+const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
+const MEMBER_HINT = "If that address is on the allowlist, a code is on its way.";
 
 export function register(app, store) {
   const api = Router({ mergeParams: true });
+
+  // Express 4 does not await async handlers: without this wrapper a rejected
+  // promise leaves the request hanging forever instead of returning 500.
+  const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
   api.get("/health", (req, res) => {
     res.json({
       ok: true,
       service: "bywc-api",
       build: process.env.BUILD_TAG || "dev",
-      twoFactor: TWO_FACTOR,
-      delivery: { email: smtpReady(), sms: smsReady() },
+      auth: "email-code",
+      allowlist: (process.env.ADMIN_EMAILS || "").split(",").filter(Boolean).length,
+      delivery: { email: smtpReady() },
+      codesInLogs: process.env.OTP_SHOW_IN_LOGS === "1",
       sessions: sessionCount(),
       devEcho: process.env.NODE_ENV !== "production" && !!process.env.AUTH_DEV_ECHO,
     });
@@ -48,18 +54,21 @@ export function register(app, store) {
         members: env.emails.map((email, i) =>
           memberFrom(email, null, env.roles[email] || (i === 0 ? "admin" : "editor"), env)
         ),
+        retired: [],
       };
       await store.writePrivate("team.json", db);
     }
-
+    const retired = new Set(db.retired || []);
+    let touched = false;
     for (const email of env.emails) {
-      if (!findMember(db, { email })) {
-        db.members.push(memberFrom(email, null, env.roles[email] || "admin", env));
-        await store.writePrivate("team.json", db);
-      }
+      if (retired.has(email) || findMember(db, { email })) continue;
+      db.members.push(memberFrom(email, null, env.roles[email] || "admin", env));
+      touched = true;
     }
+    if (touched) await store.writePrivate("team.json", db);
     return db;
   }
+
   function memberFrom(email, phone, role, env) {
     return {
       id: `u_${crypto
@@ -76,9 +85,8 @@ export function register(app, store) {
       email: email || "",
       phone: phone || env?.phones?.[0] || "",
       role: role || "editor",
-      google: !!email,
+      emailFactor: !!email,
       otpEmail: !!email,
-      otpPhone: !!(phone || env?.phones?.length),
       createdAt: new Date().toISOString(),
     };
   }
@@ -88,7 +96,6 @@ export function register(app, store) {
     email: m.email,
     phone: m.phone,
     role: m.role,
-    google: m.google,
     otpEmail: m.otpEmail,
     otpPhone: m.otpPhone,
   });
@@ -103,57 +110,7 @@ export function register(app, store) {
     });
   }
 
-  api.get("/auth/google/start", async (req, res) => {
-    if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
-      return res.status(503).json({ error: "Google sign-in is not configured on this server yet." });
-    }
-    const { url } = googleAuthorizeUrl();
-    res.redirect(url);
-  });
-
-  api.get("/auth/google/callback", async (req, res) => {
-    const { code, state, error } = req.query;
-    const back = (e) => res.redirect(`/admin/?auth=${e}`);
-    if (error) return back("provider-error");
-    if (!code || !state) return back("bad-request");
-    const pending = googleStates.get(state);
-    if (!pending) return back("expired-state");
-    googleStates.delete(state);
-    try {
-      const tokens = await googleTokenExchange(code, pending.verifier);
-      const claims = await verifyIdToken(tokens.id_token, pending.nonce);
-      const email = normalizeEmail(claims.email);
-      if (claims.email_verified !== true) {
-        await log({ action: "login.rejected", target: "unverified email" }, req);
-        return back("email-unverified");
-      }
-      const db = await team();
-      const member = findMember(db, { email });
-      if (!member) {
-        await log({ action: "login.denied", target: email }, req);
-        return res.status(403).redirect(`/admin/?auth=not-allowed`);
-      }
-      if (TWO_FACTOR) {
-        const ticket = newToken(24);
-        await store.writePrivate(`pending-${digest(ticket)}.json`, {
-          userId: member.id,
-          email,
-          at: Date.now(),
-        });
-        setCookie(res, PENDING_COOKIE, ticket, { maxAge: 10 * 60 });
-        await log({ actor: email, action: "login.identity-ok", target: "awaiting second factor" }, req);
-        return res.redirect("/admin/?auth=second-factor");
-      }
-      const { csrf } = issueSession(res, member, { ip: clientIp(req), ua: req.headers["user-agent"] });
-      await log({ actor: email, action: "login.success", target: "google" }, req);
-      return res.redirect("/admin/");
-    } catch (e) {
-      await log({ action: "login.error", target: e.message.slice(0, 120) }, req);
-      return back("failed");
-    }
-  });
-
-  api.post("/auth/otp/start", async (req, res) => {
+  const sendCode = async (req, res) => {
     const ip = clientIp(req);
     const rl = rateLimit(
       `otpstart:${ip}`,
@@ -165,60 +122,51 @@ export function register(app, store) {
         .status(429)
         .json({ error: `Too many code requests from this network. Try again in ${rl.resetIn}s.` });
 
-    const channel = req.body?.channel === "phone" ? "phone" : "email";
-    const value = channel === "email" ? normalizeEmail(req.body?.value) : normalizePhone(req.body?.value);
-    if (!value) return res.status(400).json({ error: "Enter the email or phone number on the allowlist." });
+    const value = normalizeEmail(req.body?.email || req.body?.value);
+    if (!EMAIL_SHAPE.test(value))
+      return res.status(400).json({ error: "Enter a valid email address." });
 
     const db = await team();
-    const member = channel === "email" ? findMember(db, { email: value }) : findMember(db, { phone: value });
+    const member = findMember(db, { email: value });
     if (!member) {
-      await log({ action: "login.unknown-identity", target: `${channel}:masked` }, req);
-      return res.status(401).json({ error: "If that address is on the allowlist, a code is on its way." });
+      await log({ action: "login.unknown-identity", target: "masked" }, req);
+      return res.status(401).json({ error: MEMBER_HINT });
     }
     const perDest = rateLimit(
-      `otpdest:${channel}:${digest(value)}`,
+      `otpdest:${digest(value)}`,
       +process.env.RATE_MAX_OTP_PER_DEST || 4,
       +process.env.RATE_WINDOW_MINUTES || 15
     );
     if (!perDest.ok)
-      return res
-        .status(429)
-        .json({ error: `That ${channel} already has codes in flight. Wait ${perDest.resetIn}s.` });
+      return res.status(429).json({ error: `That address already has a code in flight. Wait ${perDest.resetIn}s.` });
 
-    const otp = beginOtp(member, channel);
-
-    if (process.env.NODE_ENV !== "production" && process.env.AUTH_DEV_ECHO) {
-      console.log(
-        `[bywc-api][dev] one-time code for ${otp.masked} = ${otp.code} (expires in ${otp.expiresIn}s)`
-      );
+    const otp = beginOtp(member);
+    if (process.env.OTP_SHOW_IN_LOGS === "1") {
+      console.log(`[bywc-api] one-time code for ${otp.masked} = ${otp.code} (expires in ${otp.expiresIn}s)`);
     }
     let delivery = { delivered: false, reason: "not-attempted" };
     try {
-      delivery =
-        channel === "email"
-          ? await sendCodeEmail(member.email, otp.code)
-          : await sendCodeSms(member.phone, otp.code);
+      delivery = await sendCodeEmail(member.email, otp.code);
     } catch (e) {
       delivery = { delivered: false, reason: "provider-error" };
       await log({ actor: member.email, action: "otp.delivery-failed", target: e.message.slice(0, 100) }, req);
     }
-    await log({ actor: member.email, action: "otp.sent", target: `${channel} ${otp.masked}` }, req);
+    if (!delivery.delivered && delivery.reason === "smtp-not-configured") {
+      console.warn("[bywc-api] SMTP is not configured, so no code was emailed. Set SMTP_* in .env, or OTP_SHOW_IN_LOGS=1 to read the code from the container logs while you set it up.");
+    }
+    await log({ actor: member.email, action: "otp.sent", target: otp.masked }, req);
 
-    const devCode =
-      process.env.NODE_ENV !== "production" && process.env.AUTH_DEV_ECHO === "response"
-        ? otp.code
-        : undefined;
     res.json({
       challenge: otp.id,
       masked: otp.masked,
       expiresIn: otp.expiresIn,
       delivered: delivery.delivered,
       reason: delivery.reason,
-      devCode,
+      devCode: DEV_ECHO ? otp.code : undefined,
     });
-  });
+  };
 
-  api.post("/auth/otp/verify", async (req, res) => {
+  const verifyCode = async (req, res) => {
     const ip = clientIp(req);
     const rl = rateLimit(
       `otpverify:${ip}`,
@@ -240,29 +188,20 @@ export function register(app, store) {
     const member = findMember(db, { id: result.userId });
     if (!member) return res.status(403).json({ error: "That account is no longer on the allowlist." });
 
-    let identityOk = !TWO_FACTOR;
-    const ticket = readCookie(req, PENDING_COOKIE);
-    if (TWO_FACTOR && ticket) {
-      const rec = await store.readPrivate(`pending-${digest(ticket)}.json`, null);
-      identityOk = !!rec && rec.userId === member.id && Date.now() - rec.at < 10 * 60_000;
-      if (identityOk) delCookie(res, PENDING_COOKIE);
-    }
-    if (!identityOk) {
-      await log(
-        { actor: member.email, action: "login.blocked", target: "second factor without verified identity" },
-        req
-      );
-      return res.status(403).json({ error: "Complete Google sign-in first, then enter the code." });
-    }
-
     const { csrf } = issueSession(res, member, { ip, ua: req.headers["user-agent"] });
-    await log({ actor: member.email, action: "login.success", target: `otp/${result.channel}` }, req);
+    await log({ actor: member.email, action: "login.success", target: "email-code" }, req);
     res.json({
       user: { ...publicMember(member), caps: caps(member.role) },
       csrf,
       idleMinutes: +process.env.SESSION_IDLE_MINUTES || 30,
+      email: mask(member.email),
     });
-  });
+  };
+
+  api.post("/auth/code/send", sendCode);
+  api.post("/auth/otp/start", sendCode);
+  api.post("/auth/code/verify", verifyCode);
+  api.post("/auth/otp/verify", verifyCode);
 
   api.get("/auth/me", (req, res) => {
     const s = authenticate(req);
@@ -337,7 +276,82 @@ export function register(app, store) {
     return out;
   };
 
-  api.get("/posts", auth, async (req, res) => res.json((await readBlog()).posts));
+  api.post("/account/email/request", auth, async (req, res) => {
+    const value = normalizeEmail(req.body?.email);
+    const current = (await team()).members.find((m) => m.id === req.session.userId);
+    if (!current) return res.status(403).json({ error: "Your account is no longer on the allowlist." });
+    if (!EMAIL_SHAPE.test(value)) return res.status(400).json({ error: "Enter a valid email address." });
+    if (value === normalizeEmail(current.email))
+      return res.status(409).json({ error: "That is already the address on this account." });
+    const db = await team();
+    if (findMember(db, { email: value }))
+      return res.status(409).json({ error: "Another allowlist member already uses that address." });
+    const rl = rateLimit(`emailchange:${current.id}`, 3, 30);
+    if (!rl.ok) return res.status(429).json({ error: `Too many change attempts. Wait ${rl.resetIn}s.` });
+
+    const token = newToken(20);
+    const code = String(crypto.randomInt(0, 1_000_000)).padStart(6, "0");
+    await store.writePrivate(`email-change-${digest(token)}.json`, {
+      userId: current.id,
+      from: current.email,
+      to: value,
+      codeHash: digest(code),
+      at: Date.now(),
+    });
+    let delivery = { delivered: false, reason: "not-attempted" };
+    try {
+      delivery = await sendCodeEmail(value, code);
+    } catch {
+      delivery = { delivered: false, reason: "provider-error" };
+    }
+    if (process.env.OTP_SHOW_IN_LOGS === "1")
+      console.log(`[bywc-api] email-change code for ${mask(value)} = ${code}`);
+    await log({ actor: current.email, action: "account.email-requested", target: mask(value) }, req);
+    res.json({
+      change: token,
+      masked: mask(value),
+      sent: delivery.delivered,
+      reason: delivery.reason,
+      expiresIn: 1800,
+      devCode: process.env.NODE_ENV !== "production" && process.env.AUTH_DEV_ECHO === "response" ? code : undefined,
+    });
+  });
+
+  api.post("/account/email/confirm", auth, async (req, res) => {
+    const { change, code } = req.body || {};
+    if (!change || !/^\d{6}$/.test(String(code || "")))
+      return res.status(400).json({ error: "Enter the six-digit code sent to the new address." });
+    const rec = await store.readPrivate(`email-change-${digest(change)}.json`, null);
+    if (!rec || rec.userId !== req.session.userId)
+      return res.status(400).json({ error: "That change request is not valid. Start again." });
+    if (Date.now() - rec.at > 30 * 60_000) {
+    await store.writePrivate(`email-change-${digest(change)}.json`, { used: true, at: Date.now() });
+      return res.status(410).json({ error: "That code expired. Request a new one." });
+    }
+    if (!safeEqual(digest(String(code)), rec.codeHash))
+      return res.status(401).json({ error: "Incorrect code." });
+
+    const db = await team();
+    const member = db.members.find((m) => m.id === rec.userId);
+    member.email = rec.to;
+    db.retired = [...new Set([...(db.retired || []), rec.from])];
+    member.otpEmail = true;
+    member.updatedBy = "self";
+    member.updatedAt = new Date().toISOString();
+    await store.writePrivate("team.json", db);
+    await store.writePrivate(`email-change-${digest(change)}.json`, { used: true, at: Date.now() });
+    if (!rec.to.includes(process.env.ADMIN_EMAILS || "")) {
+      const env = (process.env.ADMIN_EMAILS || "").split(",").map((x) => x.trim()).filter(Boolean);
+      env.push(rec.to);
+      console.warn(`[bywc-api] ${rec.to} is not in ADMIN_EMAILS; add it to .env so an environment reload cannot lock you out.`);
+    }
+    revokeMemberSessions(member.id);
+    const fresh = issueSession(res, member, { ip: clientIp(req), ua: req.headers["user-agent"] });
+    await log({ actor: rec.from, action: "account.email-changed", target: rec.to }, req);
+    res.json({ ok: true, email: mask(member.email), csrf: fresh.csrf });
+  });
+
+    api.get("/posts", auth, async (req, res) => res.json((await readBlog()).posts));
 
   api.post("/posts", content, async (req, res) => {
     const b = await readBlog();
@@ -521,7 +535,6 @@ export function register(app, store) {
       name: toText(String(req.body?.name || ""), 90) || email.split("@")[0],
       phone: normalizePhone(req.body?.phone || ""),
       role: ["viewer", "editor", "admin"].includes(req.body?.role) ? req.body.role : "editor",
-      google: true,
       otpEmail: true,
       otpPhone: !!req.body?.phone,
       createdAt: new Date().toISOString(),
@@ -562,7 +575,8 @@ export function register(app, store) {
     res.json({
       ...site,
       security: {
-        factors: TWO_FACTOR ? 2 : 1,
+        factors: 1,
+        method: "email code",
         allowlist: (await team()).members.length,
         idleMinutes: +process.env.SESSION_IDLE_MINUTES || 30,
         absoluteHours: +process.env.SESSION_ABSOLUTE_HOURS || 8,
@@ -577,7 +591,6 @@ export function register(app, store) {
         locked: 0,
         sessions: sessionCount(),
         emailDelivery: smtpReady(),
-        smsDelivery: smsReady(),
       },
     });
   });

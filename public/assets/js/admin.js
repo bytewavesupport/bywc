@@ -92,51 +92,28 @@
       btn.innerHTML = on ? `<span class="spin"></span><span>${label}</span>` : `<span>${label}</span>`;
     };
 
-    qs("#btnGoogle").addEventListener("click", (e) => {
-      err.textContent = "";
-      setBusy(e.currentTarget, true, "Redirecting to Google…");
-      location.href = `${API}/auth/google/start`;
-    });
-
-    let channel = "email";
-    const setChannel = (c) => {
-      channel = c;
-      qs("#tabEmail").setAttribute("aria-selected", String(c === "email"));
-      qs("#tabPhone").setAttribute("aria-selected", String(c === "phone"));
-      qs("#otpEmail").hidden = c !== "email";
-      qs("#otpPhone").hidden = c !== "phone";
-      qs("#codePane").hidden = true;
-      err.textContent = "";
-    };
-    qs("#tabEmail").addEventListener("click", () => setChannel("email"));
-    qs("#tabPhone").addEventListener("click", () => setChannel("phone"));
-
     let challenge = null;
     qs("#btnSend").addEventListener("click", async () => {
       err.textContent = "";
-      const value = (channel === "email" ? qs("#otpEmail").value : qs("#otpPhone").value).trim();
+      const value = qs("#otpEmail").value.trim();
       if (!value) {
-        err.textContent = `Enter the ${channel === "email" ? "email" : "phone number"} on the allowlist.`;
+        err.textContent = "Enter the email on the allowlist.";
         return;
       }
-      if (channel === "email" && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(value)) {
+      if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(value)) {
         err.textContent = "That email address is not valid.";
-        return;
-      }
-      if (channel === "phone" && !/^\+?[\d ()\-.]{8,20}$/.test(value)) {
-        err.textContent = "Digits and an optional leading + only.";
         return;
       }
       const btn = qs("#btnSend");
       setBusy(btn, true, "Sending…");
       try {
-        const r = await req("/auth/otp/start", { method: "POST", body: { channel, value } });
+        const r = await req("/auth/code/send", { method: "POST", body: { email: value } });
         challenge = r.challenge;
         qs("#codePane").hidden = false;
         if (r.devCode) {
           qsa("#codes input").forEach((b, i) => (b.value = String(r.devCode)[i] || ""));
           qs("#gateNote").innerHTML =
-            "<b>Demo mode:</b> this server has no mail provider configured, so it returned the code directly to fill the box. In production the code arrives by email or SMS and never crosses the network in a response.";
+            "<b>Demo mode:</b> this server has no mail provider configured, so it returned the code directly to fill the box. In production the code arrives by email only and never travels in an API response.";
         } else
           qs("#gateNote").textContent
             ? `Code sent to ${r.masked}. It expires in ${Math.round(r.expiresIn / 60)} minutes and works once.`
@@ -187,7 +164,7 @@
       const btn = qs("#btnVerify");
       setBusy(btn, true, "Verifying…");
       try {
-        const session = await req("/auth/otp/verify", { method: "POST", body: { challenge, code } });
+        const session = await req("/auth/code/verify", { method: "POST", body: { challenge, code } });
         boxes.forEach((b) => (b.value = ""));
         enter(session);
         toast(`Signed in as ${session.user.name}`, "toast--ok");
@@ -566,7 +543,7 @@
     qs("#teamBody").innerHTML = list
       .map(
         (m) =>
-          `<tr><td><b>${esc(m.name)}</b></td><td class="mono sm">${esc(m.email || "")}${m.phone ? "<br>" + esc(m.phone) : ""}</td><td><span class="pill">${esc(m.role)}</span></td><td class="sm dim">${[m.google && "Google", m.otpEmail && "Email", m.otpPhone && "SMS"].filter(Boolean).join(" + ")}</td><td>${m.email === S.user.email ? '<span class="dim sm">you</span>' : `<button class="btn btn--s btn--d" data-rm="${esc(m.id)}" type="button">Revoke</button>`}</td></tr>`
+          `<tr><td><b>${esc(m.name)}</b></td><td class="mono sm">${esc(m.email || "")}</td><td><span class="pill">${esc(m.role)}</span></td><td class="sm dim">${m.otpEmail === false ? "—" : "Email code"}</td><td>${m.email === S.user.email ? '<span class="dim sm">you</span>' : `<button class="btn btn--s btn--d" data-rm="${esc(m.id)}" type="button">Revoke</button>`}</td></tr>`
       )
       .join("");
     qsa("[data-rm]").forEach((b) =>
@@ -637,7 +614,7 @@
 
     const st = site.security || {};
     qs("#secStatus").innerHTML = [
-      ["Sign-in requirement", st.factors === 1 ? "one factor" : "Google + one-time code"],
+      ["Sign-in method", "one-time email code"],
       ["Allowlist members", String(st.allowlist ?? "—")],
       ["Idle expiry", `${st.idleMinutes ?? 30} minutes`],
       ["Failed logins, 24h", String(st.failed24h ?? 0)],
@@ -715,29 +692,21 @@
       qs("#gateTitle").textContent = "Portal not connected";
       qs("#gateSub").textContent =
         "The admin interface loaded, but the authentication service is not reachable from this origin — so signing in is impossible, and no offline mode is offered.";
-      qs("#btnGoogle").hidden = true;
       qs("#otpForm").hidden = true;
-      qs(".gate .divider").hidden = true;
-      qs(".gate__tabs").hidden = true;
       qs("#gateNote").innerHTML =
-        "Start the BYWC API alongside this site (see <b>docs/DEPLOY.md</b>), then reload. Expected endpoints: " +
-        "<span class='mono'>/api/health · /api/auth/google/start · /api/auth/otp/start · /api/auth/otp/verify · /api/auth/me</span>";
+        "Start the BYWC API alongside this site, then reload. Expected endpoints: <span class='mono'>/api/health · /api/auth/code/send · /api/auth/code/verify · /api/auth/me</span>";
       return;
     }
 
     const why = new URLSearchParams(location.search).get("auth");
     if (why) {
       const map = {
-        "second-factor": "Google identity confirmed. Now send and enter your one-time code.",
-        "not-allowed": "That Google account is not on the allowlist. Ask an admin to add it.",
-        "provider-error": "Google returned an error. Try again, or use a one-time code.",
-        "email-unverified": "Google says that address is not verified. Sign in with the verified one.",
-        "expired-state": "That sign-in attempt timed out. Start again.",
-        failed: "Sign-in failed. Try again or use a code.",
+        "not-allowed": "That address is not on the allowlist. An admin must add it.",
+        expired: "That code expired. Request a new one.",
       };
       qs("#gateErr").textContent = map[why] || "";
       history.replaceState(null, "", "/admin/");
-      if (why === "second-factor") qs("#btnSend").focus();
+      qs("#otpEmail").focus();
     }
 
     try {
@@ -749,3 +718,34 @@
     } catch {}
   })();
 })();
+
+  const emailForm = qs("#emailForm");
+  let changeToken = "";
+  emailForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = qs("#e-new").value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) return toast("Enter a valid email address.", "toast--err");
+    try {
+      const r = await req("/account/email/request", { method: "POST", body: { email } });
+      changeToken = r.change;
+      qs("#emailStep").hidden = false;
+      qs("#e-code").focus();
+      toast(r.sent ? `Confirmation code sent to ${r.masked}` : `Address queued for ${r.masked}, but mail delivery is not configured on this server`, r.sent ? "toast--ok" : "toast--err");
+    } catch (err) {
+      toast(err.message, "toast--err");
+    }
+  });
+  qs("#e-confirm")?.addEventListener("click", async () => {
+    const code = qs("#e-code").value.trim();
+    if (!/^\d{6}$/.test(code)) return toast("Enter the six digits sent to the new address.", "toast--err");
+    try {
+      const r = await req("/account/email/confirm", { method: "POST", body: { change: changeToken, code } });
+      S.csrf = r.csrf;
+      emailForm.reset();
+      qs("#emailStep").hidden = true;
+      toast("Sign-in email updated — remember to set ADMIN_EMAILS in your environment.", "toast--ok");
+      team();
+    } catch (err) {
+      toast(err.message, "toast--err");
+    }
+  });

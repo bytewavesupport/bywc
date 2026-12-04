@@ -71,8 +71,8 @@
       <p class="eyebrow no-rule">Admin portal — this website</p>
       <ul class="card__list card__list--check">
         <li>Access limited to a named allowlist you control</li>
-        <li>Google OAuth (authorisation code + PKCE) or one-time code by email/SMS</li>
-        <li>Mutual verification required: both factors on a fresh session</li>
+        <li>One-time code by email; the bound address is the only credential</li>
+        <li>No password exists, so there is nothing to brute force or phish into a hash</li>
         <li>Session token is random, server-side hashed, idle-expiring, never readable by JavaScript</li>
         <li>Rate limits, attempt lockout and full login audit trail</li>
         <li>CSRF token in memory only; strict CSP with no third-party scripts</li>

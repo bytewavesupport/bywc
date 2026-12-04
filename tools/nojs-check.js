@@ -46,8 +46,8 @@ const expr = `(() => {
     voices: v("#homeTestimonials"), notes: v("#homePosts"), cta: v(".cta-band"), footer: v(".site-footer"),
     hiddenReveals: [...document.querySelectorAll(".reveal")].filter((e) => parseFloat(getComputedStyle(e).opacity) < 0.2).length,
     reveals: document.querySelectorAll(".reveal").length,
-    details: document.querySelectorAll("details.nav__item").length,
-    firstDetailsOpenable: (() => { const d = document.querySelector("details.nav__item"); if (!d) return "none"; d.open = true; return getComputedStyle(d.querySelector(".mega")).visibility; })(),
+    details: document.querySelectorAll("details.menu").length,
+    firstDetailsOpenable: (() => { const d = document.querySelector("details.menu"); if (!d) return "none"; d.open = true; return getComputedStyle(d.querySelector(".menu__panel")).visibility; })(),
     links: document.querySelectorAll("a[href]").length,
   });
 })()`;

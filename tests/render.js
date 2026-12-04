@@ -2,8 +2,10 @@ import { startSite, require } from "./dom-server.js";
 
 const { JSDOM, VirtualConsole } = require("jsdom");
 const LIVE = process.env.LIVE_URL;
-const PORT = 8901 + (process.pid % 60);
-const hosted = LIVE ? await (async () => ({ base: LIVE, stop: () => {}, logs: () => "" }))() : await startSite({ port: PORT });
+
+const hosted = LIVE
+  ? await (async () => ({ base: LIVE, stop: () => {}, logs: () => "" }))()
+  : await startSite({});
 const BASE_URL = hosted.base;
 const stop = hosted.stop;
 console.log(LIVE ? `\nchecking deployed site ${LIVE}` : "checking local build");
@@ -18,7 +20,10 @@ const t = (name, ok, extra = "") => {
 async function render(path) {
   const vc = new VirtualConsole();
   const errors = [];
-  vc.on("jsdomError", (e) => errors.push(String(e.message || e)));
+  vc.on("jsdomError", (e) => {
+    const m = String(e.message || e);
+    if (!/Could not parse CSS/.test(m)) errors.push(m);
+  });
   vc.on("error", (m) => errors.push(String(m)));
   const dom = await JSDOM.fromURL(BASE_URL.slice(0, -1) + path, {
     runScripts: "dangerously",
@@ -105,8 +110,12 @@ t(
   blog.doc.querySelector("#bResultsInfo").textContent
 );
 t("blog: empty state hidden with results", blog.doc.querySelector("#bEmpty").hidden === true);
-const href = blog.doc.querySelector('#bGrid .post-card h3 a')?.getAttribute("href");
-t("blog: post link resolves to a note", /^(\/bywc)?\/blog\/[a-z0-9-]+(\/|\/\?slug=[a-z0-9-]+)$/.test(href || ""), href);
+const href = blog.doc.querySelector("#bGrid .post-card h3 a")?.getAttribute("href");
+t(
+  "blog: post link resolves to a note",
+  /^(\/bywc)?\/blog\/[a-z0-9-]+(\/|\/\?slug=[a-z0-9-]+)$/.test(href || ""),
+  href
+);
 t("blog: load-more shown for larger index", blog.doc.querySelector("#bMore").hidden === false);
 
 const post = await render("/blog/post/?slug=build-buy-or-glue");

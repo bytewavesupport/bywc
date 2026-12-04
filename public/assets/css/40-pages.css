@@ -53,7 +53,7 @@
   position: relative;
   border: 1px solid var(--line-2);
   border-radius: var(--r-lg);
-  background: radial-gradient(120% 100% at 20% 0%, rgba(45, 108, 143, 0.09), transparent 55%), var(--surface);
+  background: var(--surface);
   padding: 1rem;
   overflow: hidden;
   box-shadow: var(--shadow-2);

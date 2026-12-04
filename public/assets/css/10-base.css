@@ -10,8 +10,7 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--nav-h) + 1.5rem);
+  scroll-padding-top: calc(var(--bar-h, 88px) + var(--sheet-gap, 20px) + 1.5rem);
 }
 
 html {
@@ -19,7 +18,7 @@ html {
 }
 
 body {
-  background: var(--bg);
+  background: var(--page);
   color: var(--fg);
   font-family: var(--font-body);
   font-size: var(--t-300);
@@ -86,7 +85,7 @@ p {
   border-radius: 4px;
 }
 
-body::before {
+.page::before {
   content: "";
   position: fixed;
   inset: 0;
@@ -99,7 +98,7 @@ body::before {
   mask-image: radial-gradient(120% 70% at 50% 0%, #000 5%, transparent 62%);
   opacity: 1;
 }
-body > *:not(style) {
+.page > * {
   position: relative;
   z-index: 1;
 }
@@ -180,11 +179,8 @@ body > *:not(style) {
   color: var(--sky-blue);
 }
 
-.gradient-text {
-  background: var(--grad-wave);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.accent-word {
+  color: var(--brand);
 }
 
 code,
@@ -239,9 +235,6 @@ hr {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
   *,
   *::before,
   *::after {

@@ -11,7 +11,13 @@ export function results() {
   let pass = 0;
   let fail = 0;
   const lines = [];
-  const check = (name, ok, extra = "") => {
+  const check = (name, condition, extra = "") => {
+    let ok = false;
+    try {
+      ok = Boolean(condition);
+    } catch (e) {
+      extra = `threw ${e.message}`;
+    }
     ok ? pass++ : fail++;
     lines.push(
       `  ${ok ? "ok  " : "FAIL"} ${name}${ok || !extra ? "" : `\n        got: ${String(extra).slice(0, 160)}`}`
@@ -39,6 +45,7 @@ async function freePort() {
 }
 
 export async function boot({ port, env = {} } = {}) {
+  port = Number(port) || (await freePort());
   port = port || (await freePort());
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "bywc-test-"));
   const content = path.join(dir, "content");
@@ -49,6 +56,7 @@ export async function boot({ port, env = {} } = {}) {
     cwd: ROOT,
     env: {
       ...process.env,
+      BYWC_NO_DOTENV: "1",
       NODE_ENV: "development",
       PORT: String(port),
       SITE_ORIGIN: `http://127.0.0.1:${port}`,
@@ -60,7 +68,6 @@ export async function boot({ port, env = {} } = {}) {
       AUDIT_DIR: path.join(dir, "data"),
       STATIC_DIR: path.join(dir, "void"),
       AUTH_DEV_ECHO: "response",
-      AUTH_REQUIRE_SECOND_FACTOR: "true",
       RATE_MAX_OTP_PER_DEST: "60",
       RATE_MAX_OTP_VERIFY: "200",
       RATE_MAX_OTP_START: "200",
@@ -93,6 +100,7 @@ export async function boot({ port, env = {} } = {}) {
   const auditDir = path.join(dir, "data", "private");
   return {
     base: `http://127.0.0.1:${port}/api`,
+    root: ROOT,
     content,
     audit: () => {
       try {
@@ -128,13 +136,14 @@ export async function boot({ port, env = {} } = {}) {
       };
     },
     async login(email, { pending } = {}) {
-      const start = await this.call("/auth/otp/start", {
+      const start = await this.call("/auth/code/send", {
         method: "POST",
-        body: { channel: "email", value: email },
+        body: { email },
         headers: pending ? { cookie: pending } : {},
       });
-      if (!start.data?.challenge) return { error: start.data?.error, status: start.status };
-      const verify = await this.call("/auth/otp/verify", {
+      if (!start.data?.challenge)
+        return { status: start.status, error: start.data?.error, setCookies: start.setCookies || [], cookie: "" };
+      const verify = await this.call("/auth/code/verify", {
         method: "POST",
         body: { challenge: start.data.challenge, code: start.data.devCode },
         headers: pending ? { cookie: pending } : {},

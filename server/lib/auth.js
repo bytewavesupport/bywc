@@ -18,17 +18,15 @@ const ABS_MS = (+process.env.SESSION_ABSOLUTE_HOURS || 8) * 3_600_000;
 const OTP_TTL_MS = (+process.env.OTP_TTL_MINUTES || 5) * 60_000;
 const OTP_MAX = +process.env.OTP_MAX_ATTEMPTS || 5;
 const COOLDOWN = (+process.env.OTP_SEND_COOLDOWN_SECONDS || 45) * 1000;
-const TWO_FACTOR = process.env.AUTH_REQUIRE_SECOND_FACTOR !== "false";
 
+export const OTP_LENGTH = 6;
 const sessions = new Map();
 const challenges = new Map();
-export const googleStates = new Map();
 
 setInterval(() => {
   const now = Date.now();
   for (const [k, s] of sessions) if (now > Math.min(s.expires, s.lastSeen + IDLE_MS)) sessions.delete(k);
   for (const [k, c] of challenges) if (now > c.expires) challenges.delete(k);
-  for (const [k, g] of googleStates) if (now > g.expires) googleStates.delete(k);
 }, 30_000).unref();
 
 export function normalizeEmail(v = "") {
@@ -160,13 +158,13 @@ export const mask = (v) => {
   return s.includes("@") ? s.replace(/^(.{1,2}).*(@.*)$/, "$1•••$2") : s.replace(/.(?=.{3,}$)/g, "•");
 };
 
-export function beginOtp(member, channel) {
+export function beginOtp(member) {
   const id = newToken(18);
   const code = randomCode();
   challenges.set(id, {
     id,
     userId: member.id,
-    channel,
+    channel: "email",
     codeHash: digest(code),
     expires: Date.now() + OTP_TTL_MS,
     attempts: 0,
@@ -175,7 +173,7 @@ export function beginOtp(member, channel) {
   return {
     id,
     code,
-    masked: mask(channel === "email" ? member.email : member.phone),
+    masked: mask(member.email),
     expiresIn: OTP_TTL_MS / 1000,
   };
 }
@@ -206,74 +204,4 @@ export function verifyOtp(id, code, ip) {
   return { ok: true, userId: c.userId, channel: c.channel };
 }
 
-const b64url = (buf) => Buffer.from(buf).toString("base64url");
-
-export function googleAuthorizeUrl() {
-  const verifier = b64url(crypto.randomBytes(48));
-  const state = newToken(18);
-  const nonce = newToken(16);
-  const challenge = b64url(crypto.createHash("sha256").update(verifier).digest());
-  googleStates.set(state, { verifier, nonce, expires: Date.now() + 10 * 60_000 });
-  const q = new URLSearchParams({
-    client_id: process.env.GOOGLE_CLIENT_ID || "",
-    redirect_uri: `${process.env.SITE_ORIGIN || ""}/api/auth/google/callback`,
-    response_type: "code",
-    scope: "openid email profile",
-    state,
-    code_challenge: challenge,
-    code_challenge_method: "S256",
-    prompt: "select_account",
-    nonce,
-  });
-  return { url: `https://accounts.google.com/o/oauth2/v2/auth?${q}`, state };
-}
-
-let jwksCache = { keys: [], at: 0 };
-async function jwks() {
-  if (Date.now() - jwksCache.at < 60 * 60_000) return jwksCache.keys;
-  const r = await fetch("https://www.googleapis.com/oauth2/v3/certs");
-  if (!r.ok) throw new Error("could not fetch Google signing keys");
-  jwksCache = { keys: (await r.json()).keys, at: Date.now() };
-  return jwksCache.keys;
-}
-
-export async function verifyIdToken(idToken, nonce) {
-  const [h, p, s] = idToken.split(".");
-  if (!h || !p || !s) throw new Error("malformed id_token");
-  const header = JSON.parse(Buffer.from(h, "base64url").toString());
-  const claims = JSON.parse(Buffer.from(p, "base64url").toString());
-  const keys = await jwks();
-  const key = keys.find((k) => k.kid === header.kid && k.kty === "RSA");
-  if (!key) throw new Error("unknown signing key");
-  const publicKey = crypto.createPublicKey({ key, format: "jwk" });
-  const ok = crypto.verify("RSA-SHA256", Buffer.from(`${h}.${p}`), publicKey, Buffer.from(s, "base64url"));
-  if (!ok) throw new Error("bad signature");
-  const now = Math.floor(Date.now() / 1000);
-  if (!["https://accounts.google.com", "accounts.google.com"].includes(claims.iss))
-    throw new Error("bad issuer");
-  if (claims.aud !== process.env.GOOGLE_CLIENT_ID) throw new Error("bad audience");
-  if (claims.exp < now) throw new Error("token expired");
-  if (nonce && claims.nonce !== nonce) throw new Error("nonce mismatch");
-  return claims;
-}
-
-export async function googleTokenExchange(code, verifier) {
-  const body = new URLSearchParams({
-    grant_type: "authorization_code",
-    code,
-    client_id: process.env.GOOGLE_CLIENT_ID || "",
-    client_secret: process.env.GOOGLE_CLIENT_SECRET || "",
-    redirect_uri: `${process.env.SITE_ORIGIN || ""}/api/auth/google/callback`,
-    code_verifier: verifier,
-  });
-  const res = await fetch("https://oauth2.googleapis.com/token", {
-    method: "POST",
-    headers: { "content-type": "application/x-www-form-urlencoded" },
-    body,
-  });
-  const json = await res.json().catch(() => ({}));
-  if (!res.ok || !json.id_token) throw new Error(json.error_description || "Google did not return a token");
-  return json;
-}
-
-export { TWO_FACTOR, IDLE_MS, ABS_MS, OTP_TTL_MS };
+export { IDLE_MS, ABS_MS, OTP_TTL_MS, OTP_MAX, COOLDOWN };

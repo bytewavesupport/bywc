@@ -32,7 +32,7 @@
 }
 
 .btn--primary {
-  background: var(--grad-wave);
+  background: var(--brand);
   color: #ffffff;
   font-weight: 700;
   box-shadow: 0 10px 30px -12px rgba(45, 108, 143, 0.55);
@@ -131,9 +131,9 @@
   white-space: nowrap;
 }
 .chip--solid {
-  background: var(--grad-wave);
-  border-color: transparent;
-  color: #ffffff;
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
   font-weight: 600;
 }
 .chip--ember {
@@ -184,8 +184,8 @@
   position: absolute;
   inset-inline: 22%;
   top: -1px;
-  height: 1px;
-  background: var(--grad-wave);
+  height: 2px;
+  background: var(--brand);
   opacity: 0;
   transition:
     opacity var(--dur) var(--ease),
@@ -238,7 +238,7 @@
   height: 14px;
   margin-top: 0.42rem;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, var(--brand), rgba(45, 108, 143, 0.15));
+  background: var(--brand);
 }
 .card__list.card__list--check li::before {
   width: 15px;
@@ -279,10 +279,7 @@
   font-weight: 700;
   letter-spacing: -0.04em;
   line-height: 1;
-  background: var(--grad-wave);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--brand);
 }
 .stat__l {
   font-size: var(--t-100);
@@ -461,8 +458,7 @@
   inset-block-end: -70%;
   width: 78%;
   aspect-ratio: 1;
-  background: radial-gradient(circle, rgba(36, 75, 98, 0.4), transparent 62%);
-  filter: blur(28px);
+  background: var(--steel-tint);
   pointer-events: none;
 }
 .cta-band::after {
@@ -472,8 +468,7 @@
   inset-block-start: -60%;
   width: 46%;
   aspect-ratio: 1;
-  background: radial-gradient(circle, rgba(196, 106, 12, 0.32), transparent 62%);
-  filter: blur(26px);
+  background: var(--green-tint);
   pointer-events: none;
 }
 .cta-band > * {
@@ -517,13 +512,14 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, transparent, rgba(36, 75, 98, 0.06), transparent);
-  animation: shim 1.15s infinite;
+  background: rgba(36, 75, 98, 0.06);
+  animation: shim 1.5s ease-in-out infinite;
 }
 @keyframes shim {
-  to {
-    transform: translateX(100%);
+  50% {
+    opacity: 0.4;
   }
+}
 }
 .skel-line {
   height: 12px;

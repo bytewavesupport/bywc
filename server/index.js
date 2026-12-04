@@ -9,6 +9,7 @@ import { makeStore } from "./lib/store.js";
 import { register } from "./lib/routes.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ENV_DISABLED = process.env.BYWC_NO_DOTENV === "1";
 const SITE_ORIGIN = process.env.SITE_ORIGIN || "http://localhost:8787";
 const CONTENT_DIR = path.resolve(HERE, process.env.CONTENT_DIR || path.join(ROOT, "public", "content"));
 const AUDIT_DIR = path.resolve(HERE, process.env.AUDIT_DIR || path.join(HERE, "data"));
@@ -35,6 +36,9 @@ if (process.env.NODE_ENV !== "production" && process.env.AUTH_DEV_ECHO === "resp
     "[bywc-api] ⚠ AUTH_DEV_ECHO=response is ON: one-time codes are returned to the browser for local demoing. Do not ship this."
   );
 }
+
+process.on("unhandledRejection", (e) => console.error("[bywc-api] unhandled rejection:", e?.message || e));
+process.on("uncaughtException", (e) => console.error("[bywc-api] uncaught exception:", e?.message || e));
 
 const app = express();
 app.disable("x-powered-by");
@@ -106,9 +110,9 @@ app.listen(PORT, () => {
   console.log(`[bywc-api] site origin  ${SITE_ORIGIN}`);
   console.log(`[bywc-api] content      ${CONTENT_DIR}`);
   console.log(
-    `[bywc-api] two-factor   ${process.env.AUTH_REQUIRE_SECOND_FACTOR !== "false" ? "Google identity + one-time code" : "single factor (not recommended)"}`
+    `[bywc-api] auth         one-time email code | allowlist ${(process.env.ADMIN_EMAILS || "").split(",").filter(Boolean).length}`
   );
   console.log(
-    `[bywc-api] delivery     email:${process.env.SMTP_HOST ? "configured" : "NOT configured"}  sms:${process.env.SMS_ACCOUNT_SID ? "configured" : "NOT configured"}`
+    `[bywc-api] mail         ${process.env.SMTP_HOST ? "configured" : "NOT configured"}${process.env.OTP_SHOW_IN_LOGS === "1" ? "  (codes also printed to this log)" : ""}`
   );
 });

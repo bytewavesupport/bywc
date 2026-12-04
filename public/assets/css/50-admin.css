@@ -50,13 +50,13 @@ body.adm {
   width: 70vmax;
   top: -38vmax;
   right: -22vmax;
-  background: radial-gradient(circle, rgba(36, 75, 98, 0.2), transparent 62%);
+  background: transparent;
 }
 .gate::after {
   width: 54vmax;
   bottom: -30vmax;
   left: -20vmax;
-  background: radial-gradient(circle, rgba(45, 108, 143, 0.15), transparent 62%);
+  background: transparent;
 }
 .gate__card {
   position: relative;
@@ -695,7 +695,7 @@ table.adm-t {
   position: absolute;
   inset: auto 0 -1px 0;
   height: 1px;
-  background: linear-gradient(90deg, #2d6c8f, #244b62);
+  background: var(--brand);
   opacity: 0.45;
 }
 .spark-axis {

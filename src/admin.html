@@ -28,52 +28,22 @@
         </div>
 
         <div id="gateBody">
-          <h1 id="gateTitle">Restricted area</h1>
+          <h1 id="gateTitle">Sign in to BYWC</h1>
           <p class="sub" id="gateSub">
-            Only team members on the allowlist can sign in. Verify with Google, then enter the one-time code we send you.
+            Enter the email on the allowlist and we will send you a one-time code. There are no
+            passwords here to steal, and nothing is saved in this browser.
           </p>
-
-          <button class="gate__btn gate__btn--google" id="btnGoogle" type="button">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="#4285F4" d="M23 12.3c0-.9-.1-1.6-.3-2.3H12v4.3h6.2c-.1 1.1-.8 2.7-2.3 3.8l3.5 2.7c2.1-1.9 3.6-4.8 3.6-8.5z" />
-              <path
-                fill="#34A853"
-                d="M12 23.5c3 0 5.5-1 7.4-2.7l-3.5-2.7c-1 .7-2.3 1.2-3.9 1.2-3 0-5.5-2-6.4-4.7l-3.6 2.8c1.6 3.2 5.3 5.9 9.6 5.4z"
-              />
-              <path fill="#FBBC05" d="M5.6 14.6c-.2-.7-.4-1.4-.4-2.1s.1-1.5.4-2.1L2 7.6C1.3 9 1 10.5 1 12.5s.5 3.4 1.4 4.8z" />
-              <path
-                fill="#EA4335"
-                d="M12 5.6c1.7 0 3.1.6 4.3 1.7l3.2-3.2C17.5 2.2 15 1.4 12 1.4 7.7 1.4 4 4 2.2 7.6l3.6 2.8C6.7 7.6 9 5.6 12 5.6z"
-              />
-            </svg>
-            <span>Continue with Google</span>
-          </button>
-
-          <div class="divider">or a one-time code</div>
-
-          <div class="gate__tabs" role="tablist" aria-label="Code channel">
-            <button type="button" role="tab" id="tabEmail" aria-selected="true">By email</button>
-            <button type="button" role="tab" id="tabPhone" aria-selected="false">By SMS</button>
-          </div>
 
           <form class="gate__otp" id="otpForm" autocomplete="off" novalidate>
             <input
               id="otpEmail"
               type="email"
               inputmode="email"
-              placeholder="you@bytewave.consultancy"
+              placeholder="you@company.com"
               aria-label="Email address on the allowlist"
               spellcheck="false"
             />
-            <input
-              id="otpPhone"
-              type="tel"
-              inputmode="tel"
-              placeholder="+1 415 555 0147"
-              aria-label="Phone number on the allowlist"
-              hidden
-            />
-            <button class="gate__btn" type="button" id="btnSend"><span>Send code</span></button>
+            <button class="gate__btn gate__btn--primary" type="button" id="btnSend"><span>Send code</span></button>
 
             <div id="codePane" hidden>
               <div class="codes" id="codes" role="group" aria-label="Six digit code">
@@ -283,7 +253,7 @@
                     <th>Person</th>
                     <th>Contact</th>
                     <th>Role</th>
-                    <th>Factors</th>
+                    <th>Factor</th>
                     <th></th>
                   </tr>
                 </thead>
@@ -303,10 +273,6 @@
                 <div class="field">
                   <label for="i-email">Work email</label>
                   <input id="i-email" type="email" required />
-                </div>
-                <div class="field">
-                  <label for="i-phone">Phone (optional, enables SMS codes)</label>
-                  <input id="i-phone" type="tel" placeholder="+1 …" />
                 </div>
                 <div class="field">
                   <label for="i-role">Role</label>

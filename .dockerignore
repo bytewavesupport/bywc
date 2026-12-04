@@ -1,0 +1,12 @@
+node_modules
+.git
+.env
+.env.local
+server/data
+shots
+tests
+tools/*.log
+.playwright-cli
+Dockerfile
+.dockerignore
+README.md

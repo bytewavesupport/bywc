@@ -44,11 +44,11 @@ await send("Runtime.enable");
 await send("Emulation.setDeviceMetricsOverride", { width: W, height: 844, deviceScaleFactor: 1, mobile: W < 700 });
 await send("Page.navigate", { url: URL });
 await wait(2000);
-await send("Runtime.evaluate", { expression: `document.querySelector('#navToggle')?.click(); document.querySelectorAll('details.nav__item').forEach(d => d.open = true); 1` });
+await send("Runtime.evaluate", { expression: `document.querySelector('#burger')?.click(); document.querySelectorAll('details.menu').forEach(d => d.open = true); 1` });
 await wait(800);
 
 const EXPR = `(() => {
-  const panel = document.querySelector('#navLinks');
+  const panel = document.querySelector('#barNav');
   if (!panel) return { error: 'no panel' };
   const pb = panel.getBoundingClientRect();
   const links = Array.from(panel.querySelectorAll('a[href]')).map((a) => {

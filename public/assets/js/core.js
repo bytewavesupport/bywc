@@ -81,97 +81,111 @@
   }
 
   function header() {
-    const h = qs(".site-header");
-    if (!h) return;
-    let raf = 0;
-    const onScroll = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        h.classList.toggle("is-stuck", scrollY > 12);
-        raf = 0;
+    const bar = qs("#siteBar");
+    if (!bar) return;
+    const nav = qs("#barNav");
+    const burger = qs("#burger");
+    const menus = qsa(".menu", bar);
+    const wide = () => matchMedia("(min-width: 1081px)").matches;
+
+    let ticking = false;
+    addEventListener("scroll", () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        bar.classList.toggle("is-stuck", scrollY > 8);
+        ticking = false;
       });
-    };
-    addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
+    }, { passive: true });
 
-    const items = qsa(".nav__item");
-    const closeAll = (except) =>
-      items.forEach((it) => {
-        if (it === except) return;
-        if (it.tagName === "DETAILS") it.open = false;
-        else it.classList.remove("is-open");
-        it.querySelector(".nav__link")?.setAttribute?.("aria-expanded", "false");
-      });
-
-    items.forEach((item) => {
-      const trigger = item.querySelector(".nav__link");
-      if (!item.dataset.nav || !trigger) return;
-      const panel = item.querySelector(".mega");
-
-      const setOpen = (open) => {
-        if (item.tagName === "DETAILS") item.open = open;
-        else item.classList.toggle("is-open", open);
-        if (trigger.tagName === "BUTTON") trigger.setAttribute("aria-expanded", String(open));
+    const closeMenus = (except) => menus.forEach((m) => m !== except && (m.open = false));
+    const closeNav = () => {
+      closeBar = () => {
+        nav.classList.remove("is-open");
+        burger?.setAttribute("aria-expanded", "false");
       };
-      const isOpen = () => (item.tagName === "DETAILS" ? item.open : item.classList.contains("is-open"));
+      wideNav = () => matchMedia("(min-width: 1081px)").matches;
+      nav.classList.remove("is-open");
+      burger?.setAttribute("aria-expanded", "false");
+      burger?.setAttribute("aria-label", "Open menu");
+      closeMenus();
+    };
 
-      if (trigger.tagName === "BUTTON") {
-        trigger.addEventListener("click", (e) => {
-          e.preventDefault();
-          const open = !isOpen();
-          if (open) items.forEach((o) => o !== item && o.querySelector(".nav__link")?.dataset?.nav && setOpenFor(o, false));
-          setOpen(open);
-        });
-      }
-      item.addEventListener("toggle", () => trigger.setAttribute?.("aria-expanded", String(item.open)));
-
-      if (matchMedia("(min-width: 1041px) and (hover: hover)").matches) {
-        let timer;
-        item.addEventListener("pointerenter", () => {
-          clearTimeout(timer);
-          items.forEach((o) => o !== item && o.dataset.nav && setOpenFor(o, false));
-          setOpen(true);
-        });
-        item.addEventListener("pointerleave", () => {
-          timer = setTimeout(() => setOpen(false), 160);
-        });
-      }
-      panel?.querySelector("a")?.addEventListener("focus", () => setOpen(true));
+    burger?.addEventListener("click", () => {
+      const open = nav.classList.toggle("is-open");
+      burger.setAttribute("aria-expanded", String(open));
+      burger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
     });
 
-    function setOpenFor(item, open) {
-      const trigger = item.querySelector(".nav__link");
-      if (item.tagName === "DETAILS") item.open = open;
-      else item.classList.toggle("is-open", open);
-      trigger?.setAttribute?.("aria-expanded", String(open));
+    if (wide()) {
+      menus.forEach((m) => m.querySelector("summary")?.addEventListener("click", (e) => {
+        e.preventDefault();
+        const willOpen = !m.open;
+        closeMenus(m);
+        m.open = willOpen;
+      }));
+
+      let leave;
+      menus.forEach((menu) => {
+        menu.addEventListener("pointerenter", () => {
+          if (!wide()) return;
+          clearTimeout(leave);
+          closeMenus(menu);
+          menu.open = true;
+        });
+        menu.addEventListener("pointerleave", () => {
+          if (!wide()) return;
+          leave = setTimeout(() => (menu.open = false), 160);
+        });
+      });
     }
 
+    nav?.addEventListener("click", (e) => {
+      const link = e.target.closest("a[href]");
+      if (link && !wide()) closeNav();
+    });
     addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        closeAll();
-        qs("#navLinks")?.classList.remove("is-open");
-        const tg = qs("#navToggle");
-        tg?.setAttribute("aria-expanded", "false");
-      }
+      if (e.key !== "Escape") return;
+      closeNav();
+      closeMenus();
     });
-    document.addEventListener("click", (e) => {
-      if (!e.target.closest(".nav__item")) closeAll();
-    });
-
-    const toggle = qs("#navToggle");
-    const links = qs("#navLinks");
-    toggle?.addEventListener("click", () => {
-      const open = links.classList.toggle("is-open");
-      toggle.setAttribute("aria-expanded", String(open));
-      toggle.setAttribute("aria-label", open ? "Close menu" : "Menu");
-    });
-    links?.addEventListener("click", (e) => {
-      if (e.target.closest("a[href]") && matchMedia("(max-width: 1040px)").matches) {
-        links.classList.remove("is-open");
-        toggle?.setAttribute("aria-expanded", "false");
-      }
+    addEventListener("pointerdown", (e) => {
+      if (!e.target.closest(".bar")) closeMenus();
     });
   }
+
+  // page shell follows the viewport so the inset frame reads correctly on short pages
+  function frame() {
+    const el = qs(".page");
+    if (!el) return;
+    const set = () => {
+      const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sheet-gap")) || 16;
+      el.style.minHeight = `${innerHeight - gap * 2}px`;
+    };
+    set();
+    addEventListener("resize", set, { passive: true });
+  }
+
+  function anchors() {
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest('a[href*="#"]');
+      if (!a) return;
+      const href = a.getAttribute("href") || "";
+      const hash = href.slice(href.indexOf("#"));
+      if (hash.length < 2 || a.classList.contains("skip-link")) return;
+      const samePage = href.startsWith("#") || href.startsWith(window.location.pathname) || href.startsWith("/");
+      if (!samePage) return;
+      const el = document.getElementById(hash.slice(1));
+      if (!el) return;
+      e.preventDefault();
+      el.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", block: "start" });
+      history.replaceState(null, "", hash);
+      if (!wideNav()) closeBar();
+    });
+  }
+
+  let wideNav = () => true;
+  let closeBar = () => {};
 
   function reveal() {
     const nodes = qsa(".reveal");
@@ -336,6 +350,8 @@
   function boot() {
     qsa("[data-year]").forEach((n) => (n.textContent = new Date().getFullYear()));
     header();
+    frame();
+    anchors();
     tabs();
     accordions();
     marquees();
@@ -344,9 +360,9 @@
     reveal();
   }
 
-  document.readyState === "loading"
-    ? document.addEventListener("DOMContentLoaded", boot, { once: true })
-    : boot();
+  if (document.readyState === "complete") setTimeout(boot, 0);
+  else if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot, { once: true });
+  else boot();
 
   window.BYWC = Object.assign(window.BYWC || {}, {
     qs,

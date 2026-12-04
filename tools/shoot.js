@@ -54,9 +54,9 @@ const probe = `(JSON.stringify((() => {
     hiddenReveals: [...document.querySelectorAll('.reveal')].filter((e) => parseFloat(getComputedStyle(e).opacity) < 0.2).length,
     h1: document.querySelector('h1') ? Math.round(document.querySelector('h1').getBoundingClientRect().height) : null,
     navDisplay: getComputedStyle(document.querySelector('.nav__links')).display,
-    panelBox: (() => { const e = document.querySelector("#navLinks"); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.right), e.scrollWidth, e.clientWidth]; })(),
-    widestChild: (() => { const e = document.querySelector("#navLinks"); if (!e) return null; let m = null, w = 0; e.querySelectorAll("*").forEach((c) => { const b = c.getBoundingClientRect(); if (b.right > w) { w = b.right; m = c.tagName + "." + String(c.className).split(" ")[0]; } }); return m + "@" + Math.round(w); })(),
-    burger: getComputedStyle(document.querySelector('#navToggle')).display,
+    panelBox: (() => { const e = document.querySelector("#barNav"); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.right), e.scrollWidth, e.clientWidth]; })(),
+    widestChild: (() => { const e = document.querySelector("#barNav"); if (!e) return null; let m = null, w = 0; e.querySelectorAll("*").forEach((c) => { const b = c.getBoundingClientRect(); if (b.right > w) { w = b.right; m = c.tagName + "." + String(c.className).split(" ")[0]; } }); return m + "@" + Math.round(w); })(),
+    burger: getComputedStyle(document.querySelector('#burger')).display,
     bg: getComputedStyle(document.body).backgroundColor,
     cards: document.querySelectorAll('.card').length,
     pill: (() => { const e = document.querySelector('.marquee__item'); return e ? getComputedStyle(e).color + " | " + getComputedStyle(e).borderColor + " | bg " + getComputedStyle(e).backgroundColor : "none"; })(),
@@ -72,12 +72,12 @@ for (const dev of DEVICES) {
     await send("Page.navigate", { url: URL.replace(/\/$/, "") + route + (route.includes("?") ? "&" : "?") + "s=" + dev.name });
     await wait(dev.w === 390 ? 1700 : 1400);
     if (dev.w === 390 && route === "/") {
-      await val(`(() => { const t = document.querySelector("#navToggle"); if (t) t.click(); const d = document.querySelector("details.nav__item"); if (d) d.open = true; return 1; })()`);
+      await val(`(() => { const t = document.querySelector("#burger"); if (t) t.click(); const d = document.querySelector("details.menu"); if (d) d.open = true; return 1; })()`);
       await wait(500);
       const st = await val(`(JSON.stringify((() => {
         const de = document.documentElement;
-        const panel = document.querySelector("#navLinks");
-        const mega = document.querySelector("details.nav__item .mega");
+        const panel = document.querySelector("#barNav");
+        const mega = document.querySelector("details.menu .menu__panel");
         const bad = [];
         panel.querySelectorAll("*").forEach((el) => { const b = el.getBoundingClientRect(); if (b.width > 0 && b.right > de.clientWidth + 2) bad.push(el.tagName.toLowerCase() + "." + String(el.className).split(" ")[0] + "@" + Math.round(b.right)); });
         return { panelW: Math.round(panel.getBoundingClientRect().width), panelVisible: getComputedStyle(panel).display, megaVisible: getComputedStyle(mega).visibility, megaW: Math.round(mega.getBoundingClientRect().width), offenders: bad.slice(0,5), pageOvf: de.scrollWidth - de.clientWidth, linksVisible: [...panel.querySelectorAll("a")].filter(a => a.getBoundingClientRect().height > 0).length };
@@ -86,7 +86,7 @@ for (const dev of DEVICES) {
       const shot = await send("Page.captureScreenshot", { format: "png" });
       fs.writeFileSync("shots/audit/phone390-menu.png", Buffer.from(shot.result.data, "base64"));
       const layout = await val(`(JSON.stringify((() => {
-        const panel = document.querySelector("#navLinks");
+        const panel = document.querySelector("#barNav");
         const links = [...panel.querySelectorAll("a[href]")].map((a) => { const b = a.getBoundingClientRect(); return { t: a.textContent.trim().slice(0, 18), x: Math.round(b.left), r: Math.round(b.right), y: Math.round(b.top), h: Math.round(b.height) }; }).filter((l) => l.h > 0 && l.h < 400);
         const ov = [];
         for (let i = 0; i < links.length; i++) for (let j = i + 1; j < links.length; j++) { const A = links[i], B = links[j]; if (A.x < B.r && B.x < A.r && A.y < B.y + B.h && B.y < A.y + A.h) ov.push(A.t + "x" + B.t); }

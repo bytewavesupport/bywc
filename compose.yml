@@ -1,0 +1,40 @@
+name: bywc
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SITE_ORIGIN: ${SITE_ORIGIN:-https://bytewave.consultancy}
+    image: bywc-api:local
+    container_name: bywc-api
+    env_file: .env
+    environment:
+      PORT: "8787"
+      CONTENT_DIR: /srv/site/content
+      AUDIT_DIR: /data
+      STATIC_DIR: /srv/site
+    volumes:
+      - site:/srv/site
+      - bywc-data:/data
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: web.Dockerfile
+    image: bywc-web:local
+    container_name: bywc-web
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    volumes:
+      - site:/srv/site:ro
+    restart: unless-stopped
+
+volumes:
+  site:
+  bywc-data:

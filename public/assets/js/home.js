@@ -124,7 +124,9 @@
     async function runLoop() {
       const dur = (l) => Math.min(1400, Math.max(520, l * 2.1));
       for (const [id, text, ms] of STEPS) {
-        if (!alive || !visible) return;
+        if (!alive) return;
+        while (visible === false && alive) await wait(300);
+        if (!alive) return;
         hot(id, text, ms);
         const edge = paths.find((p) => p.from === id);
         if (edge) await travel(edge, dur(edge.len));
@@ -140,7 +142,7 @@
         dot.setAttribute("fill", "#2D6C8F");
         dot.style.filter = "drop-shadow(0 0 7px rgba(45,108,143,.55))";
         gPackets.appendChild(dot);
-        edge.el.setAttribute("stroke", "url(#edgeHot)");
+        edge.el.setAttribute("stroke", "#244B62");
         edge.el.setAttribute("opacity", "1");
         const t0 = performance.now();
         const step = (now) => {
@@ -156,7 +158,7 @@
           if (k < 1) raf = requestAnimationFrame(step);
           else {
             cleanup();
-            edge.el.setAttribute("stroke", "url(#edge)");
+            edge.el.setAttribute("stroke", "#a9bec9");
             edge.el.setAttribute("opacity", "0.75");
             resolve();
           }
@@ -194,7 +196,10 @@
     });
 
     (async function cycle() {
-      while (alive && !prefersReduced) await runLoop();
+      while (alive && !prefersReduced) {
+        if (!visible) { await wait(400); continue; }
+        await runLoop();
+      }
       if (prefersReduced && log) log.children[1].textContent = "workflow idle · 7 steps ready";
     })();
   }

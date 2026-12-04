@@ -182,6 +182,8 @@ function headHtml(page) {
       CANONICAL: SITE + page.path + (page.path === "/" ? "" : "/"),
       ROBOTS: page.robots || "index,follow",
       CSP: CSP_PUBLIC,
+      MARK: asset("assets/img/mark.svg"),
+      FONTS: asset("assets/fonts/fonts.css"),
       TOKENS: asset("assets/css/00-tokens.css"),
       BASE_CSS: asset("assets/css/10-base.css"),
       LAYOUT: asset("assets/css/20-layout.css"),

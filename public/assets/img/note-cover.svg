@@ -7,8 +7,8 @@
       <stop offset="0" stop-color="#8CC8EA"/><stop offset=".6" stop-color="#244B62"/><stop offset="1" stop-color="#1C7F55"/>
     </linearGradient>
   </defs>
-  <rect width="800" height="450" fill="url(#bg)"/>
-  <g stroke="url(#l1)" fill="none" stroke-width="2" opacity=".85">
+  <rect width="800" height="450" fill="#EEF3F7"/>
+  <g stroke="#244B62" fill="none" stroke-width="2" opacity=".85">
     <path d="M-20 300C80 300 90 180 170 180s95 120 175 120 95-120 175-120 95 120 175 120 90-120 170-120"/>
     <path d="M-20 345C80 345 90 240 170 240s95 105 175 105 95-105 175-105 95 105 175 105 90-105 170-105" opacity=".5"/>
     <path d="M-20 255C80 255 90 140 170 140s95 115 175 115 95-115 175-115 95 115 175 115 90-115 170-115" opacity=".3"/>

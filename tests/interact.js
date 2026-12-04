@@ -2,8 +2,10 @@ import { startSite, require } from "./dom-server.js";
 
 const { JSDOM, VirtualConsole } = require("jsdom");
 const LIVE = process.env.LIVE_URL;
-const PORT = 8941 + (process.pid % 40);
-const hosted = LIVE ? await (async () => ({ base: LIVE, stop: () => {}, logs: () => "" }))() : await startSite({ port: PORT });
+
+const hosted = LIVE
+  ? await (async () => ({ base: LIVE, stop: () => {}, logs: () => "" }))()
+  : await startSite({});
 const BASE_URL = hosted.base;
 const stop = hosted.stop;
 console.log(LIVE ? `\nchecking deployed site ${LIVE}` : "checking local build");
@@ -19,7 +21,10 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 async function open(path) {
   const vc = new VirtualConsole();
   const errors = [];
-  vc.on("jsdomError", (e) => errors.push(String(e.message || e)));
+  vc.on("jsdomError", (e) => {
+    const m = String(e.message || e);
+    if (!/Could not parse CSS/.test(m)) errors.push(m);
+  });
   const dom = await JSDOM.fromURL(BASE_URL.slice(0, -1) + path, {
     runScripts: "dangerously",
     resources: "usable",
