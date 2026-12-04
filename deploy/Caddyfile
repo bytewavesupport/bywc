@@ -1,0 +1,10 @@
+{
+  email admin@bytewave.consultancy
+}
+
+bytewave.consultancy www.bytewave.consultancy {
+  encode gzip zstd
+  reverse_proxy web:80 {
+    header_up X-Forwarded-Proto https
+  }
+}

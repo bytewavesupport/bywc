@@ -7,7 +7,7 @@ services:
       dockerfile: Dockerfile
       args:
         SITE_ORIGIN: ${SITE_ORIGIN:-https://bytewave.consultancy}
-    image: bywc-api:local
+    image: bywc-api:${GIT_SHA:-local}
     container_name: bywc-api
     env_file: .env
     environment:
@@ -17,14 +17,14 @@ services:
       STATIC_DIR: /srv/site
     volumes:
       - site:/srv/site
-      - bywc-data:/data
+      - data:/data
     restart: unless-stopped
 
   web:
     build:
       context: .
       dockerfile: web.Dockerfile
-    image: bywc-web:local
+    image: bywc-web:${GIT_SHA:-local}
     container_name: bywc-web
     depends_on:
       api:
@@ -35,6 +35,24 @@ services:
       - site:/srv/site:ro
     restart: unless-stopped
 
+  proxy:
+    image: caddy:2.8-alpine
+    container_name: bywc-proxy
+    profiles: ["edge"]
+    depends_on:
+      web:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    restart: unless-stopped
+
 volumes:
   site:
-  bywc-data:
+  data:
+  caddy_data:
+  caddy_config:
