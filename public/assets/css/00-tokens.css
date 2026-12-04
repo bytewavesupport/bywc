@@ -67,10 +67,12 @@
   --sp-7: 3rem;
   --sp-8: 4.5rem;
   --sp-9: 7rem;
+  --measure: 66ch;
+  --lead-measure: 58ch;
 
   --wrap: 1220px;
   --wrap-narrow: 900px;
-  --gutter: clamp(1.1rem, 4vw, 2.5rem);
+  --gutter: clamp(1.35rem, 4.6vw, 4.25rem);
   --nav-h: 68px;
 
   --r-sm: 6px;

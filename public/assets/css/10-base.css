@@ -243,3 +243,46 @@ hr {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ---------------- reading rhythm ---------------- */
+body {
+  line-height: 1.7;
+}
+h1 + p,
+h2 + p,
+h3 + p,
+h2 + ul,
+h3 + ul {
+  margin-top: 1.15rem;
+}
+h1 + .lede,
+h2 + .lede {
+  margin-top: 1.4rem;
+}
+.h2 + .h3,
+.h3 + p.muted {
+  margin-top: 0.9rem;
+}
+.lede {
+  max-width: var(--lead-measure);
+  line-height: 1.68;
+}
+h1,
+.h1,
+h2,
+.h2 {
+  max-width: 34ch;
+}
+h3,
+.h3,
+h4,
+.h4 {
+  max-width: 44ch;
+}
+p {
+  max-width: var(--measure);
+}
+ul:not([class]) li,
+ol:not([class]) li {
+  line-height: 1.72;
+}

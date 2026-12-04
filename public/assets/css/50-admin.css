@@ -705,3 +705,21 @@ table.adm-t {
   color: #7d97a1;
   margin-top: 0.5rem;
 }
+
+.gate__btn--primary {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+.gate__btn--primary:hover:not(:disabled) {
+  background: var(--brand-deep, #1b3f55);
+  border-color: var(--brand-deep, #1b3f55);
+}
+.gate__label {
+  font: 600 0.74rem/1.4 var(--font-body);
+  color: #4a5d6b;
+  margin-bottom: -0.2rem;
+}
+.view {
+  display: block;
+}

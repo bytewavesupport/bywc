@@ -152,6 +152,41 @@ const colourRamps = (
 ).filter((g) => !/1px,\s*transparent/.test(g) && !/45deg/.test(g) && !/transparent 50%/.test(g));
 check("no colour gradients remain", colourRamps.length === 0, colourRamps[0]);
 
+const markupClasses = new Set();
+for (const f of [
+  ...fs.readdirSync(path.join(ROOT, "src", "pages")).map((x) => path.join(ROOT, "src", "pages", x)),
+  path.join(ROOT, "src", "partials", "header.html"),
+  path.join(ROOT, "src", "partials", "footer.html"),
+  path.join(ROOT, "src", "admin.html"),
+]) {
+  for (const m of fs.readFileSync(f, "utf8").matchAll(/class="([^"$]+)"/g))
+    m[1].split(/\s+/).forEach((c) => c && markupClasses.add(c));
+}
+const undefinedClasses = [...markupClasses].filter(
+  (c) => !new RegExp("\\." + c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b").test(cssAll)
+);
+check("every markup class is styled", undefinedClasses.length === 0, undefinedClasses.join(","));
+check(
+  "layout primitives survived",
+  [".wrap", ".section", ".grid-3", ".split", ".stack-lg", ".sec-head"].every((c) => cssAll.includes(c + " {"))
+);
+check(
+  "footer is styled",
+  cssAll.includes(".site-footer") && cssAll.includes(".footer-lead") && cssAll.includes(".footer-top")
+);
+check(
+  "content has inner gutters",
+  /--gutter: clamp\(1\.35rem/.test(cssAll) && cssAll.includes("padding-inline: var(--gutter)")
+);
+check("sections breathe", /padding-block: clamp\(4\.5rem/.test(cssAll));
+check(
+  "line length is capped",
+  cssAll.includes("--measure:") &&
+    cssAll.includes("--lead-measure:") &&
+    cssAll.includes("max-width: var(--measure)")
+);
+check("touch targets grow on phones", cssAll.includes("min-height: 44px"));
+
 const staticPosts = fs
   .readdirSync(path.join(PUB, "blog"))
   .filter((d) => exists("public", "blog", d, "index.html") && d !== "post" && d !== "index.html");
@@ -240,14 +275,9 @@ check(
 );
 check(
   "env template lists every secret",
-  [
-    "SITE_ORIGIN",
-    "SESSION_SECRET",
-    "OTP_PEPPER",
-    "ADMIN_EMAILS",
-    "SMTP_HOST",
-    "OTP_SHOW_IN_LOGS",
-  ].every((k) => read(".env.example").includes(k + "="))
+  ["SITE_ORIGIN", "SESSION_SECRET", "OTP_PEPPER", "ADMIN_EMAILS", "SMTP_HOST", "OTP_SHOW_IN_LOGS"].every(
+    (k) => read(".env.example").includes(k + "=")
+  )
 );
 check(
   "gitignore hides env and private data",
