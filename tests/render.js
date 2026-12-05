@@ -65,6 +65,36 @@ async function render(path) {
 
 console.log("\nrendered content\n");
 
+for (const path of ["/", "/nope-does-not-exist", "/api/health"]) {
+  const r = await fetch(BASE_URL.slice(0, -1) + path, { redirect: "manual" });
+  t(
+    `${path} sends CSP header`,
+    (r.headers.get("content-security-policy") || "").includes("frame-ancestors 'none'"),
+    r.headers.get("content-security-policy") || "none"
+  );
+  t(
+    `${path} sends nosniff`,
+    r.headers.get("x-content-type-options") === "nosniff",
+    r.headers.get("x-content-type-options")
+  );
+  t(`${path} refuses framing`, r.headers.get("x-frame-options") === "DENY", r.headers.get("x-frame-options"));
+}
+const apiRes = await fetch(BASE_URL + "api/health");
+t(
+  "api responses are no-store",
+  (apiRes.headers.get("cache-control") || "").includes("no-store"),
+  apiRes.headers.get("cache-control")
+);
+const pageRes = await fetch(BASE_URL.slice(0, -1) + "/blog/");
+const cc = pageRes.headers.get("cache-control") || "";
+t("html revalidates within a minute", /max-age=0|max-age=60/.test(cc) && cc.includes("must-revalidate"), cc);
+const assetRes = await fetch(BASE_URL.slice(0, -1) + "/assets/css/00-tokens.css", { headers: {} });
+t(
+  "hashed asset caches for a year",
+  /max-age=31536000/.test(assetRes.headers.get("cache-control") || ""),
+  assetRes.headers.get("cache-control")
+);
+
 const home = await render("/");
 t("deployed: no script errors", home.errors.length === 0, home.errors[0]);
 t(

@@ -37,6 +37,7 @@ export function register(app, store) {
       ok: true,
       service: "bywc-api",
       build: process.env.BUILD_TAG || "dev",
+      env: process.env.NODE_ENV || "development",
       auth: "email-code",
       allowlist: (process.env.ADMIN_EMAILS || "").split(",").filter(Boolean).length,
       delivery: { email: smtpReady() },

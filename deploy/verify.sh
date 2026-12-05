@@ -5,6 +5,8 @@ BASE_URL="${1:-https://bytewave.consultancy}"
 BASE_URL="${BASE_URL%/}"
 HOST="$(printf '%s' "$BASE_URL" | sed -E 's#^https?://##; s#/.*$##')"
 PASS=0; FAIL=0; SKIP=0
+NOTES=""
+note() { NOTES="$NOTES$1"$'\n'; }
 have() { command -v "$1" >/dev/null 2>&1; }
 
 hr() { printf '%s\n' "------------------------------------------------------------"; }
@@ -58,7 +60,9 @@ if [[ "$BASE_URL" == https://* ]] && have openssl; then
   loc="$(curl -sI -m 15 "http://$HOST/" 2>/dev/null | tr -d '\r' | awk 'tolower($1)=="location"{print $2}' | head -1)"
   case "$http_code" in 30*) case "$loc" in https://*) ok "http → https redirect ($loc)";; *) bad "redirect target not https: $loc";; esac;; 200) bad "http serves content without TLS";; *) bad "http probe returned $http_code";; esac
 else
-  skip "TLS checks" "target is not https or openssl missing"
+  skip "TLS checks" "target is http — certificates only exist once nginx/Caddy terminates TLS"
+  skip "http to https redirect" "proxy-only behaviour"
+  note "TLS + redirect: unverified on http"
 fi
 
 printf '\n[3] routes\n'
@@ -76,17 +80,33 @@ if printf '%s' "$h" | grep -q '"ok"'; then
   printf '%s' "$h" | grep -q '"ok":true' && ok "api healthy" || bad "api not ok"
   printf '%s' "$h" | grep -q '"auth":"email-code"' && ok "email-code auth active" || bad "unexpected auth mode"
   printf '%s' "$h" | grep -qi 'google' && bad "Google auth still referenced" || ok "no Google auth surface"
-  printf '%s' "$h" | grep -q '"codesInLogs":true' && bad "OTP_SHOW_IN_LOGS is ON — set it to 0 after first login" || ok "codes are not written to logs"
-  printf '%s' "$h" | grep -q '"delivery":{"email":true' && ok "SMTP configured" || bad "SMTP not configured — codes will not be emailed"
+
+  PROD=0; printf '%s' "$h" | grep -q '"env":"production"' && PROD=1
+  IS_TLS=0; case "$BASE_URL" in https://*) IS_TLS=1;; esac
+  if printf '%s' "$h" | grep -q '"delivery":{"email":true'; then ok "SMTP configured"
+  elif [ "$PROD" = 1 ]; then bad "SMTP not configured — nobody can receive a code in production"
+  else skip "SMTP delivery" "development instance, mail not configured here"; fi
+  if [ "$PROD" = 1 ] && printf '%s' "$h" | grep -q '"codesInLogs":true'; then bad "OTP_SHOW_IN_LOGS=1 in production — codes are in the logs"
+  elif printf '%s' "$h" | grep -q '"codesInLogs":true'; then info "OTP_SHOW_IN_LOGS=1 (dev): codes are printed to the app log"
+  else ok "codes are not written to logs"; fi
+  if [ "$PROD" = 1 ] && printf '%s' "$h" | grep -q '"devEcho":true'; then bad "AUTH_DEV_ECHO active in production — codes are returned to the browser"
+  else ok "no code returned in HTTP responses"; fi
 else
-  bad "/api/health did not return JSON — api container down, or /api is not proxied to it"
+  bad "/api/health did not return JSON — api container down, or /api is not proxied to it (needs nginx/Caddy proxy rules)"
+  note "API proxy: unverified, /api did not reach the Node service"
   [ -n "$h" ] && info "first line received: $(printf '%s' "$h" | tr -d '\n' | cut -c1-70)"
 fi
-n="$(code "$BASE_URL/api/posts")"; [ "$n" = 401 ] && ok "protected api requires session (401)" || bad "protected api returned $n"
+n="$(code "$BASE_URL/api/posts")"; [ "$n" = 401 ] && ok "protected api requires session (401)" || bad "protected api returned $n (expected 401)"
 n="$(curl -s -o /dev/null -m 15 -X POST -H 'content-type: application/json' -d '{"email":"nobody@example.com"}' -w '%{http_code}' "$BASE_URL/api/auth/code/send")"
-[ "$n" = 401 ] && ok "unknown email refused (401)" || bad "unknown email returned $n"
-n="$(curl -s -X POST -H 'content-type: application/json' -d '{"email":"nobody@example.com"}' -m 15 "$BASE_URL/api/auth/code/send" | grep -ci challenge || true)"
-[ "$n" = 0 ] && ok "no challenge issued for unknown email" || bad "challenge leaked for unknown email"
+case "$n" in
+  401) ok "unknown email refused with a neutral 401";;
+  429) ok "throttle active: request refused before revealing anything"; note "rate limiter tripped by earlier runs — unknown-email 401 shape unverified this pass";;
+  *) bad "unknown email returned $n (want 401 or 429)";;
+esac
+body="$(curl -s -X POST -H 'content-type: application/json' -d '{"email":"nobody@example.com"}' -m 15 "$BASE_URL/api/auth/code/send")"
+if printf '%s' "$body" | grep -qi '"challenge"'; then bad "challenge leaked for unknown email"
+elif printf '%s' "$body" | grep -q '"error"'; then ok "no challenge and no enumeration signal"
+else info "no JSON error body to inspect (throttled?)"; fi
 for leak in "/api/../server/index.js" "/server/index.js" "/.env" "/data/private/team.json" "/content/leads.json"; do
   n="$(code "$BASE_URL$leak")"
   case "$n" in 40*|404|000) ok "$leak blocked ($n)";; *) bad "$leak reachable ($n)";; esac
@@ -100,7 +120,12 @@ for want in content-security-policy x-frame-options x-content-type-options refer
   elif [ "$want" = content-security-policy ] && printf '%s' "$body" | grep -q 'http-equiv="Content-Security-Policy"'; then info "CSP present as <meta> only — on nginx it must also be a response header (frame-ancestors is ignored in meta)"
   else bad "homepage missing $want"; fi
 done
-printf '%s' "$H" | grep -qi "^strict-transport-security:" && ok "homepage: strict-transport-security" || info "no HSTS header yet (expected until TLS is terminated by your proxy)"
+if [ "${IS_TLS:-0}" = 1 ]; then
+  printf '%s' "$H" | grep -qi "^strict-transport-security:" && ok "homepage: strict-transport-security" || bad "https target sends no HSTS header"
+else
+  skip "strict-transport-security" "only meaningful over https (behind nginx/Caddy)"
+  note "HSTS: unverified until TLS is terminated"
+fi
 for path in "/admin/" "/assets/css/00-tokens.css" "/content/site.json"; do
   HD="$(hdr "$BASE_URL$path")"
   printf '%s' "$HD" | grep -qi 'content-security-policy' && ok "CSP survives on $path" || bad "CSP missing on $path (nginx add_header inheritance)"
@@ -161,6 +186,10 @@ else
 fi
 
 hr
-printf '  PASS %d   FAIL %d   SKIP %d\n\n' "$PASS" "$FAIL" "$SKIP"
+printf '  PASS %d   FAIL %d   SKIP %d\n' "$PASS" "$FAIL" "$SKIP"
+if [ -n "$NOTES" ]; then
+  printf '\n  Checks that require the TLS proxy (nginx/Caddy) or real SMTP — run again after step 5-6 of the runbook:\n'
+  printf '%s' "$NOTES" | sed '/^$/d' | sed 's/^/    - /'
+fi
 [ "$FAIL" -eq 0 ] && printf '  Result: healthy\n\n' || printf '  Result: %d issue(s) to fix\n\n' "$FAIL"
 exit $((FAIL > 0 ? 1 : 0))

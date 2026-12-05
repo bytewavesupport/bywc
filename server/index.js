@@ -4,7 +4,7 @@ import path from "node:path";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { ROOT } from "./env.js";
-import { securityHeaders } from "./lib/security.js";
+import { securityHeaders, CSP } from "./lib/security.js";
 import { makeStore } from "./lib/store.js";
 import { register } from "./lib/routes.js";
 
@@ -47,30 +47,26 @@ app.set("trust proxy", 1);
 app.use(express.json({ limit: "64kb" }));
 app.use(securityHeaders);
 
+for (const dangerous of [".env", path.join("data", "private"), path.join("server", "data")]) {
+  if (fs.existsSync(path.join(STATIC_DIR, dangerous))) {
+    problems.push(`STATIC_DIR (${STATIC_DIR}) would publish ${dangerous} to the internet — point STATIC_DIR at the built site folder, e.g. ../public`);
+  }
+}
+if (problems.length) {
+  console.error("[bywc-api] refusing to start:\n  - " + problems.join("\n  - "));
+  process.exit(1);
+}
+
 if (!fs.existsSync(CONTENT_DIR)) fs.mkdirSync(CONTENT_DIR, { recursive: true });
 const store = makeStore(CONTENT_DIR, AUDIT_DIR);
 register(app, store);
 
 if (fs.existsSync(STATIC_DIR)) {
-  const CSP = [
-    "default-src 'self'",
-    "script-src 'self'",
-    "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data:",
-    "font-src 'self'",
-    "connect-src 'self'",
-    "form-action 'self'",
-    "frame-ancestors 'none'",
-    "base-uri 'self'",
-    "object-src 'none'",
-  ].join("; ");
-
   app.use(
     "/assets",
     express.static(path.join(STATIC_DIR, "assets"), {
       maxAge: "365d",
       immutable: true,
-      setHeaders: (res) => res.setHeader("Content-Security-Policy", CSP),
     })
   );
 
@@ -87,7 +83,6 @@ if (fs.existsSync(STATIC_DIR)) {
     express.static(STATIC_DIR, {
       extensions: ["html"],
       setHeaders: (res, fp) => {
-        res.setHeader("Content-Security-Policy", CSP);
         if (fp.endsWith(".html")) res.setHeader("Cache-Control", "public, max-age=60, must-revalidate");
         if (fp.includes(`${path.sep}admin${path.sep}`))
           res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive");
