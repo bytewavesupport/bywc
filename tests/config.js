@@ -332,7 +332,7 @@ check(
 );
 check(
   "package scripts wired",
-  ["build", "start", "dev", "test", "secret"].every((s) => read("package.json").includes(`"${s}"`))
+  ["build", "start", "dev", "test", "secret", "backup"].every((s) => read("package.json").includes(`"${s}"`))
 );
 
 process.exit(report("configuration & build output"));

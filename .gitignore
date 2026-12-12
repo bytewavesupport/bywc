@@ -12,5 +12,5 @@ tmp-tools/
 domcheck/
 subtest/
 
-public/content/bywc.db
-public/content/bywc.db-*
+backups/
+server/data/

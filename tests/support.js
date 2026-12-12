@@ -103,6 +103,7 @@ export async function boot({ port, env = {} } = {}) {
     origin: `http://127.0.0.1:${port}`,
     root: ROOT,
     content,
+    dataDir: path.join(dir, "data"),
     audit: async (session) => {
       if (!session) return [];
       const res = await fetch(`http://127.0.0.1:${port}/api/activity?limit=500`, {

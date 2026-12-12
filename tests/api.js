@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { boot, results } from "./support.js";
 
@@ -332,6 +333,41 @@ try {
   refused = /would publish/.test(error.message);
 }
 check("the server refuses to start with a database under the web root", refused);
+
+fs.rmSync(path.join(server.content, "bywc.db"), { force: true });
+let refusedDataDir = false;
+try {
+  (await boot({ env: { STATIC_DIR: staticRoot, DATA_DIR: path.join(staticRoot, "content") } })).stop();
+} catch (error) {
+  refusedDataDir = /DATA_DIR/.test(error.message);
+}
+check("the server refuses a data directory inside the web root", refusedDataDir);
+
+const backupDir = path.join(path.dirname(server.dataDir), "backups");
+const runBackup = () =>
+  execFileSync(process.execPath, ["tools/backup.js"], {
+    cwd: server.root,
+    env: {
+      ...process.env,
+      BYWC_NO_DOTENV: "1",
+      DATA_DIR: server.dataDir,
+      BACKUP_DIR: backupDir,
+      TURSO_DATABASE_URL: "",
+    },
+    encoding: "utf8",
+  });
+runBackup();
+const firstBackup = fs.readdirSync(backupDir).filter((name) => name.endsWith(".db"));
+check("backup writes a snapshot", firstBackup.length === 1, firstBackup.join(", "));
+check(
+  "the snapshot is a readable database",
+  fs.readFileSync(path.join(backupDir, firstBackup[0])).subarray(0, 15).toString() === "SQLite format 3"
+);
+runBackup();
+check(
+  "a second snapshot is kept alongside the first",
+  fs.readdirSync(backupDir).filter((name) => name.endsWith(".db")).length === 2
+);
 
 const fails = report("api surface");
 server.stop();

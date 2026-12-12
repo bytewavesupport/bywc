@@ -37,6 +37,14 @@ for (const dangerous of [".env", "server/data", "bywc.db", path.join("content", 
   }
 }
 
+const inside = (child, parent) => child === parent || child.startsWith(parent + path.sep);
+if (inside(DATA_DIR, STATIC_DIR)) {
+  console.error(
+    `[bywc-api] refusing to start: DATA_DIR (${DATA_DIR}) sits inside STATIC_DIR (${STATIC_DIR}), so the database would be downloadable`
+  );
+  process.exit(1);
+}
+
 process.on("unhandledRejection", (e) => console.error("[bywc-api] unhandled rejection:", e?.message || e));
 process.on("uncaughtException", (e) => console.error("[bywc-api] uncaught exception:", e?.message || e));
 

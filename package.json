@@ -14,6 +14,7 @@
     "serve": "PORT=3000 SITE_ORIGIN=http://localhost:3000 AUTH_DEV_ECHO=response node server/index.js",
     "secret": "node tools/secret.js",
     "admin:creds": "node tools/credentials.js",
+    "backup": "node tools/backup.js",
     "test": "node tools/build.js && node tests/run.js",
     "format": "prettier --write ."
   },
