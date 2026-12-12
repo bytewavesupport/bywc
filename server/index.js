@@ -13,6 +13,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SITE_ORIGIN = process.env.SITE_ORIGIN || "http://localhost:8787";
 const CONTENT_DIR = path.resolve(HERE, process.env.CONTENT_DIR || path.join(ROOT, "public", "content"));
 const STATIC_DIR = path.resolve(HERE, process.env.STATIC_DIR || path.join(ROOT, "public"));
+const DATA_DIR = path.resolve(HERE, process.env.DATA_DIR || path.join(ROOT, "server", "data"));
 const PORT = +process.env.PORT || 8787;
 
 const problems = [];
@@ -29,7 +30,7 @@ if (problems.length) {
   process.exit(1);
 }
 
-for (const dangerous of [".env", path.join("server", "data"), "bywc.db"]) {
+for (const dangerous of [".env", "server/data", "bywc.db", path.join("content", "bywc.db")]) {
   if (fs.existsSync(path.join(STATIC_DIR, dangerous))) {
     console.error(`[bywc-api] refusing to start: STATIC_DIR would publish ${dangerous}`);
     process.exit(1);
@@ -39,7 +40,7 @@ for (const dangerous of [".env", path.join("server", "data"), "bywc.db"]) {
 process.on("unhandledRejection", (e) => console.error("[bywc-api] unhandled rejection:", e?.message || e));
 process.on("uncaughtException", (e) => console.error("[bywc-api] uncaught exception:", e?.message || e));
 
-const store = await makeStore(CONTENT_DIR);
+const store = await makeStore(CONTENT_DIR, DATA_DIR);
 const imported = await store.importLegacyFiles();
 if (imported) console.log(`[bywc-api] imported ${imported} legacy content file(s) into the database`);
 
@@ -64,8 +65,14 @@ app.use((req, res, next) => {
 
 if (fs.existsSync(STATIC_DIR)) {
   app.use("/assets", express.static(path.join(STATIC_DIR, "assets"), { maxAge: "365d", immutable: true }));
+  const blockDatabaseFiles = (req, res, next) => {
+    if (/\.(db|sqlite|sqlite3)(-wal|-shm)?$/i.test(req.path)) return res.status(404).end();
+    next();
+  };
+
   app.use(
     "/content",
+    blockDatabaseFiles,
     express.static(path.join(STATIC_DIR, "content"), {
       maxAge: 0,
       etag: true,
@@ -73,6 +80,7 @@ if (fs.existsSync(STATIC_DIR)) {
     })
   );
   app.use(
+    blockDatabaseFiles,
     express.static(STATIC_DIR, {
       extensions: ["html"],
       setHeaders: (res, filePath) => {

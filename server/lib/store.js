@@ -11,15 +11,15 @@ const SCHEMA = [
 const AUDIT_KEEP = 5000;
 const AUDIT_PRUNE_EVERY = 200;
 
-function resolveUrl(contentDir) {
+function resolveUrl(dataDir) {
   const remote = (process.env.TURSO_DATABASE_URL || "").trim();
   if (remote) return { url: remote, authToken: (process.env.TURSO_AUTH_TOKEN || "").trim() || undefined };
-  fs.mkdirSync(contentDir, { recursive: true });
-  return { url: `file:${path.join(contentDir, "bywc.db")}` };
+  fs.mkdirSync(dataDir, { recursive: true, mode: 0o700 });
+  return { url: `file:${path.join(dataDir, "bywc.db")}` };
 }
 
-export async function makeStore(contentDir) {
-  const client = createClient(resolveUrl(contentDir));
+export async function makeStore(contentDir, dataDir) {
+  const client = createClient(resolveUrl(dataDir));
   for (const statement of SCHEMA) await client.execute(statement);
 
   const get = async (ns, k) => {

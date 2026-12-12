@@ -270,6 +270,41 @@ check(
   exists("public", "llms.txt") && exists("public", "markdown.md"),
   "run: npm run build"
 );
+const markdownFiles = [];
+for (const dir of [ROOT]) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true, recursive: true })) {
+    const full = path.join(entry.parentPath ?? entry.path, entry.name);
+    if (full.split(path.sep).some((part) => part === "node_modules" || part === ".git")) continue;
+    if (entry.isFile() && entry.name.endsWith(".md")) markdownFiles.push(path.relative(ROOT, full));
+  }
+}
+check(
+  "the only markdown file is the generated one",
+  markdownFiles.length === 1 && markdownFiles[0] === path.join("public", "markdown.md"),
+  markdownFiles.join(", ")
+);
+const servedFiles = [];
+const walk = (dir) => {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) walk(full);
+    else if (/\.(html|js|css|json|txt|md|xml)$/i.test(entry.name)) servedFiles.push(full);
+  }
+};
+walk(PUB);
+const servedText = servedFiles.map((file) => fs.readFileSync(file, "utf8")).join("\n");
+const secretPatterns = [
+  /SESSION_SECRET\s*=/,
+  /OTP_PEPPER\s*=/,
+  /ADMIN_PASSWORD\s*=/,
+  /TURSO_AUTH_TOKEN/,
+  /scrypt\$/,
+  /libsql:\/\//,
+  /otpauth:\/\/totp/,
+  /BEGIN [A-Z ]*PRIVATE KEY/,
+];
+const leaked = secretPatterns.filter((pattern) => pattern.test(servedText));
+check("no secret material in anything the site serves", leaked.length === 0, leaked.map(String).join(" "));
 check(
   "llms.txt follows the spec shape",
   read("public", "llms.txt").startsWith("# ") && read("public", "llms.txt").includes("## Pages")

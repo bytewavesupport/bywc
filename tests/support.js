@@ -50,9 +50,7 @@ export async function boot({ port, env = {} } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "bywc-test-"));
   const content = path.join(dir, "content");
   fs.cpSync(path.join(ROOT, "public", "content"), content, { recursive: true });
-  for (const entry of fs.readdirSync(content)) {
-    if (entry.startsWith("bywc.db")) fs.rmSync(path.join(content, entry), { force: true });
-  }
+
   const file = path.join(dir, "out.log");
   const fd = fs.openSync(file, "w");
   const child = spawn(process.execPath, [path.join(ROOT, "server", "index.js")], {
@@ -68,7 +66,7 @@ export async function boot({ port, env = {} } = {}) {
       ADMIN_EMAIL: "owner@bytewave.consultancy",
       ADMIN_PASSWORD: "test-password-1234",
       CONTENT_DIR: content,
-      AUDIT_DIR: path.join(dir, "data"),
+      DATA_DIR: path.join(dir, "data"),
       STATIC_DIR: path.join(dir, "void"),
       AUTH_DEV_ECHO: "response",
       RATE_MAX_LOGIN: "200",

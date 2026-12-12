@@ -7,6 +7,7 @@ import { makeCredentials, hashPassword, passwordProblem, normalizeEmail } from "
 import { otpauthUrl } from "../server/lib/totp.js";
 
 const CONTENT_DIR = path.resolve(ROOT, process.env.CONTENT_DIR || path.join(ROOT, "public", "content"));
+const DATA_DIR = path.resolve(ROOT, process.env.DATA_DIR || path.join(ROOT, "server", "data"));
 const command = (process.argv[2] || "show").toLowerCase();
 
 const ask = async (question) => {
@@ -26,7 +27,7 @@ const show = (record) => {
   console.log("");
 };
 
-const store = await makeStore(CONTENT_DIR);
+const store = await makeStore(CONTENT_DIR, DATA_DIR);
 const credentials = makeCredentials(store);
 
 if (command === "reset") {

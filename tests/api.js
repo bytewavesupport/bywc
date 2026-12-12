@@ -312,6 +312,27 @@ const loggedOut = await call("/auth/logout", { method: "POST", session: sess, bo
 check("logout succeeds", loggedOut.status === 200);
 check("session dead after logout", (await call("/posts", { session: sess })).status === 401);
 
+const staticRoot = path.dirname(server.content);
+fs.writeFileSync(path.join(server.content, "dump.sqlite3"), "SQLite format 3\u0000");
+fs.writeFileSync(path.join(server.content, "dump.sqlite3-wal"), "wal");
+const staticServer = await boot({ env: { STATIC_DIR: staticRoot } });
+const dbResponse = await fetch(`${staticServer.origin}/content/dump.sqlite3`);
+const walResponse = await fetch(`${staticServer.origin}/content/dump.sqlite3-wal`);
+const jsonResponse = await fetch(`${staticServer.origin}/content/blog.json`);
+check("a database file is not downloadable", dbResponse.status === 404, String(dbResponse.status));
+check("its write-ahead log is not downloadable", walResponse.status === 404, String(walResponse.status));
+check("ordinary content is still served", jsonResponse.status === 200, String(jsonResponse.status));
+staticServer.stop();
+
+fs.writeFileSync(path.join(server.content, "bywc.db"), "SQLite format 3\u0000");
+let refused = false;
+try {
+  (await boot({ env: { STATIC_DIR: staticRoot } })).stop();
+} catch (error) {
+  refused = /would publish/.test(error.message);
+}
+check("the server refuses to start with a database under the web root", refused);
+
 const fails = report("api surface");
 server.stop();
 process.exit(fails ? 1 : 0);
