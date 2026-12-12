@@ -18,8 +18,14 @@ export function safeEqual(a, b) {
 
 export const digest = (v) => hmac(`${process.env.OTP_PEPPER || ""}:${String(v).toLowerCase().trim()}`);
 
-export function setCookie(res, name, value, { maxAge = null, path = "/", sameSite = "Strict" } = {}) {
-  const parts = [`${name}=${encodeURIComponent(value)}`, `Path=${path}`, "HttpOnly", `SameSite=${sameSite}`];
+export function setCookie(
+  res,
+  name,
+  value,
+  { maxAge = null, path = "/", sameSite = "Strict", httpOnly = true } = {}
+) {
+  const parts = [`${name}=${encodeURIComponent(value)}`, `Path=${path}`, `SameSite=${sameSite}`];
+  if (httpOnly) parts.push("HttpOnly");
   if (maxAge != null) parts.push(`Max-Age=${maxAge}`);
   if (process.env.NODE_ENV === "production" || process.env.FORCE_SECURE_COOKIE === "1") parts.push("Secure");
   res.append("Set-Cookie", parts.join("; "));

@@ -8,30 +8,82 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const URL = process.argv[2] || "http://localhost:3000/";
 const PORT = 9557;
 const PROFILE = "/tmp/dc-" + process.pid;
-const chrome = spawn(CHROME, ["--headless=new", "--no-sandbox", "--disable-gpu", `--remote-debugging-port=${PORT}`, `--user-data-dir=${PROFILE}`, "--window-size=1440,900", "about:blank"], { stdio: "ignore" });
+const chrome = spawn(
+  CHROME,
+  [
+    "--headless=new",
+    "--no-sandbox",
+    "--disable-gpu",
+    `--remote-debugging-port=${PORT}`,
+    `--user-data-dir=${PROFILE}`,
+    "--window-size=1440,900",
+    "about:blank",
+  ],
+  { stdio: "ignore" }
+);
 const wait = (m) => new Promise((r) => setTimeout(r, m));
 let u;
 for (let i = 0; i < 60; i++) {
-  try { const l = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json(); u = (l.find((t) => t.type === "page") || {}).webSocketDebuggerUrl; if (u) break; } catch {}
+  try {
+    const l = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json();
+    u = (l.find((t) => t.type === "page") || {}).webSocketDebuggerUrl;
+    if (u) break;
+  } catch {}
   await wait(250);
 }
 const ws = new WebSocket(u);
 await new Promise((r) => (ws.onopen = r));
-let n = 0; const q = new Map();
-ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id && q.has(m.id)) { q.get(m.id)(m); q.delete(m.id); } };
-const send = (method, params = {}) => new Promise((res) => { const id = ++n; q.set(id, res); ws.send(JSON.stringify({ id, method, params })); setTimeout(() => { if (q.has(id)) { q.delete(id); res({ timedOut: 1 }); } }, 10000); });
+let n = 0;
+const q = new Map();
+ws.onmessage = (e) => {
+  const m = JSON.parse(e.data);
+  if (m.id && q.has(m.id)) {
+    q.get(m.id)(m);
+    q.delete(m.id);
+  }
+};
+const send = (method, params = {}) =>
+  new Promise((res) => {
+    const id = ++n;
+    q.set(id, res);
+    ws.send(JSON.stringify({ id, method, params }));
+    setTimeout(() => {
+      if (q.has(id)) {
+        q.delete(id);
+        res({ timedOut: 1 });
+      }
+    }, 10000);
+  });
 const val = async (e) => {
   const r = await send("Runtime.evaluate", { expression: e, returnByValue: true });
-  if (r.exceptionDetails) console.log("   exc:", String(r.exceptionDetails.exception?.description || r.exceptionDetails.text).replace(/\\s+/g, " ").slice(0, 130));
+  if (r.exceptionDetails)
+    console.log(
+      "   exc:",
+      String(r.exceptionDetails.exception?.description || r.exceptionDetails.text)
+        .replace(/\\s+/g, " ")
+        .slice(0, 130)
+    );
   if (r.timedOut) console.log("   evaluate timed out");
   if (process.env.DBG) console.log("   RAW:", JSON.stringify(r).slice(0, 260));
   const v = r.result?.result?.value ?? r.result?.value;
-  try { return typeof v === "string" ? JSON.parse(v) : v; } catch { return v; }
+  try {
+    return typeof v === "string" ? JSON.parse(v) : v;
+  } catch {
+    return v;
+  }
 };
-const lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).map(Number); const f = (x) => (x <= 129.2 ? x / 255 / 12.92 : ((x / 255 + 0.055) / 1.055) ** 2.4); return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
-const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, k) => k - m); return ((x + 0.05) / (y + 0.05)).toFixed(2); };
+const lum = (c) => {
+  const [r, g, b] = c.match(/[\d.]+/g).map(Number);
+  const f = (x) => (x <= 129.2 ? x / 255 / 12.92 : ((x / 255 + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+};
+const ratio = (a, b) => {
+  const [x, y] = [lum(a), lum(b)].sort((m, k) => k - m);
+  return ((x + 0.05) / (y + 0.05)).toFixed(2);
+};
 
-await send("Page.enable"); await send("Runtime.enable");
+await send("Page.enable");
+await send("Runtime.enable");
 
 const PROBE = `(() => {
   const de = document.documentElement;
@@ -72,19 +124,42 @@ const PROBE = `(() => {
 })()`;
 
 const rows = [];
-for (const [name, w, h] of [["phone", 390, 844], ["tablet", 768, 1024], ["laptop", 1024, 800], ["desktop", 1440, 900]]) {
-  await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: w < 700 });
+for (const [name, w, h] of [
+  ["phone", 390, 844],
+  ["tablet", 768, 1024],
+  ["laptop", 1024, 800],
+  ["desktop", 1440, 900],
+]) {
+  await send("Emulation.setDeviceMetricsOverride", {
+    width: w,
+    height: h,
+    deviceScaleFactor: 1,
+    mobile: w < 700,
+  });
   await send("Page.navigate", { url: URL });
   await wait(1800);
   const d = await val(PROBE);
   rows.push([name, d]);
-    if (!d) { console.log(`${name}: probe failed`); continue; }
-  console.log(`${name.padEnd(8)} gutter L/R ${String(d.gutter[0]).padStart(3)}/${String(d.gutter[1]).padStart(3)}px  overflow=${d.overflowX} barTop=${d.barTop} nav=${d.navVisible ? "inline" : "burger"} navH=${d.navH} measure=${d.measure} lineH=${d.bodyLH} minTap=${d.minTap}px sections=${(d.sections || []).slice(0, 5).join(",")}`);
-  console.log(`         tightest: ${d.tight.join(" / ")} | footer ${d.footer?.cols}col links=${d.footer?.links} statement=${d.footer?.h2}`);
+  if (!d) {
+    console.log(`${name}: probe failed`);
+    continue;
+  }
+  console.log(
+    `${name.padEnd(8)} gutter L/R ${String(d.gutter[0]).padStart(3)}/${String(d.gutter[1]).padStart(3)}px  overflow=${d.overflowX} barTop=${d.barTop} nav=${d.navVisible ? "inline" : "burger"} navH=${d.navH} measure=${d.measure} lineH=${d.bodyLH} minTap=${d.minTap}px sections=${(d.sections || []).slice(0, 5).join(",")}`
+  );
+  console.log(
+    `         tightest: ${d.tight.join(" / ")} | footer ${d.footer?.cols}col links=${d.footer?.links} statement=${d.footer?.h2}`
+  );
 }
 
 console.log("\nfooter contrast on #1f2434:");
-for (const [label, fg] of [["links", "rgb(221,233,236)"], ["muted", "rgb(179,198,205)"], ["headings white", "rgb(255,255,255)"]]) {
+for (const [label, fg] of [
+  ["links", "rgb(221,233,236)"],
+  ["muted", "rgb(179,198,205)"],
+  ["headings white", "rgb(255,255,255)"],
+]) {
   console.log(`  ${label.padEnd(16)} ${ratio(fg, "rgb(31,36,52)")}:1`);
 }
-ws.close(); chrome.kill(); fs.rmSync(PROFILE, { recursive: true, force: true });
+ws.close();
+chrome.kill();
+fs.rmSync(PROFILE, { recursive: true, force: true });

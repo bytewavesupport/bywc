@@ -89,14 +89,18 @@
     const wide = () => matchMedia("(min-width: 1081px)").matches;
 
     let ticking = false;
-    addEventListener("scroll", () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        bar.classList.toggle("is-stuck", scrollY > 8);
-        ticking = false;
-      });
-    }, { passive: true });
+    addEventListener(
+      "scroll",
+      () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          bar.classList.toggle("is-stuck", scrollY > 8);
+          ticking = false;
+        });
+      },
+      { passive: true }
+    );
 
     const closeMenus = (except) => menus.forEach((m) => m !== except && (m.open = false));
     const closeNav = () => {
@@ -118,12 +122,14 @@
     });
 
     if (wide()) {
-      menus.forEach((m) => m.querySelector("summary")?.addEventListener("click", (e) => {
-        e.preventDefault();
-        const willOpen = !m.open;
-        closeMenus(m);
-        m.open = willOpen;
-      }));
+      menus.forEach((m) =>
+        m.querySelector("summary")?.addEventListener("click", (e) => {
+          e.preventDefault();
+          const willOpen = !m.open;
+          closeMenus(m);
+          m.open = willOpen;
+        })
+      );
 
       let leave;
       menus.forEach((menu) => {
@@ -159,7 +165,8 @@
     const el = qs(".page");
     if (!el) return;
     const set = () => {
-      const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sheet-gap")) || 16;
+      const gap =
+        parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sheet-gap")) || 16;
       el.style.minHeight = `${innerHeight - gap * 2}px`;
     };
     set();
@@ -173,7 +180,8 @@
       const href = a.getAttribute("href") || "";
       const hash = href.slice(href.indexOf("#"));
       if (hash.length < 2 || a.classList.contains("skip-link")) return;
-      const samePage = href.startsWith("#") || href.startsWith(window.location.pathname) || href.startsWith("/");
+      const samePage =
+        href.startsWith("#") || href.startsWith(window.location.pathname) || href.startsWith("/");
       if (!samePage) return;
       const el = document.getElementById(hash.slice(1));
       if (!el) return;
@@ -211,13 +219,19 @@
       const vh = innerHeight;
       nodes.forEach((n) => {
         if (n.classList.contains("is-in")) return;
-        if (n.getBoundingClientRect().top < vh * 1.6) { show(n); io.unobserve(n); }
+        if (n.getBoundingClientRect().top < vh * 1.6) {
+          show(n);
+          io.unobserve(n);
+        }
       });
     };
     addEventListener("scroll", () => requestAnimationFrame(sweep), { passive: true });
     addEventListener("resize", () => requestAnimationFrame(sweep), { passive: true });
     setTimeout(sweep, 120);
-    setTimeout(() => { nodes.forEach(show); io.disconnect(); }, 900);
+    setTimeout(() => {
+      nodes.forEach(show);
+      io.disconnect();
+    }, 900);
     addEventListener("beforeprint", () => nodes.forEach(show));
     addEventListener("pagehide", () => nodes.forEach(show));
   }
@@ -361,7 +375,8 @@
   }
 
   if (document.readyState === "complete") setTimeout(boot, 0);
-  else if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot, { once: true });
+  else if (document.readyState === "loading")
+    document.addEventListener("DOMContentLoaded", boot, { once: true });
   else boot();
 
   window.BYWC = Object.assign(window.BYWC || {}, {

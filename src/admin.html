@@ -6,11 +6,9 @@
     <title>Admin — ByteWave Consultancy</title>
     <meta name="robots" content="noindex, nofollow, noarchive, noimageindex" />
     <meta name="referrer" content="no-referrer" />
-    <meta name="theme-color" content="#ffffff" />
-    <meta
-      http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'"
-    />
+    <meta name="theme-color" content="#111111" />
+    <meta name="color-scheme" content="dark" />
+    <meta http-equiv="Content-Security-Policy" content="{{CSP}}" />
     <link rel="icon" href="/assets/img/mark.svg" type="image/svg+xml" />
     <link rel="preload" href="/assets/fonts/spacegrotesk.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/assets/fonts/fonts.css" />
@@ -20,64 +18,69 @@
   </head>
   <body class="adm">
     <div class="gate" id="gate">
-      <div class="gate__card">
+      <form class="gate__card" id="loginForm" autocomplete="off" novalidate>
         <div class="gate__brand">
-          <img src="/assets/img/mark.svg" alt="" />
-          <div><b>ByteWave</b></div>
-          <em>Admin</em>
+          <img src="/assets/img/mark.svg" alt="" width="28" height="28" />
+          <div>
+            <b>ByteWave</b>
+            <em>Admin console</em>
+          </div>
         </div>
 
-        <div id="gateBody">
-          <h1 id="gateTitle">Sign in to BYWC</h1>
-          <p class="sub" id="gateSub">
-            Enter the email on the allowlist and we will send you a one-time code. There are no
-            passwords here to steal, and nothing is saved in this browser.
-          </p>
+        <h1 id="gateTitle">Sign in</h1>
+        <p class="gate__sub" id="gateSub">Email, password, then a six-digit code. Nothing is written to this browser.</p>
 
-          <form class="gate__otp" id="otpForm" autocomplete="off" novalidate>
-            <input
-              id="otpEmail"
-              type="email"
-              inputmode="email"
-              placeholder="you@company.com"
-              aria-label="Email address on the allowlist"
-              spellcheck="false"
-            />
-            <button class="gate__btn gate__btn--primary" type="button" id="btnSend"><span>Send code</span></button>
-
-            <div id="codePane" hidden>
-              <div class="codes" id="codes" role="group" aria-label="Six digit code">
-                <input inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Digit 1" />
-                <input inputmode="numeric" maxlength="1" aria-label="Digit 2" />
-                <input inputmode="numeric" maxlength="1" aria-label="Digit 3" />
-                <input inputmode="numeric" maxlength="1" aria-label="Digit 4" />
-                <input inputmode="numeric" maxlength="1" aria-label="Digit 5" />
-                <input inputmode="numeric" maxlength="1" aria-label="Digit 6" />
-              </div>
-              <button class="gate__btn" type="submit" id="btnVerify"><span>Verify and enter</span></button>
-            </div>
-            <p class="gate__err" id="gateErr" role="alert"></p>
-          </form>
-
-          <p class="gate__note" id="gateNote">
-            No passwords exist to be stolen. Sessions end after 30 idle minutes, and nothing from this portal is written to your browser
-            storage.
-          </p>
+        <div class="steps" id="steps" aria-hidden="true">
+          <span class="steps__dot is-on" data-step="1"></span>
+          <span class="steps__dot" data-step="2"></span>
         </div>
-      </div>
+
+        <div class="gate__step" id="stepPassword">
+          <label class="gate__label" for="f-email">Admin email</label>
+          <input class="gate__input" id="f-email" type="email" inputmode="email" spellcheck="false" placeholder="you@company.com" />
+
+          <label class="gate__label" for="f-password">Password</label>
+          <div class="gate__pw">
+            <input class="gate__input" id="f-password" type="password" placeholder="••••••••••••" />
+            <button class="gate__eye" id="btnEye" type="button" aria-label="Show password">show</button>
+          </div>
+
+          <button class="btn btn--primary btn--block" id="btnPassword" type="submit">Continue</button>
+        </div>
+
+        <div class="gate__step" id="stepCode" hidden>
+          <p class="gate__sent" id="gateSent"></p>
+          <div class="codes" id="codes" role="group" aria-label="Six digit code">
+            <input inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Digit 1" />
+            <input inputmode="numeric" maxlength="1" aria-label="Digit 2" />
+            <input inputmode="numeric" maxlength="1" aria-label="Digit 3" />
+            <input inputmode="numeric" maxlength="1" aria-label="Digit 4" />
+            <input inputmode="numeric" maxlength="1" aria-label="Digit 5" />
+            <input inputmode="numeric" maxlength="1" aria-label="Digit 6" />
+          </div>
+          <button class="btn btn--primary btn--block" id="btnVerify" type="button">Verify and enter</button>
+          <button class="btn btn--quiet btn--block" id="btnBack" type="button">Use a different account</button>
+          <p class="gate__hint">Use the code we emailed, or the current six digits from Google Authenticator if mail has not arrived.</p>
+        </div>
+
+        <p class="gate__err" id="gateErr" role="alert"></p>
+        <p class="gate__note" id="gateNote">
+          Sessions end after 60 idle minutes, and immediately when you open any other page of the site.
+        </p>
+      </form>
     </div>
 
     <div class="shell" id="app" hidden>
       <aside class="side">
         <div class="side__brand">
-          <img src="/assets/img/mark.svg" alt="" />
+          <img src="/assets/img/mark.svg" alt="" width="26" height="26" />
           <div>
             <b>ByteWave</b>
-            <em>Admin portal</em>
+            <em>Admin console</em>
           </div>
         </div>
 
-        <nav class="side__nav" id="nav" aria-label="Portal sections">
+        <nav class="side__nav" id="nav" aria-label="Console sections">
           <button data-view="overview" aria-current="true">
             <svg viewBox="0 0 24 24" fill="none">
               <rect x="3" y="3" width="7" height="9" rx="2" stroke="currentColor" stroke-width="1.7" />
@@ -111,13 +114,20 @@
             Enquiries
             <span class="n" data-count="leads">·</span>
           </button>
-          <button data-view="team">
+          <button data-view="faqs">
             <svg viewBox="0 0 24 24" fill="none">
-              <circle cx="9" cy="8" r="3.2" stroke="currentColor" stroke-width="1.7" />
-              <path d="M3 20a6 6 0 0112 0" stroke="currentColor" stroke-width="1.7" />
-              <path d="M16 5.6a3 3 0 010 5.5M18.5 20a5.8 5.8 0 00-2.2-4.4" stroke="currentColor" stroke-width="1.6" />
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7" />
+              <path d="M9.4 9.2a2.7 2.7 0 015.2.9c0 1.8-2.6 2.1-2.6 3.9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              <circle cx="12" cy="17.4" r="1" fill="currentColor" />
             </svg>
-            Team access
+            FAQs
+            <span class="n" data-count="faqs">·</span>
+          </button>
+          <button data-view="seo">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M4 5h16M4 12h10M4 19h13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            </svg>
+            Machine files
           </button>
           <button data-view="settings">
             <svg viewBox="0 0 24 24" fill="none">
@@ -131,19 +141,31 @@
             </svg>
             Site settings
           </button>
+          <button data-view="security">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6z"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linejoin="round"
+              />
+              <path d="M9.2 12.2l2 2 3.6-3.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            Security
+          </button>
           <button data-view="activity">
             <svg viewBox="0 0 24 24" fill="none">
               <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7" />
               <path d="M12 7.5V12l3.4 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
             </svg>
-            Activity log
+            Activity
           </button>
         </nav>
 
         <div class="side__foot">
           <div class="who" id="who"></div>
-          <a class="btn" href="/" target="_blank" rel="noopener">View live site</a>
-          <button class="btn" id="btnSignOut" type="button">Sign out</button>
+          <a class="btn btn--quiet" href="/" target="_blank" rel="noopener">Open live site</a>
+          <button class="btn btn--quiet" id="btnSignOut" type="button">Sign out</button>
         </div>
       </aside>
 
@@ -154,37 +176,37 @@
             <div class="sp"><span class="pill" id="healthPill">connecting…</span></div>
           </div>
           <div class="grid g4" id="kpis"></div>
-          <div class="grid g2" style="margin-top: 0.9rem">
+          <div class="grid g2">
             <div class="card">
               <h3>Waiting on a reply</h3>
-              <div id="hotLeads"></div>
+              <div id="hotLeads" class="list"></div>
             </div>
             <div class="card">
               <h3>Latest changes</h3>
               <div class="log" id="recentLog"></div>
             </div>
           </div>
-          <div class="card" style="margin-top: 0.9rem">
+          <div class="card">
             <h3>Enquiries, last 14 days</h3>
-            <div id="spark" style="display: flex; gap: 4px; align-items: flex-end; height: 104px"></div>
+            <div class="spark" id="spark"></div>
           </div>
         </section>
 
         <section class="view" data-view="notes" hidden>
           <div class="topbar">
             <h2>Field notes</h2>
-            <div class="sp"><button class="btn btn--p" id="newNote" type="button">+ New note</button></div>
+            <div class="sp"><button class="btn btn--primary" id="newNote" type="button">New note</button></div>
           </div>
           <div class="toolbar">
-            <input id="noteSearch" placeholder="Search titles, topics, slugs…" aria-label="Search notes" />
-            <select id="noteState" aria-label="Filter by state" style="width: auto">
+            <input class="input" id="noteSearch" placeholder="Search titles, topics, slugs…" aria-label="Search notes" />
+            <select class="input input--auto" id="noteState" aria-label="Filter by state">
               <option value="">All states</option>
               <option value="published">Published</option>
               <option value="draft">Drafts</option>
             </select>
             <span class="dim sm" id="noteCount"></span>
           </div>
-          <div class="card" style="padding: 0; overflow: hidden">
+          <div class="card card--flush">
             <table class="adm-t">
               <thead>
                 <tr>
@@ -198,40 +220,29 @@
               <tbody id="notesBody"></tbody>
             </table>
           </div>
-          <div id="noteEditor"></div>
         </section>
 
         <section class="view" data-view="reviews" hidden>
           <div class="topbar">
-            <h2>Client reviews</h2>
-            <div class="sp"><button class="btn btn--p" id="newReview" type="button">+ Add review</button></div>
+            <h2>Reviews</h2>
+            <div class="sp"><button class="btn btn--primary" id="newReview" type="button">Add review</button></div>
           </div>
-          <div class="card" style="padding: 0; overflow: hidden">
-            <table class="adm-t">
-              <thead>
-                <tr>
-                  <th>Person</th>
-                  <th>Organisation</th>
-                  <th>Industry</th>
-                  <th>Outcome</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody id="reviewsBody"></tbody>
-            </table>
+          <div class="toolbar">
+            <input class="input" id="reviewSearch" placeholder="Search names, organisations, quotes…" aria-label="Search reviews" />
+            <span class="dim sm" id="reviewCount"></span>
           </div>
-          <div id="reviewEditor"></div>
+          <div class="grid g2" id="reviewList"></div>
         </section>
 
         <section class="view" data-view="enquiries" hidden>
           <div class="topbar">
             <h2>Enquiries</h2>
-            <div class="sp"><button class="btn" id="exportLeads" type="button">Export as JSON</button></div>
+            <div class="sp"><button class="btn" id="exportLeads" type="button">Export JSON</button></div>
           </div>
           <div class="toolbar">
-            <input id="leadSearch" placeholder="Search name, email, organisation, message…" aria-label="Search enquiries" />
-            <select id="leadFilter" aria-label="Filter by state" style="width: auto">
-              <option value="">All</option>
+            <input class="input" id="leadSearch" placeholder="Search names, companies, message text…" aria-label="Search enquiries" />
+            <select class="input input--auto" id="leadFilter" aria-label="Filter by state">
+              <option value="">All states</option>
               <option value="new">New</option>
               <option value="replied">Replied</option>
               <option value="archived">Archived</option>
@@ -239,68 +250,44 @@
             </select>
             <span class="dim sm" id="leadCount"></span>
           </div>
-          <div class="grid" id="leadsList" style="gap: 0.7rem"></div>
+          <div class="list" id="leadsList"></div>
         </section>
 
-        <section class="view" data-view="team" hidden>
-          <div class="topbar"><h2>Team access</h2></div>
+        <section class="view" data-view="faqs" hidden>
+          <div class="topbar">
+            <h2>FAQs</h2>
+            <div class="sp">
+              <button class="btn" id="addFaq" type="button">Add question</button>
+              <button class="btn btn--primary" id="saveFaqs" type="button">Save changes</button>
+            </div>
+          </div>
+          <p class="dim sm">
+            Shown on the home page in order, and included in
+            <code>llms.txt</code>
+            and
+            <code>markdown.md</code>
+            .
+          </p>
+          <div class="list" id="faqList"></div>
+        </section>
+
+        <section class="view" data-view="seo" hidden>
+          <div class="topbar">
+            <h2>Machine files</h2>
+            <div class="sp">
+              <button class="btn" id="regenFiles" type="button">Regenerate from content</button>
+              <button class="btn btn--primary" id="saveFiles" type="button">Save override</button>
+            </div>
+          </div>
+          <p class="dim sm" id="filesStatus">—</p>
           <div class="grid g2">
             <div class="card">
-              <h3>Allowlist</h3>
-              <table class="adm-t">
-                <thead>
-                  <tr>
-                    <th>Person</th>
-                    <th>Contact</th>
-                    <th>Role</th>
-                    <th>Factor</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody id="teamBody"></tbody>
-              </table>
-              <p class="gate__note" style="margin-top: 1rem">
-                The owner defined in the server environment cannot be removed here — that is the lockout break-glass.
-              </p>
+              <h3><a href="/llms.txt" target="_blank" rel="noopener">llms.txt</a></h3>
+              <textarea class="input mono" id="llmsTxt" rows="18" spellcheck="false"></textarea>
             </div>
             <div class="card">
-              <h3>Give someone access</h3>
-              <form id="inviteForm" autocomplete="off">
-                <div class="field">
-                  <label for="i-name">Full name</label>
-                  <input id="i-name" required />
-                </div>
-                <div class="field">
-                  <label for="i-email">Work email</label>
-                  <input id="i-email" type="email" required />
-                </div>
-                <div class="field">
-                  <label for="i-role">Role</label>
-                  <select id="i-role">
-                    <option value="editor">Editor — content, reviews, enquiries</option>
-                    <option value="admin">Admin — everything, including this list</option>
-                    <option value="viewer">Viewer — read only</option>
-                  </select>
-                </div>
-                <button class="btn btn--p" type="submit">Add to allowlist</button>
-              </form>
-              <h3 style="margin-top: 1.6rem">Roles</h3>
-              <table class="adm-t">
-                <tbody>
-                  <tr>
-                    <td><b>admin</b></td>
-                    <td class="dim sm">Publish content, manage enquiries, add or revoke people, change site settings</td>
-                  </tr>
-                  <tr>
-                    <td><b>editor</b></td>
-                    <td class="dim sm">Publish content, triage enquiries. Cannot see or change the allowlist</td>
-                  </tr>
-                  <tr>
-                    <td><b>viewer</b></td>
-                    <td class="dim sm">Read-only access to content and enquiries</td>
-                  </tr>
-                </tbody>
-              </table>
+              <h3><a href="/markdown.md" target="_blank" rel="noopener">markdown.md</a></h3>
+              <textarea class="input mono" id="markdownMd" rows="18" spellcheck="false"></textarea>
             </div>
           </div>
         </section>
@@ -308,32 +295,103 @@
         <section class="view" data-view="settings" hidden>
           <div class="topbar">
             <h2>Site settings</h2>
-            <div class="sp"><button class="btn btn--p" id="saveSite" type="button">Save changes</button></div>
+            <div class="sp"><button class="btn btn--primary" id="saveSite" type="button">Save</button></div>
           </div>
           <div class="grid g2">
             <div class="card">
               <h3>Contact details</h3>
-              <div id="siteForm"></div>
+              <div id="siteForm" class="stack"></div>
             </div>
             <div class="card">
-              <h3>Figures shown on the site</h3>
-              <div id="statsForm"></div>
-              <h3 style="margin-top: 1.4rem">Security status</h3>
-              <div class="log" id="secStatus"></div>
+              <h3>Headline numbers</h3>
+              <div id="statsForm" class="stack"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" data-view="security" hidden>
+          <div class="topbar"><h2>Security</h2></div>
+          <div class="grid g2">
+            <div class="card">
+              <h3>Sign-in</h3>
+              <div class="facts" id="secStatus"></div>
+            </div>
+            <div class="card">
+              <h3>Change password</h3>
+              <form class="stack" id="passwordForm" autocomplete="off">
+                <div class="field">
+                  <label for="p-current">Current password</label>
+                  <input class="input" id="p-current" type="password" />
+                </div>
+                <div class="field">
+                  <label for="p-next">New password</label>
+                  <input class="input" id="p-next" type="password" />
+                </div>
+                <div class="field">
+                  <label for="p-again">Repeat new password</label>
+                  <input class="input" id="p-again" type="password" />
+                </div>
+                <button class="btn btn--primary" type="submit">Replace password</button>
+              </form>
+            </div>
+            <div class="card">
+              <h3>Admin email</h3>
+              <form class="stack" id="emailForm" autocomplete="off">
+                <div class="field">
+                  <label for="e-next">New email</label>
+                  <input class="input" id="e-next" type="email" />
+                </div>
+                <div class="field">
+                  <label for="e-current">Current password</label>
+                  <input class="input" id="e-current" type="password" />
+                </div>
+                <button class="btn" type="submit">Update email</button>
+              </form>
+            </div>
+            <div class="card">
+              <h3>Google Authenticator</h3>
+              <div class="stack">
+                <p class="dim sm" id="totpState">—</p>
+                <code class="secret" id="totpSecret">—</code>
+                <a class="btn btn--quiet" id="totpUri" href="#" target="_blank" rel="noopener">Open enrolment link</a>
+                <div class="field">
+                  <label for="totpCode">Confirm a code from the app</label>
+                  <input class="input" id="totpCode" inputmode="numeric" maxlength="6" />
+                </div>
+                <div class="row">
+                  <button class="btn" id="btnTotpConfirm" type="button">Confirm code</button>
+                  <button class="btn btn--danger" id="btnTotpRotate" type="button">New secret</button>
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
         <section class="view" data-view="activity" hidden>
           <div class="topbar">
-            <h2>Activity log</h2>
-            <div class="sp"><button class="btn" id="reloadLog" type="button">Refresh</button></div>
+            <h2>Activity</h2>
+            <div class="sp"><button class="btn" id="reloadLog" type="button">Reload</button></div>
           </div>
-          <div class="card"><div class="log" id="fullLog" style="max-height: 70vh"></div></div>
+          <div class="card">
+            <div class="log" id="fullLog"></div>
+          </div>
         </section>
       </main>
     </div>
 
-    <div class="toastr" id="notify" role="status" aria-live="polite"></div>
+    <div class="modal" id="modal" hidden>
+      <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal__head">
+          <h3 id="modalTitle">Editor</h3>
+          <button class="btn btn--quiet btn--s" id="modalClose" type="button">Close</button>
+        </div>
+        <div class="modal__body" id="modalBody"></div>
+        <div class="modal__foot">
+          <button class="btn btn--primary" id="modalSave" type="button">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toastr" id="notify" aria-live="polite"></div>
   </body>
 </html>

@@ -1,76 +1,96 @@
 import fs from "node:fs";
-import fsp from "node:fs/promises";
 import path from "node:path";
+import { createClient } from "@libsql/client";
 
-const queues = new Map();
-const locks = (file, task) => {
-  const prev = queues.get(file) || Promise.resolve();
-  const next = prev.then(task, task);
-  queues.set(
-    file,
-    next.catch(() => {})
-  );
-  return next;
-};
+const SCHEMA = [
+  "CREATE TABLE IF NOT EXISTS kv (ns TEXT NOT NULL, k TEXT NOT NULL, v TEXT NOT NULL, updated INTEGER NOT NULL, PRIMARY KEY (ns, k))",
+  "CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, actor TEXT, action TEXT NOT NULL, target TEXT, ip TEXT)",
+  "CREATE INDEX IF NOT EXISTS audit_at ON audit (at DESC)",
+];
 
-export function makeStore(contentDir, auditDir) {
+const AUDIT_KEEP = 5000;
+const AUDIT_PRUNE_EVERY = 200;
+
+function resolveUrl(contentDir) {
+  const remote = (process.env.TURSO_DATABASE_URL || "").trim();
+  if (remote) return { url: remote, authToken: (process.env.TURSO_AUTH_TOKEN || "").trim() || undefined };
   fs.mkdirSync(contentDir, { recursive: true });
-  fs.mkdirSync(path.join(auditDir, "private"), { recursive: true });
-  const file = (n) => path.join(contentDir, n);
+  return { url: `file:${path.join(contentDir, "bywc.db")}` };
+}
 
-  async function read(name, fallback) {
-    try {
-      return JSON.parse(await fsp.readFile(file(name), "utf8"));
-    } catch (e) {
-      if (e.code === "ENOENT") return fallback;
-      throw new Error(`content file ${name} is unreadable: ${e.message}`);
+export async function makeStore(contentDir) {
+  const client = createClient(resolveUrl(contentDir));
+  for (const statement of SCHEMA) await client.execute(statement);
+
+  const get = async (ns, k) => {
+    const result = await client.execute({ sql: "SELECT v FROM kv WHERE ns = ? AND k = ?", args: [ns, k] });
+    const row = result.rows[0];
+    return row ? JSON.parse(row.v) : undefined;
+  };
+
+  const put = async (ns, k, value) => {
+    await client.execute({
+      sql: "INSERT INTO kv (ns, k, v, updated) VALUES (?, ?, ?, ?) ON CONFLICT (ns, k) DO UPDATE SET v = excluded.v, updated = excluded.updated",
+      args: [ns, k, JSON.stringify(value), Date.now()],
+    });
+    return value;
+  };
+
+  const read = async (name, fallback) => {
+    const value = await get("content", name);
+    return value === undefined ? fallback : value;
+  };
+  const write = (name, data) => put("content", name, data);
+  const readPrivate = async (name, fallback) => {
+    const value = await get("private", name);
+    return value === undefined ? fallback : value;
+  };
+  const writePrivate = (name, data) => put("private", name, data);
+
+  let writes = 0;
+  const audit = async (entry) => {
+    await client.execute({
+      sql: "INSERT INTO audit (at, actor, action, target, ip) VALUES (?, ?, ?, ?, ?)",
+      args: [entry.at, entry.actor ?? null, entry.action, entry.target ?? null, entry.ip ?? null],
+    });
+    writes += 1;
+    if (writes % AUDIT_PRUNE_EVERY === 0) {
+      await client.execute({
+        sql: "DELETE FROM audit WHERE id NOT IN (SELECT id FROM audit ORDER BY id DESC LIMIT ?)",
+        args: [AUDIT_KEEP],
+      });
     }
-  }
+  };
 
-  async function write(name, data) {
-    return locks(file(name), async () => {
-      const tmp = `${file(name)}.${process.pid}.tmp`;
-      await fsp.writeFile(tmp, JSON.stringify(data, null, 2) + "\n", { mode: 0o640 });
-      await fsp.rename(tmp, file(name));
-      return data;
+  const readAudit = async (limit = 200) => {
+    const result = await client.execute({
+      sql: "SELECT at, actor, action, target, ip FROM audit ORDER BY id DESC LIMIT ?",
+      args: [Math.max(1, Math.min(AUDIT_KEEP, Number(limit) || 200))],
     });
+    return result.rows.map((row) => ({
+      at: row.at,
+      actor: row.actor ?? undefined,
+      action: row.action,
+      target: row.target ?? undefined,
+      ip: row.ip ?? undefined,
+    }));
+  };
+
+  async function importLegacyFiles() {
+    if (!fs.existsSync(contentDir)) return 0;
+    let imported = 0;
+    for (const entry of fs.readdirSync(contentDir)) {
+      if (!entry.endsWith(".json")) continue;
+      if (await get("content", entry)) continue;
+      try {
+        await put("content", entry, JSON.parse(fs.readFileSync(path.join(contentDir, entry), "utf8")));
+        imported += 1;
+      } catch {
+        continue;
+      }
+    }
+    return imported;
   }
 
-  async function audit(entry) {
-    const p = path.join(auditDir, "private", "activity.json");
-    return locks(p, async () => {
-      const log = await fsp
-        .readFile(p, "utf8")
-        .then(JSON.parse)
-        .catch(() => []);
-      log.unshift(entry);
-      await fsp.writeFile(p, JSON.stringify(log.slice(0, 5000), null, 2), { mode: 0o600 });
-    });
-  }
-  const readAudit = async (limit = 200) =>
-    (
-      await fsp
-        .readFile(path.join(auditDir, "private", "activity.json"), "utf8")
-        .then(JSON.parse)
-        .catch(() => [])
-    ).slice(0, limit);
-
-  async function readPrivate(name, fallback) {
-    const p = path.join(auditDir, "private", name);
-    return locks(p, () =>
-      fsp
-        .readFile(p, "utf8")
-        .then(JSON.parse)
-        .catch((e) => (e.code === "ENOENT" ? fallback : Promise.reject(e)))
-    );
-  }
-  async function writePrivate(name, data) {
-    const p = path.join(auditDir, "private", name);
-    return locks(p, async () => {
-      await fsp.writeFile(p, JSON.stringify(data, null, 2), { mode: 0o600 });
-      return data;
-    });
-  }
-
-  return { read, write, audit, readAudit, readPrivate, writePrivate, paths: { contentDir, auditDir } };
+  return { read, write, audit, readAudit, readPrivate, writePrivate, importLegacyFiles, client };
 }

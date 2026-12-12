@@ -2,12 +2,13 @@
   "use strict";
 
   const API = (window.BYWC_API || "/api").replace(/\/$/, "");
-  const qs = (s, r = document) => r.querySelector(s);
-  const qsa = (s, r = document) => [...r.querySelectorAll(s)];
-  const esc = (s = "") =>
-    String(s ?? "").replace(
+  const BASE = (document.querySelector('meta[name="bywc-base"]')?.content || "").replace(/\/$/, "");
+  const qs = (selector, root = document) => root.querySelector(selector);
+  const qsa = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const esc = (value = "") =>
+    String(value ?? "").replace(
       /[&<>"']/g,
-      (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
+      (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]
     );
   const stamp = (iso) =>
     iso
@@ -19,733 +20,803 @@
         })
       : "—";
   const debounce = (fn, ms = 180) => {
-    let t;
-    return (...a) => {
-      clearTimeout(t);
-      t = setTimeout(() => fn(...a), ms);
+    let timer;
+    return (...args) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => fn(...args), ms);
     };
   };
+  const postUrl = (slug) => `${BASE}/blog/post/?slug=${encodeURIComponent(slug)}`;
 
-  const BASE = (document.querySelector('meta[name="bywc-base"]')?.content || "").replace(/\/$/, "");
-  const postHref = (slug) => BASE + "/blog/post?slug=" + slug;
+  const state = { user: null, csrf: "", cache: {} };
 
-  const S = { user: null, csrf: "", cache: {} };
-
-  async function req(path, { method = "GET", body } = {}) {
+  async function api(path, { method = "GET", body } = {}) {
+    const headers = { accept: "application/json" };
+    if (body !== undefined) {
+      headers["content-type"] = "application/json";
+      headers["x-csrf-token"] = state.csrf;
+    }
     const res = await fetch(API + path, {
       method,
       credentials: "include",
       cache: "no-store",
-      headers: {
-        accept: "application/json",
-        ...(body !== undefined ? { "content-type": "application/json", "x-csrf-token": S.csrf } : {}),
-      },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
     });
-    if (res.status === 401 && S.user) {
-      toGate("Your session ended. Sign in again to continue.");
+    if (res.status === 401 && state.user) {
+      toGate("Your session ended. Sign in again.");
       throw new Error("session ended");
     }
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      const e = new Error(data.error || `The server responded ${res.status}.`);
-      e.status = res.status;
-      throw e;
+      const error = new Error(data.error || `The server responded ${res.status}.`);
+      error.status = res.status;
+      throw error;
     }
     return res.status === 204 ? null : res.json();
   }
 
-  function toast(msg, kind = "") {
-    const el = document.createElement("div");
-    el.className = `toast ${kind}`;
-    el.textContent = msg;
-    qs("#notify").appendChild(el);
-    setTimeout(() => el.remove(), 5200);
+  function toast(message, kind = "") {
+    const element = document.createElement("div");
+    element.className = `toast ${kind}`;
+    element.textContent = message;
+    qs("#notify").append(element);
+    setTimeout(() => element.remove(), 5200);
   }
 
   function toGate(message) {
-    S.user = null;
-    S.csrf = "";
-    S.cache = {};
+    state.user = null;
+    state.csrf = "";
+    state.cache = {};
     qs("#app").hidden = true;
     qs("#gate").hidden = false;
     if (message) qs("#gateErr").textContent = message;
   }
 
   function enter(session) {
-    S.user = session.user;
-    S.csrf = session.csrf || "";
+    state.user = session.user;
+    state.csrf = session.csrf || "";
     qs("#gate").hidden = true;
     qs("#app").hidden = false;
-    const u = session.user;
+    const user = session.user;
     qs("#who").innerHTML =
-      `<span class="av">${esc((u.name || "?").trim().slice(0, 1))}</span><div><b>${esc(u.name)}</b><span>${esc(u.role)}${session.idleMinutes ? ` · ${session.idleMinutes}m idle` : ""}</span></div>`;
-    qsa(".view").forEach((v) => (v.hidden = v.dataset.view !== "overview"));
-    qsa("#nav button").forEach((b) => b.setAttribute("aria-current", String(b.dataset.view === "overview")));
-    open("overview");
+      `<span class="av">${esc((user.name || "?").slice(0, 1).toUpperCase())}</span><div><b>${esc(user.email)}</b><span>${esc(user.role)} · ${session.idleMinutes || 60}m idle</span></div>`;
+    show("overview");
   }
 
+  function show(view) {
+    qsa("#nav button").forEach((button) =>
+      button.setAttribute("aria-current", String(button.dataset.view === view))
+    );
+    qsa(".view").forEach((section) => (section.hidden = section.dataset.view !== view));
+    const run = views[view];
+    if (run) run().catch((error) => error.message !== "session ended" && toast(error.message, "toast--err"));
+  }
+
+  function modal({ title, body, save }) {
+    const host = qs("#modal");
+    qs("#modalTitle").textContent = title;
+    qs("#modalBody").innerHTML = body;
+    host.hidden = false;
+    const close = () => {
+      host.hidden = true;
+      qs("#modalBody").innerHTML = "";
+      qs("#modalSave").onclick = null;
+    };
+    qs("#modalClose").onclick = close;
+    qs("#modalSave").onclick = async () => {
+      try {
+        await save();
+        close();
+      } catch (error) {
+        toast(error.message, "toast--err");
+      }
+    };
+    return close;
+  }
+
+  const field = (id, label, value = "", type = "text") =>
+    `<div class="field"><label for="${id}">${esc(label)}</label><input class="input" id="${id}" type="${type}" value="${esc(value)}" /></div>`;
+
   function gate() {
-    const err = qs("#gateErr");
-    const setBusy = (btn, on, label) => {
-      btn.disabled = on;
-      btn.innerHTML = on ? `<span class="spin"></span><span>${label}</span>` : `<span>${label}</span>`;
+    const errorHost = qs("#gateErr");
+    const steps = { password: qs("#stepPassword"), code: qs("#stepCode") };
+    const boxes = qsa("#codes input");
+    let challenge = "";
+
+    const setStep = (name) => {
+      steps.password.hidden = name !== "password";
+      steps.code.hidden = name !== "code";
+      qsa(".steps__dot").forEach((dot) =>
+        dot.classList.toggle("is-on", dot.dataset.step === (name === "password" ? "1" : "2"))
+      );
+      qs("#gateTitle").textContent = name === "password" ? "Sign in" : "Enter your code";
+      if (name === "code") boxes[0].focus();
     };
 
-    let challenge = null;
-    qs("#btnSend").addEventListener("click", async () => {
-      err.textContent = "";
-      const value = qs("#otpEmail").value.trim();
-      if (!value) {
-        err.textContent = "Enter the email on the allowlist.";
+    const busy = (button, on, label) => {
+      button.disabled = on;
+      button.innerHTML = on ? `<span class="spin"></span>${label}` : label;
+    };
+
+    qs("#btnEye").addEventListener("click", () => {
+      const input = qs("#f-password");
+      input.type = input.type === "password" ? "text" : "password";
+      qs("#btnEye").textContent = input.type === "password" ? "show" : "hide";
+    });
+
+    qs("#loginForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      errorHost.textContent = "";
+      const email = qs("#f-email").value.trim();
+      const password = qs("#f-password").value;
+      if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) {
+        errorHost.textContent = "That email address is not valid.";
         return;
       }
-      if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(value)) {
-        err.textContent = "That email address is not valid.";
+      if (!password) {
+        errorHost.textContent = "Enter your password.";
         return;
       }
-      const btn = qs("#btnSend");
-      setBusy(btn, true, "Sending…");
+      const button = qs("#btnPassword");
+      busy(button, true, "Checking…");
       try {
-        const r = await req("/auth/code/send", { method: "POST", body: { email: value } });
-        challenge = r.challenge;
-        qs("#codePane").hidden = false;
-        if (r.devCode) {
-          qsa("#codes input").forEach((b, i) => (b.value = String(r.devCode)[i] || ""));
-          qs("#gateNote").innerHTML =
-            "<b>Demo mode:</b> this server has no mail provider configured, so it returned the code directly to fill the box. In production the code arrives by email only and never travels in an API response.";
-        } else
-          qs("#gateNote").textContent
-            ? `Code sent to ${r.masked}. It expires in ${Math.round(r.expiresIn / 60)} minutes and works once.`
-            : `Code prepared for ${r.masked}, but this server has no ${channel} delivery configured yet — an admin must finish that setup.`;
-        qs("#codes").firstElementChild.focus();
-      } catch (e) {
-        err.textContent = e.message;
+        const result = await api("/auth/login", { method: "POST", body: { email, password } });
+        challenge = result.challenge;
+        qs("#gateSent").textContent = result.delivered
+          ? `A six-digit code is on its way to ${result.masked}.`
+          : `Mail delivery is not configured on this server. Use your Google Authenticator code, or check the server log.`;
+        if (result.devCode) boxes.forEach((box, index) => (box.value = String(result.devCode)[index] || ""));
+        setStep("code");
+      } catch (error) {
+        errorHost.textContent = error.message;
       } finally {
-        setBusy(btn, false, "Send a new code");
+        busy(button, false, "Continue");
       }
     });
 
-    const boxes = qsa("#codes input");
-    boxes.forEach((b, i) => {
-      b.addEventListener("input", () => {
-        const digits = b.value.replace(/\D/g, "");
+    boxes.forEach((box, index) => {
+      box.addEventListener("input", () => {
+        const digits = box.value.replace(/\D/g, "");
         if (digits.length > 1) {
-          boxes.forEach((x, k) => (x.value = digits[k] || ""));
-          (boxes[Math.min(digits.length, boxes.length - 1)] || b).focus();
+          boxes.forEach((other, position) => (other.value = digits[position] || ""));
+          boxes[Math.min(digits.length, boxes.length - 1)].focus();
           return;
         }
-        b.value = digits.slice(0, 1);
-        if (b.value && boxes[i + 1]) boxes[i + 1].focus();
+        box.value = digits.slice(0, 1);
+        if (box.value && boxes[index + 1]) boxes[index + 1].focus();
       });
-      b.addEventListener("keydown", (e) => {
-        if (e.key === "Backspace" && !b.value && boxes[i - 1]) boxes[i - 1].focus();
-        if (e.key === "Enter") {
-          e.preventDefault();
-          qs("#otpForm").requestSubmit();
+      box.addEventListener("keydown", (event) => {
+        if (event.key === "Backspace" && !box.value && boxes[index - 1]) boxes[index - 1].focus();
+        if (event.key === "Enter") {
+          event.preventDefault();
+          qs("#btnVerify").click();
         }
       });
-      b.addEventListener("paste", (e) => {
-        e.preventDefault();
-        const digits = (e.clipboardData.getData("text") || "").replace(/\D/g, "").slice(0, 6).split("");
-        boxes.forEach((x, k) => (x.value = digits[k] || ""));
-        (boxes[Math.min(digits.length, 5)] || boxes[5]).focus();
+      box.addEventListener("paste", (event) => {
+        event.preventDefault();
+        const digits = (event.clipboardData.getData("text") || "").replace(/\D/g, "").slice(0, 6).split("");
+        boxes.forEach((other, position) => (other.value = digits[position] || ""));
+        boxes[Math.min(digits.length, boxes.length - 1)].focus();
       });
     });
 
-    qs("#otpForm").addEventListener("submit", async (ev) => {
-      ev.preventDefault();
-      const code = boxes.map((b) => b.value).join("");
-      err.textContent = "";
+    qs("#btnVerify").addEventListener("click", async () => {
+      const code = boxes.map((box) => box.value).join("");
+      errorHost.textContent = "";
       if (code.length !== 6) {
-        err.textContent = "Enter all six digits.";
+        errorHost.textContent = "Enter all six digits.";
         return;
       }
-      const btn = qs("#btnVerify");
-      setBusy(btn, true, "Verifying…");
+      const button = qs("#btnVerify");
+      busy(button, true, "Verifying…");
       try {
-        const session = await req("/auth/code/verify", { method: "POST", body: { challenge, code } });
-        boxes.forEach((b) => (b.value = ""));
+        const session = await api("/auth/verify", { method: "POST", body: { challenge, code } });
+        boxes.forEach((box) => (box.value = ""));
         enter(session);
-        toast(`Signed in as ${session.user.name}`, "toast--ok");
-      } catch (e) {
-        err.textContent = e.message;
-        if (e.status === 401) boxes.forEach((b) => (b.value = ""));
+        toast(`Signed in as ${session.user.email}`, "toast--ok");
+      } catch (error) {
+        errorHost.textContent = error.message;
+        if (error.status === 401) boxes.forEach((box) => (box.value = ""));
       } finally {
-        setBusy(btn, false, "Verify and enter");
+        busy(button, false, "Verify and enter");
       }
+    });
+
+    qs("#btnBack").addEventListener("click", () => {
+      challenge = "";
+      boxes.forEach((box) => (box.value = ""));
+      errorHost.textContent = "";
+      setStep("password");
+      qs("#f-password").focus();
     });
 
     qs("#btnSignOut").addEventListener("click", async () => {
       try {
-        await req("/auth/logout", { method: "POST", body: {} });
+        await api("/auth/logout", { method: "POST", body: {} });
       } catch {}
       toGate("Signed out. The session was revoked on the server.");
-      location.href = "/admin/";
-    });
-  }
-
-  qs("#nav").addEventListener("click", (e) => {
-    const b = e.target.closest("button[data-view]");
-    if (!b) return;
-    qsa("#nav button").forEach((x) => x.setAttribute("aria-current", String(x === b)));
-    qsa(".view").forEach((v) => (v.hidden = v.dataset.view !== b.dataset.view));
-    open(b.dataset.view);
-  });
-
-  function open(view) {
-    const run = { overview, notes, reviews, enquiries, team, settings, activity }[view];
-    if (!run) return;
-    run().catch((e) => {
-      if (e.message !== "session ended") {
-        toast(`${view}: ${e.message}`, "toast--err");
-        const pill = qs("#healthPill");
-        if (pill && view === "overview") pill.textContent = `could not load: ${e.message}`;
-        const slot = qs(`[data-view="${view}"] .card`);
-        if (slot && !slot.dataset.filled)
-          slot.insertAdjacentHTML("beforeend", `<p class="dim sm">Could not load: ${esc(e.message)}</p>`);
-      }
     });
   }
 
   async function overview() {
-    const [stats, leads, log, posts] = await Promise.all([
-      req("/stats"),
-      req("/leads"),
-      req("/activity?limit=9"),
-      req("/posts"),
+    const [stats, leads, log, health] = await Promise.all([
+      api("/stats"),
+      api("/leads"),
+      api("/activity?limit=8"),
+      api("/health").catch(() => ({})),
     ]);
-    S.cache.leads = leads;
-    S.cache.posts = posts;
+    state.cache.leads = leads;
 
-    const health = await req("/health").catch(() => ({}));
     qs("#healthPill").textContent = health.ok
-      ? `${health.twoFactor ? "two-factor on" : "single factor"} · delivery ${
-          Object.entries(health.delivery || {})
-            .filter(([, v]) => v)
-            .map(([k]) => k)
-            .join("+") || "unconfigured"
-        }`
+      ? `${health.totp ? "authenticator on" : "authenticator off"} · mail ${health.delivery?.email ? "ready" : "off"}`
       : "api unreachable";
-    if (health.devEcho) {
-      const warn = document.createElement("div");
-      warn.className = "card";
-      warn.style.borderLeft = "3px solid #C46A0C";
-      warn.innerHTML =
-        "<b>Demo configuration active.</b> <span class='dim sm'>AUTH_DEV_ECHO is on, so one-time codes bypass email/SMS. Set <code>NODE_ENV=production</code> and remove it before this portal faces the internet.</span>";
-      if (!qs("#devWarn")) {
-        warn.id = "devWarn";
-        qs("#kpis").before(warn);
-      }
-    }
-    qsa("[data-count]").forEach((el) => {
-      const n = {
-        notes: posts.length,
-        reviews: stats.reviews,
-        leads: leads.filter((l) => l.state === "new").length,
-      }[el.dataset.count];
-      el.textContent = n ?? "·";
-    });
-    const fresh = leads.filter((l) => l.state === "new");
-    qs("#kpis").innerHTML = [
-      ["Unreplied", fresh.length, `${leads.length} total on file`],
-      [
-        "Published",
-        posts.filter((p) => p.state !== "draft").length,
-        `${posts.filter((p) => p.state === "draft").length} draft(s)`,
-      ],
-      ["Reviews", stats.reviews || 0, "on the public page"],
-      ["Active sessions", stats.sessions ?? 0, "expire after 30m idle"],
-    ]
-      .map(([l, v, s]) => `<div class="card kpi"><span>${esc(l)}</span><b>${v}</b><i>${esc(s)}</i></div>`)
+    qs("#healthPill").className = `pill ${health.ok ? "pill--ok" : "pill--warn"}`;
+
+    const cards = [
+      ["Notes", stats.posts, `${stats.drafts} draft${stats.drafts === 1 ? "" : "s"}`],
+      ["New enquiries", stats.newLeads, `${stats.leads} total`],
+      ["Reviews", stats.reviews, "published"],
+      ["FAQs", stats.faqs, "on the home page"],
+    ];
+    qs("#kpis").innerHTML = cards
+      .map(
+        ([label, value, note]) =>
+          `<div class="card kpi"><span>${esc(label)}</span><b>${esc(String(value))}</b><em>${esc(note)}</em></div>`
+      )
       .join("");
 
-    qs("#hotLeads").innerHTML = fresh.length
-      ? fresh
-          .slice(0, 5)
-          .map(
-            (l) =>
-              `<div style="display:flex;gap:.6rem;align-items:center;padding:.5rem 0;border-bottom:1px solid rgba(233,237,245,.07)"><span class="pill pill--new">new</span><div style="min-width:0;flex:1"><b class="sm">${esc(l.name)}</b> <span class="dim sm">· ${esc(l.industry || "—")}</span><p class="dim sm" style="margin:.15rem 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(l.message)}</p></div><span class="mono dim sm">${stamp(l.at)}</span></div>`
-          )
-          .join("")
-      : `<p class="dim sm">Nothing waiting — every enquiry has an answer.</p>`;
+    const waiting = leads.filter((lead) => lead.state === "new").slice(0, 4);
+    qs("#hotLeads").innerHTML =
+      waiting
+        .map(
+          (lead) =>
+            `<div class="row-item"><div><b>${esc(lead.name)}</b><span>${esc(lead.org || lead.email)}</span></div><em>${stamp(lead.at)}</em></div>`
+        )
+        .join("") || `<p class="dim sm">Nothing waiting. Every enquiry has been answered.</p>`;
 
-    qs("#recentLog").innerHTML =
-      log.map(logLine).join("") || `<p class="dim sm">No recorded activity yet.</p>`;
+    qs("#recentLog").innerHTML = log.map(logLine).join("") || `<p class="dim sm">Nothing recorded yet.</p>`;
 
-    const buckets = Array.from({ length: 14 }, (_, i) => {
-      const d = new Date();
-      d.setHours(0, 0, 0, 0);
-      d.setDate(d.getDate() - (13 - i));
-      const to = +d + 864e5;
-      return leads.filter((l) => {
-        const t = +new Date(l.at);
-        return t >= +d && t < to;
-      }).length;
+    const days = [...Array(14)].map((_, index) => {
+      const day = new Date();
+      day.setHours(0, 0, 0, 0);
+      day.setDate(day.getDate() - (13 - index));
+      return { day, count: 0 };
     });
-    const max = Math.max(1, ...buckets);
-    qs("#spark").innerHTML = buckets
-      .map((v, i) => {
-        const d = new Date();
-        d.setDate(d.getDate() - (13 - i));
-        return `<div title="${d.toDateString()}: ${v} ${v === 1 ? "enquiry" : "enquiries"}" style="flex:1;height:${v ? Math.max(9, (v / max) * 100) : 4}%;border-radius:3px;background:linear-gradient(180deg,#2D6C8F,#244B62);opacity:${v ? 0.45 + 0.55 * (v / max) : 0.1}"></div>`;
-      })
-      .join("");
-    if (!leads.length) {
-      qs("#spark").innerHTML =
-        `<div style="margin:auto;font:400 .82rem var(--font-mono);color:#6b768d;padding-bottom:.4rem">no enquiries in the last 14 days — the chart fills in as they arrive</div>`;
-    } else if (!qs(".spark-axis")) {
-      const axis = document.createElement("div");
-      axis.className = "spark-axis";
-      axis.innerHTML = `<span>14 days ago</span><span>${buckets.reduce((a, b) => a + b, 0)} total</span><span>today</span>`;
-      qs("#spark").parentElement.appendChild(axis);
+    for (const lead of leads) {
+      const at = new Date(lead.at);
+      at.setHours(0, 0, 0, 0);
+      const bucket = days.find((entry) => entry.day.getTime() === at.getTime());
+      if (bucket) bucket.count += 1;
     }
+    const peak = Math.max(1, ...days.map((entry) => entry.count));
+    qs("#spark").innerHTML = days
+      .map(
+        (entry) =>
+          `<span class="spark__bar" style="height:${Math.max(4, (entry.count / peak) * 100)}%" title="${entry.count} on ${entry.day.toDateString()}"></span>`
+      )
+      .join("");
   }
-  const logLine = (a) =>
-    `<div><time>${stamp(a.at)}</time><b>${esc(a.action)}</b><span title="${esc(a.actor || "")}">${esc(a.actor || "")}${a.target ? " · " + esc(a.target) : ""}</span></div>`;
+
+  function logLine(entry) {
+    return `<div class="log__line"><em>${stamp(entry.at)}</em><b>${esc(entry.action)}</b><span>${esc(entry.target || "")}</span><span class="dim">${esc(entry.actor || "")}</span></div>`;
+  }
 
   async function notes() {
-    const posts = (S.cache.posts = S.cache.posts || (await req("/posts")));
-    const q = (qs("#noteSearch").value || "").toLowerCase();
-    const st = qs("#noteState").value;
+    const posts = (state.cache.posts = state.cache.posts || (await api("/posts")));
+    const query = (qs("#noteSearch").value || "").toLowerCase();
+    const wanted = qs("#noteState").value;
     const list = posts.filter(
-      (p) =>
-        (!st || (p.state || "published") === st) &&
-        (!q || `${p.title} ${p.topic} ${p.slug}`.toLowerCase().includes(q))
+      (post) =>
+        (!wanted || post.state === wanted) &&
+        (!query ||
+          `${post.title} ${post.topic} ${post.slug} ${(post.tags || []).join(" ")}`
+            .toLowerCase()
+            .includes(query))
     );
     qs("#noteCount").textContent = `${list.length} of ${posts.length}`;
     qs("#notesBody").innerHTML =
       list
         .map(
-          (p) =>
-            `<tr><td><b>${esc(p.title)}</b><div class="dim sm mono">/blog/post?slug=${esc(p.slug)}</div></td><td class="sm">${esc(p.topic)}</td><td><span class="pill pill--${p.state === "draft" ? "draft" : "pub"}">${esc(p.state || "published")}</span></td><td class="dim sm">${stamp(p.updated || p.date)}</td><td><button class="btn btn--s" data-edit="${esc(p.slug)}" type="button">Edit</button> <button class="btn btn--s btn--d" data-del="${esc(p.slug)}" type="button">Delete</button></td></tr>`
+          (post) => `<tr>
+        <td><b>${esc(post.title)}</b><br><span class="mono dim sm">/${esc(post.slug)}</span></td>
+        <td><span class="pill">${esc(post.topic)}</span></td>
+        <td><span class="pill pill--${esc(post.state)}">${esc(post.state)}</span></td>
+        <td class="dim sm">${stamp(post.updated || post.date)}</td>
+        <td class="row">
+          <a class="btn btn--s btn--quiet" href="${postUrl(post.slug)}" target="_blank" rel="noopener">View</a>
+          <button class="btn btn--s" data-edit="${esc(post.slug)}" type="button">Edit</button>
+          <button class="btn btn--s btn--danger" data-del="${esc(post.slug)}" type="button">Delete</button>
+        </td>
+      </tr>`
         )
-        .join("") || `<tr><td colspan="5" class="dim">Nothing matches that filter.</td></tr>`;
+        .join("") || `<tr><td colspan="5" class="dim sm">No notes match that filter.</td></tr>`;
 
-    qsa("[data-edit]").forEach((b) =>
-      b.addEventListener("click", () => noteEditor(posts.find((p) => p.slug === b.dataset.edit)))
+    qsa("[data-edit]").forEach((button) =>
+      button.addEventListener("click", () =>
+        noteEditor(posts.find((post) => post.slug === button.dataset.edit))
+      )
     );
-    qsa("[data-del]").forEach((b) =>
-      b.addEventListener("click", async () => {
-        const p = posts.find((x) => x.slug === b.dataset.del);
-        if (!confirm(`Delete “${p.title}”? It disappears from the live site immediately.`)) return;
+    qsa("[data-del]").forEach((button) =>
+      button.addEventListener("click", async () => {
+        if (!confirm(`Delete “${button.dataset.del}”? The page stops being published immediately.`)) return;
         try {
-          await req(`/posts/${encodeURIComponent(p.slug)}`, { method: "DELETE" });
-          S.cache.posts = null;
+          await api(`/posts/${encodeURIComponent(button.dataset.del)}`, { method: "DELETE" });
+          state.cache.posts = null;
           toast("Note deleted", "toast--ok");
           notes();
-        } catch (e) {
-          toast(e.message, "toast--err");
+        } catch (error) {
+          toast(error.message, "toast--err");
         }
       })
     );
   }
 
-  function noteEditor(p) {
-    const host = qs("#noteEditor");
-    const val = (k, d = "") => esc(p?.[k] ?? d);
-    host.innerHTML = `<div class="card" style="margin-top:.9rem;border-color:rgba(77,216,255,.34)">
-      <h3>${p ? "Edit note" : "New field note"}</h3>
-      <div class="grid g2">
-        <div class="field"><label for="n-title">Title</label><input id="n-title" value="${val("title")}" placeholder="What the audit actually decides"></div>
-        <div class="field"><label for="n-slug">Slug <span class="dim">(URL: /blog/post?slug=…)</span></label><input id="n-slug" value="${val("slug")}" placeholder="generated from the title if left empty"></div>
-        <div class="field"><label for="n-topic">Topic</label><input id="n-topic" value="${val("topic", "method")}" placeholder="healthcare · ai-agents · architecture"></div>
-        <div class="field"><label for="n-tags">Tags, comma separated</label><input id="n-tags" value="${esc((p?.tags || []).join(", "))}"></div>
-        <div class="field"><label for="n-date">Publish date</label><input id="n-date" type="date" value="${val("date", new Date().toISOString().slice(0, 10))}"></div>
-        <div class="field"><label for="n-read">Reading time (minutes)</label><input id="n-read" type="number" min="1" max="90" value="${p?.read || 6}"></div>
-        <div class="field"><label for="n-aname">Author</label><input id="n-aname" value="${esc(p?.author?.name || S.user?.name || "")}"></div>
-        <div class="field"><label for="n-arole">Author role</label><input id="n-arole" value="${esc(p?.author?.role || S.user?.role || "")}"></div>
-      </div>
-      <div class="field"><label for="n-ex">Excerpt — shown in lists and search results</label><textarea id="n-ex" style="min-height:70px">${val("excerpt")}</textarea></div>
-      <div class="field"><label for="n-body">Body (HTML: h2, h3, p, ul, ol, blockquote, table, a, img, code — everything else is stripped on save)</label><textarea id="n-body">${val("body")}</textarea></div>
-      <div class="toolbar" style="margin:0">
-        <button class="btn btn--p" id="n-publish" type="button">${p ? "Save and publish" : "Create and publish"}</button>
-        <button class="btn" id="n-draft" type="button">Save as draft</button>
-        <a class="btn" href="${postHref(val("slug"))}" target="_blank" rel="noopener">View live</a>
-        <button class="btn" id="n-close" type="button">Close</button>
-      </div>
-    </div>`;
-    host.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    qs("#n-close").addEventListener("click", () => (host.innerHTML = ""));
-
-    const save = async (state) => {
-      const btn = qs(state === "draft" ? "#n-draft" : "#n-publish");
-      btn.disabled = true;
-      const body = {
-        title: qs("#n-title").value.trim(),
-        slug: qs("#n-slug").value.trim(),
-        topic: qs("#n-topic").value.trim() || "method",
-        tags: qs("#n-tags")
-          .value.split(",")
-          .map((s) => s.trim())
-          .filter(Boolean),
-        date: qs("#n-date").value,
-        read: +qs("#n-read").value || 5,
-        excerpt: qs("#n-ex").value.trim(),
-        body: qs("#n-body").value,
-        author: {
-          name: qs("#n-aname").value.trim(),
-          role: qs("#n-arole").value.trim(),
-          initials: (qs("#n-aname").value.match(/\b\w/g) || []).slice(0, 2).join("").toUpperCase(),
-        },
-        state,
-      };
-      if (!body.title || body.excerpt.length < 30) {
-        toast("Add a title and an excerpt of at least 30 characters.", "toast--err");
-        btn.disabled = false;
-        return;
-      }
-      try {
-        const saved = p
-          ? await req(`/posts/${encodeURIComponent(p.slug)}`, { method: "PUT", body })
-          : await req("/posts", { method: "POST", body });
-        S.cache.posts = null;
-        host.innerHTML = "";
-        toast(
-          state === "draft"
-            ? `Draft saved as ${saved.slug}`
-            : `Published — live at /blog/post?slug=${saved.slug}`,
-          "toast--ok"
-        );
-        notes();
-      } catch (e) {
-        toast(e.message, "toast--err");
-      } finally {
-        btn.disabled = false;
-      }
+  function noteEditor(post) {
+    const editing = !!post;
+    const draft = post || {
+      title: "",
+      slug: "",
+      topic: "method",
+      date: new Date().toISOString().slice(0, 10),
+      read: 5,
+      tags: [],
+      excerpt: "",
+      body: "",
+      state: "published",
     };
-    qs("#n-publish").addEventListener("click", () => save("published"));
-    qs("#n-draft").addEventListener("click", () => save("draft"));
+    modal({
+      title: editing ? "Edit note" : "New note",
+      body: [
+        field("n-title", "Title", draft.title),
+        field("n-slug", "Slug", draft.slug),
+        field("n-topic", "Topic", draft.topic),
+        field("n-date", "Date", draft.date, "date"),
+        field("n-read", "Read time (minutes)", draft.read, "number"),
+        field("n-tags", "Tags, comma separated", (draft.tags || []).join(", ")),
+        field("n-cover", "Cover image path", draft.cover || "/assets/img/note-cover.svg"),
+        `<div class="field"><label for="n-state">State</label><select class="input" id="n-state"><option value="published"${draft.state !== "draft" ? " selected" : ""}>Published</option><option value="draft"${draft.state === "draft" ? " selected" : ""}>Draft</option></select></div>`,
+        `<div class="field"><label for="n-excerpt">Excerpt</label><textarea class="input" id="n-excerpt" rows="3">${esc(draft.excerpt)}</textarea></div>`,
+        `<div class="field"><label for="n-body">Body (HTML)</label><textarea class="input mono" id="n-body" rows="14" spellcheck="false">${esc(draft.body)}</textarea></div>`,
+      ].join(""),
+      save: async () => {
+        const body = {
+          title: qs("#n-title").value.trim(),
+          slug: qs("#n-slug").value.trim(),
+          topic: qs("#n-topic").value.trim(),
+          date: qs("#n-date").value,
+          read: +qs("#n-read").value || 5,
+          tags: qs("#n-tags")
+            .value.split(",")
+            .map((tag) => tag.trim())
+            .filter(Boolean),
+          cover: qs("#n-cover").value.trim(),
+          state: qs("#n-state").value,
+          excerpt: qs("#n-excerpt").value.trim(),
+          body: qs("#n-body").value,
+        };
+        if (!body.title || !body.excerpt) throw new Error("Title and excerpt are required.");
+        if (editing) await api(`/posts/${encodeURIComponent(post.slug)}`, { method: "PUT", body });
+        else await api("/posts", { method: "POST", body });
+        state.cache.posts = null;
+        toast(editing ? "Note updated" : "Note published", "toast--ok");
+        notes();
+      },
+    });
   }
 
   async function reviews() {
-    const list = (S.cache.reviews = S.cache.reviews || (await req("/reviews")));
-    qs("#reviewsBody").innerHTML =
-      list
+    const list = (state.cache.reviews = state.cache.reviews || (await api("/reviews")));
+    const query = (qs("#reviewSearch").value || "").toLowerCase();
+    const filtered = list.filter(
+      (item) => !query || `${item.name} ${item.org} ${item.quote}`.toLowerCase().includes(query)
+    );
+    qs("#reviewCount").textContent = `${filtered.length} of ${list.length}`;
+    qs("#reviewList").innerHTML =
+      filtered
         .map(
-          (r, i) =>
-            `<tr><td><b>${esc(r.name)}</b><div class="dim sm">${esc(r.role)}</div></td><td class="sm">${esc(r.org)}</td><td class="sm">${esc(r.industry)}</td><td class="dim sm">${esc(r.outcome || "—")}</td><td><button class="btn btn--s" data-edi="${i}" type="button">Edit</button> <button class="btn btn--s btn--d" data-rdel="${esc(r.id || r.name)}" type="button">Remove</button></td></tr>`
+          (item) => `<div class="card">
+        <div class="row"><b>${esc(item.name)}</b><span class="dim sm">${esc(item.org || "")}</span><span class="pill">${esc(item.industry || "other")}</span></div>
+        <p class="quote">“${esc(item.quote)}”</p>
+        <div class="row">
+          <button class="btn btn--s" data-edit="${esc(item.id)}" type="button">Edit</button>
+          <button class="btn btn--s btn--danger" data-del="${esc(item.id)}" type="button">Delete</button>
+        </div>
+      </div>`
         )
-        .join("") || `<tr><td colspan="5" class="dim">No reviews published yet.</td></tr>`;
-    qsa("[data-edi]").forEach((b) => b.addEventListener("click", () => reviewEditor(list[+b.dataset.edi])));
-    qsa("[data-rdel]").forEach((b) =>
-      b.addEventListener("click", async () => {
-        if (!confirm("Remove this review from the public page?")) return;
+        .join("") || `<p class="dim sm">No reviews match.</p>`;
+
+    qsa("[data-edit]").forEach((button) =>
+      button.addEventListener("click", () =>
+        reviewEditor(list.find((item) => item.id === button.dataset.edit))
+      )
+    );
+    qsa("[data-del]").forEach((button) =>
+      button.addEventListener("click", async () => {
+        if (!confirm("Delete this review?")) return;
         try {
-          await req(`/reviews/${encodeURIComponent(b.dataset.rdel)}`, { method: "DELETE" });
-          S.cache.reviews = null;
-          toast("Review removed", "toast--ok");
+          await api(`/reviews/${encodeURIComponent(button.dataset.del)}`, { method: "DELETE" });
+          state.cache.reviews = null;
+          toast("Review deleted", "toast--ok");
           reviews();
-        } catch (e) {
-          toast(e.message, "toast--err");
+        } catch (error) {
+          toast(error.message, "toast--err");
         }
       })
     );
   }
 
-  function reviewEditor(r) {
-    const host = qs("#reviewEditor");
-    const val = (k, d = "") => esc(r?.[k] ?? d);
-    host.innerHTML = `<div class="card" style="margin-top:.9rem;border-color:rgba(77,216,255,.34)">
-      <h3>${r ? "Edit review" : "Add review"}</h3>
-      <div class="grid g2">
-        <div class="field"><label for="r-name">Person</label><input id="r-name" value="${val("name")}"></div>
-        <div class="field"><label for="r-role">Role</label><input id="r-role" value="${val("role")}"></div>
-        <div class="field"><label for="r-org">Organisation</label><input id="r-org" value="${val("org")}"></div>
-        <div class="field"><label for="r-ind">Industry</label><input id="r-ind" value="${val("industry", "healthcare")}" list="indList"><datalist id="indList"><option value="healthcare"><option value="real-estate"><option value="logistics"><option value="fintech"><option value="retail"><option value="public"></datalist></div>
-        <div class="field"><label for="r-out">Outcome, short</label><input id="r-out" value="${val("outcome")}" placeholder="71% less re-keying"></div>
-        <div class="field"><label for="r-rate">Rating</label><input id="r-rate" type="number" min="1" max="5" value="${r?.rating || 5}"></div>
-      </div>
-      <div class="field"><label for="r-q">Quote — verbatim, trimmed only for length</label><textarea id="r-q" style="min-height:110px">${val("quote")}</textarea></div>
-      <div class="toolbar" style="margin:0"><button class="btn btn--p" id="r-save" type="button">${r ? "Save review" : "Publish review"}</button><button class="btn" id="r-close" type="button">Close</button></div>
-    </div>`;
-    host.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    qs("#r-close").addEventListener("click", () => (host.innerHTML = ""));
-    qs("#r-save").addEventListener("click", async () => {
-      const body = {
-        name: qs("#r-name").value.trim(),
-        role: qs("#r-role").value.trim(),
-        org: qs("#r-org").value.trim(),
-        industry: qs("#r-ind").value.trim(),
-        outcome: qs("#r-out").value.trim(),
-        quote: qs("#r-q").value.trim(),
-        rating: +qs("#r-rate").value || 5,
-        initials: (qs("#r-name").value.match(/\b\w/g) || []).slice(0, 2).join("").toUpperCase(),
-      };
-      if (!body.name || body.quote.length < 60) {
-        toast("Name plus a quote of at least 60 characters, please.", "toast--err");
-        return;
-      }
-      try {
-        if (r) await req(`/reviews/${encodeURIComponent(r.id || r.name)}`, { method: "PUT", body });
-        else await req("/reviews", { method: "POST", body });
-        S.cache.reviews = null;
-        host.innerHTML = "";
-        toast("Review published to /testimonials/", "toast--ok");
+  function reviewEditor(review) {
+    const draft = review || {
+      name: "",
+      role: "",
+      org: "",
+      industry: "other",
+      outcome: "",
+      quote: "",
+      rating: 5,
+    };
+    modal({
+      title: review ? "Edit review" : "Add review",
+      body: [
+        field("r-name", "Name", draft.name),
+        field("r-role", "Role", draft.role),
+        field("r-org", "Organisation", draft.org),
+        field("r-industry", "Industry", draft.industry),
+        field("r-out", "Headline outcome", draft.outcome),
+        field("r-rate", "Rating (1-5)", draft.rating, "number"),
+        `<div class="field"><label for="r-q">Quote</label><textarea class="input" id="r-q" rows="5">${esc(draft.quote)}</textarea></div>`,
+      ].join(""),
+      save: async () => {
+        const body = {
+          name: qs("#r-name").value.trim(),
+          role: qs("#r-role").value.trim(),
+          org: qs("#r-org").value.trim(),
+          industry: qs("#r-industry").value.trim(),
+          outcome: qs("#r-out").value.trim(),
+          rating: +qs("#r-rate").value || 5,
+          quote: qs("#r-q").value.trim(),
+          initials: (qs("#r-name").value.match(/\b\w/g) || []).slice(0, 2).join("").toUpperCase(),
+        };
+        if (!body.name || body.quote.length < 40)
+          throw new Error("Name plus a quote of at least 40 characters, please.");
+        if (review) await api(`/reviews/${encodeURIComponent(review.id)}`, { method: "PUT", body });
+        else await api("/reviews", { method: "POST", body });
+        state.cache.reviews = null;
+        toast("Review saved", "toast--ok");
         reviews();
-      } catch (e) {
-        toast(e.message, "toast--err");
-      }
+      },
     });
   }
 
   async function enquiries() {
-    const all = (S.cache.leads = S.cache.leads || (await req("/leads")));
-    const f = qs("#leadFilter").value;
-    const q = (qs("#leadSearch").value || "").toLowerCase();
+    const all = (state.cache.leads = state.cache.leads || (await api("/leads")));
+    const filter = qs("#leadFilter").value;
+    const query = (qs("#leadSearch").value || "").toLowerCase();
     const list = all.filter(
-      (l) =>
-        (!f || l.state === f) &&
-        (!q || `${l.name} ${l.email} ${l.org} ${l.message} ${l.industry}`.toLowerCase().includes(q))
+      (lead) =>
+        (!filter || lead.state === filter) &&
+        (!query ||
+          `${lead.name} ${lead.email} ${lead.org} ${lead.message} ${lead.industry}`
+            .toLowerCase()
+            .includes(query))
     );
     qs("#leadCount").textContent = `${list.length} of ${all.length}`;
     qs("#leadsList").innerHTML =
       list
         .map(
-          (l) => `<div class="card" data-lead="${esc(l.id)}">
-        <div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap"><b>${esc(l.name)}</b><span class="dim sm">${esc(l.org || "—")}</span><span class="pill pill--${esc(l.state)}">${esc(l.state)}</span><span class="mono dim sm" style="margin-left:auto">${stamp(l.at)}</span></div>
-        <p class="mono dim sm" style="margin:.4rem 0">${esc(l.email)}${l.phone ? " · " + esc(l.phone) : ""} · ${esc(l.industry || "—")}${l.needs?.length ? " · " + esc(l.needs.join(", ")) : ""}${l.budget ? " · " + esc(l.budget) : ""}${l.timeline ? " · " + esc(l.timeline) : ""}</p>
-        <p style="margin:.2rem 0 .7rem;font-size:.9rem;white-space:pre-wrap">${esc(l.message)}</p>
-        <div class="toolbar" style="margin:0">
+          (lead) => `<div class="card" data-lead="${esc(lead.id)}">
+        <div class="row"><b>${esc(lead.name)}</b><span class="dim sm">${esc(lead.org || "—")}</span><span class="pill pill--${esc(lead.state)}">${esc(lead.state)}</span><span class="mono dim sm push">${stamp(lead.at)}</span></div>
+        <p class="mono dim sm">${esc(lead.email)}${lead.phone ? ` · ${esc(lead.phone)}` : ""} · ${esc(lead.industry || "—")}${lead.budget ? ` · ${esc(lead.budget)}` : ""}${lead.timeline ? ` · ${esc(lead.timeline)}` : ""}</p>
+        <p class="message">${esc(lead.message)}</p>
+        <div class="row">
           <button class="btn btn--s" data-act="replied" type="button">Mark replied</button>
           <button class="btn btn--s" data-act="archived" type="button">Archive</button>
           <button class="btn btn--s" data-act="spam" type="button">Spam</button>
-          <a class="btn btn--s" href="mailto:${esc(l.email)}?subject=${encodeURIComponent("Re: your BYWC enquiry " + l.id)}">Reply by email</a>
-          <button class="btn btn--s btn--d" data-act="delete" type="button">Delete</button>
+          <a class="btn btn--s btn--quiet" href="mailto:${esc(lead.email)}?subject=${encodeURIComponent("Re: your BYWC enquiry " + lead.id)}">Reply by email</a>
+          <button class="btn btn--s btn--danger" data-act="delete" type="button">Delete</button>
         </div>
       </div>`
         )
         .join("") ||
-      `<div class="card dim">No enquiries match. New submissions from the contact form arrive here without a refresh delay.</div>`;
+      `<div class="card dim">No enquiries match. New submissions arrive here without a refresh.</div>`;
 
     qsa("[data-lead]").forEach((card) =>
-      card.querySelectorAll("[data-act]").forEach((b) =>
-        b.addEventListener("click", async () => {
-          const id = card.dataset.lead,
-            act = b.dataset.act;
-          if (act === "delete" && !confirm("Delete this enquiry permanently? This cannot be undone.")) return;
+      card.querySelectorAll("[data-act]").forEach((button) =>
+        button.addEventListener("click", async () => {
+          const id = card.dataset.lead;
+          const action = button.dataset.act;
+          if (action === "delete" && !confirm("Delete this enquiry permanently?")) return;
           try {
-            if (act === "delete") await req(`/leads/${id}`, { method: "DELETE" });
-            else await req(`/leads/${id}`, { method: "PUT", body: { state: act } });
-            S.cache.leads = null;
-            toast(act === "delete" ? "Enquiry deleted" : `Marked as ${act}`, "toast--ok");
+            if (action === "delete") await api(`/leads/${id}`, { method: "DELETE" });
+            else await api(`/leads/${id}`, { method: "PUT", body: { state: action } });
+            state.cache.leads = null;
+            toast(action === "delete" ? "Enquiry deleted" : `Marked as ${action}`, "toast--ok");
             enquiries();
-          } catch (e) {
-            toast(e.message, "toast--err");
+          } catch (error) {
+            toast(error.message, "toast--err");
           }
         })
       )
     );
   }
 
-  async function team() {
-    const list = await req("/team");
-    qs("#teamBody").innerHTML = list
-      .map(
-        (m) =>
-          `<tr><td><b>${esc(m.name)}</b></td><td class="mono sm">${esc(m.email || "")}</td><td><span class="pill">${esc(m.role)}</span></td><td class="sm dim">${m.otpEmail === false ? "—" : "Email code"}</td><td>${m.email === S.user.email ? '<span class="dim sm">you</span>' : `<button class="btn btn--s btn--d" data-rm="${esc(m.id)}" type="button">Revoke</button>`}</td></tr>`
-      )
-      .join("");
-    qsa("[data-rm]").forEach((b) =>
-      b.addEventListener("click", async () => {
-        if (!confirm("Revoke this person’s access? Their sessions end within seconds.")) return;
-        try {
-          const r = await req(`/team/${encodeURIComponent(b.dataset.rm)}`, { method: "DELETE" });
-          toast(
-            `Access revoked${r.sessionsEnded ? ` · ${r.sessionsEnded} session(s) ended` : ""}`,
-            "toast--ok"
-          );
-          team();
-        } catch (e) {
-          toast(e.message, "toast--err");
-        }
+  let faqDraft = [];
+
+  async function faqs() {
+    faqDraft = state.cache.faqs || (await api("/faqs"));
+    state.cache.faqs = faqDraft;
+    paintFaqs();
+  }
+
+  function paintFaqs() {
+    qs("#faqList").innerHTML =
+      faqDraft
+        .map(
+          (item, index) => `<div class="card" data-faq="${index}">
+        <div class="row"><b>Question ${index + 1}</b><button class="btn btn--s btn--danger push" data-remove="${index}" type="button">Remove</button></div>
+        <div class="field"><label for="fq-${index}">Question</label><input class="input" id="fq-${index}" data-q="${index}" value="${esc(item.q)}" /></div>
+        <div class="field"><label for="fa-${index}">Answer</label><textarea class="input" id="fa-${index}" data-a="${index}" rows="3">${esc(item.a)}</textarea></div>
+      </div>`
+        )
+        .join("") || `<div class="card dim">No questions yet. Add one and it appears on the home page.</div>`;
+
+    qsa("[data-q]").forEach((input) =>
+      input.addEventListener("input", () => (faqDraft[+input.dataset.q].q = input.value))
+    );
+    qsa("[data-a]").forEach((input) =>
+      input.addEventListener("input", () => (faqDraft[+input.dataset.a].a = input.value))
+    );
+    qsa("[data-remove]").forEach((button) =>
+      button.addEventListener("click", () => {
+        faqDraft.splice(+button.dataset.remove, 1);
+        paintFaqs();
       })
     );
+  }
 
-    qs("#inviteForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      try {
-        const m = await req("/team", {
-          method: "POST",
-          body: {
-            name: qs("#i-name").value.trim(),
-            email: qs("#i-email").value.trim(),
-            phone: qs("#i-phone").value.trim(),
-            role: qs("#i-role").value,
-          },
-        });
-        e.target.reset();
-        toast(`${m.name} added as ${m.role}`, "toast--ok");
-        team();
-      } catch (err) {
-        toast(err.message, "toast--err");
-      }
-    });
+  async function seo() {
+    const data = await api("/llms");
+    qs("#llmsTxt").value = data.llmsTxt;
+    qs("#markdownMd").value = data.markdown;
+    qs("#filesStatus").textContent = `Generated from ${data.counts.posts} notes and ${data.counts.faqs} FAQs${
+      data.generatedAt ? ` · last override ${stamp(data.generatedAt)}` : ""
+    }${data.overridden.txt || data.overridden.md ? " · a manual override is live" : ""}`;
   }
 
   async function settings() {
-    const site = await req("/site");
-    S.cache.site = site;
-    const c = site.contact || {};
+    const site = await api("/site");
+    const contact = site.contact || {};
+    const rows = [
+      ["email", "General"],
+      ["careers", "Careers"],
+      ["security", "Security reports"],
+      ["privacy", "Privacy requests"],
+      ["phone", "Phone"],
+      ["hours", "Working hours"],
+      ["response_sla", "Reply promise"],
+      ["bookingUrl", "Booking link"],
+    ];
     qs("#siteForm").innerHTML =
-      [
-        ["contact.email", "General"],
-        ["contact.careers", "Careers"],
-        ["contact.security", "Security reports"],
-        ["contact.privacy", "Privacy requests"],
-        ["contact.phone", "Phone"],
-        ["contact.hours", "Working hours"],
-        ["contact.response_sla", "Reply promise"],
-        ["contact.bookingUrl", "Booking link (optional)"],
-      ]
+      rows
         .map(
-          ([k, l]) =>
-            `<div class="field"><label for="s-${k}">${l}</label><input id="s-${k}" data-field="${k}" value="${esc(pathGet(site, k))}"></div>`
+          ([key, label]) =>
+            `<div class="field"><label for="s-${key}">${label}</label><input class="input" id="s-${key}" data-contact="${key}" value="${esc(contact[key] || "")}" /></div>`
         )
         .join("") +
-      `<div class="field"><label for="s-loc">Locations, one per line</label><textarea id="s-loc" data-field="contact.locations" style="min-height:76px">${esc((c.locations || []).join("\n"))}</textarea></div>`;
+      `<div class="field"><label for="s-locations">Locations, one per line</label><textarea class="input" id="s-locations" rows="3">${esc((contact.locations || site.locations || []).join("\n"))}</textarea></div>`;
 
     qs("#statsForm").innerHTML = Object.entries(site.stats || {})
       .map(
-        ([k, v]) =>
-          `<div class="field"><label for="st-${k}">${esc(k.replace(/_/g, " "))}</label><input id="st-${k}" data-field="stats.${k}" value="${esc(v)}"></div>`
+        ([key, value]) =>
+          `<div class="field"><label for="st-${key}">${esc(key.replace(/_/g, " "))}</label><input class="input" id="st-${key}" data-stat="${key}" value="${esc(value)}" /></div>`
       )
       .join("");
-
-    const st = site.security || {};
-    qs("#secStatus").innerHTML = [
-      ["Sign-in method", "one-time email code"],
-      ["Allowlist members", String(st.allowlist ?? "—")],
-      ["Idle expiry", `${st.idleMinutes ?? 30} minutes`],
-      ["Failed logins, 24h", String(st.failed24h ?? 0)],
-      ["Addresses locked", String(st.locked ?? 0)],
-    ]
-      .map(([l, v]) => `<div><span>${esc(l)}</span><b style="margin-left:auto">${esc(v)}</b></div>`)
-      .join("");
   }
-  const pathGet = (o, p) => p.split(".").reduce((a, k) => (a == null ? a : a[k]), o) ?? "";
 
-  qs("#saveSite")?.addEventListener("click", async () => {
-    const body = { contact: {}, stats: {} };
-    qsa("[data-field]").forEach((el) => {
-      const [group, key] = el.dataset.field.split(".");
-      if (!key) return;
-      body[group][key] =
-        el.tagName === "TEXTAREA" && group === "contact"
-          ? el.value
-              .split("\n")
-              .map((s) => s.trim())
-              .filter(Boolean)
-          : el.value.trim();
-    });
-    try {
-      await req("/site", { method: "PUT", body });
-      toast("Saved — visitors see the change on their next page load", "toast--ok");
-      S.cache.site = null;
-    } catch (e) {
-      toast(e.message, "toast--err");
-    }
-  });
+  async function security() {
+    const account = await api("/account");
+    const site = await api("/site");
+    const facts = [
+      ["Admin email", account.email],
+      ["Email delivery", account.delivery ? "configured" : "not configured"],
+      ["Google Authenticator", account.totp.enrolled ? "enrolled" : "not enrolled"],
+      ["Idle timeout", `${account.idleMinutes} minutes`],
+      ["Failed logins, 24h", String(site.security?.failed24h ?? 0)],
+      ["Active sessions", String(site.security?.sessions ?? 1)],
+    ];
+    qs("#secStatus").innerHTML = facts
+      .map(([label, value]) => `<div><span>${esc(label)}</span><b>${esc(String(value))}</b></div>`)
+      .join("");
+
+    qs("#totpState").textContent = account.totp.enrolled
+      ? "Enrolled. Use the app's current code when email does not arrive."
+      : "Not enrolled yet. Add the secret below to Google Authenticator, then confirm one code.";
+    qs("#totpSecret").textContent = account.totp.secret;
+    qs("#totpUri").href = account.totp.uri;
+  }
 
   async function activity() {
-    const log = await req("/activity?limit=250");
+    const log = await api("/activity?limit=250");
     qs("#fullLog").innerHTML = log.map(logLine).join("") || `<p class="dim sm">Nothing recorded yet.</p>`;
   }
 
-  function toolbars() {
-    qs("#newNote")?.addEventListener("click", () => noteEditor(null));
-    qs("#noteSearch")?.addEventListener("input", debounce(notes));
-    qs("#noteState")?.addEventListener("change", notes);
-    qs("#newReview")?.addEventListener("click", () => reviewEditor(null));
-    qs("#leadSearch")?.addEventListener("input", debounce(enquiries));
-    qs("#leadFilter")?.addEventListener("change", enquiries);
-    qs("#reloadLog")?.addEventListener("click", activity);
-    qs("#exportLeads")?.addEventListener("click", async () => {
+  const views = { overview, notes, reviews, enquiries, faqs, seo, settings, security, activity };
+
+  function wire() {
+    qs("#nav").addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-view]");
+      if (button) show(button.dataset.view);
+    });
+
+    qs("#newNote").addEventListener("click", () => noteEditor(null));
+    qs("#newReview").addEventListener("click", () => reviewEditor(null));
+    qs("#noteSearch").addEventListener("input", debounce(notes));
+    qs("#noteState").addEventListener("change", notes);
+    qs("#reviewSearch").addEventListener("input", debounce(reviews));
+    qs("#leadSearch").addEventListener("input", debounce(enquiries));
+    qs("#leadFilter").addEventListener("change", enquiries);
+    qs("#reloadLog").addEventListener("click", activity);
+
+    qs("#addFaq").addEventListener("click", () => {
+      faqDraft.push({ id: `f_${Date.now()}`, q: "", a: "" });
+      paintFaqs();
+    });
+
+    qs("#saveFaqs").addEventListener("click", async () => {
       try {
-        const data = await req("/leads");
+        const saved = await api("/faqs", { method: "PUT", body: { faqs: faqDraft } });
+        state.cache.faqs = saved;
+        faqDraft = saved;
+        paintFaqs();
+        toast(`${saved.length} FAQs saved`, "toast--ok");
+      } catch (error) {
+        toast(error.message, "toast--err");
+      }
+    });
+
+    qs("#saveFiles").addEventListener("click", async () => {
+      try {
+        await api("/llms", {
+          method: "PUT",
+          body: { llmsTxt: qs("#llmsTxt").value, markdown: qs("#markdownMd").value },
+        });
+        toast("Override saved. Regenerate to go back to automatic.", "toast--ok");
+        seo();
+      } catch (error) {
+        toast(error.message, "toast--err");
+      }
+    });
+
+    qs("#regenFiles").addEventListener("click", async () => {
+      try {
+        await api("/llms/regenerate", { method: "POST", body: {} });
+        toast("Rebuilt from live content", "toast--ok");
+        seo();
+      } catch (error) {
+        toast(error.message, "toast--err");
+      }
+    });
+
+    qs("#saveSite").addEventListener("click", async () => {
+      const body = { contact: {}, stats: {} };
+      qsa("[data-contact]").forEach((input) => (body.contact[input.dataset.contact] = input.value.trim()));
+      qsa("[data-stat]").forEach((input) => (body.stats[input.dataset.stat] = input.value.trim()));
+      body.locations = qs("#s-locations")
+        .value.split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean);
+      try {
+        await api("/site", { method: "PUT", body });
+        toast("Saved. Visitors see it on their next page load.", "toast--ok");
+      } catch (error) {
+        toast(error.message, "toast--err");
+      }
+    });
+
+    qs("#passwordForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const current = qs("#p-current").value;
+      const next = qs("#p-next").value;
+      if (next !== qs("#p-again").value) return toast("The two new passwords do not match.", "toast--err");
+      try {
+        await api("/account/password", { method: "POST", body: { current, next } });
+        event.target.reset();
+        toast("Password replaced", "toast--ok");
+      } catch (error) {
+        toast(error.message, "toast--err");
+      }
+    });
+
+    qs("#emailForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      try {
+        const result = await api("/account/email", {
+          method: "POST",
+          body: { current: qs("#e-current").value, email: qs("#e-next").value.trim() },
+        });
+        event.target.reset();
+        toast(`Admin email is now ${result.email}`, "toast--ok");
+        security();
+      } catch (error) {
+        toast(error.message, "toast--err");
+      }
+    });
+
+    qs("#btnTotpConfirm").addEventListener("click", async () => {
+      try {
+        await api("/account/totp/confirm", { method: "POST", body: { code: qs("#totpCode").value.trim() } });
+        qs("#totpCode").value = "";
+        toast("Authenticator confirmed", "toast--ok");
+        security();
+      } catch (error) {
+        toast(error.message, "toast--err");
+      }
+    });
+
+    qs("#btnTotpRotate").addEventListener("click", async () => {
+      const current = prompt("Current password, to replace the authenticator secret:");
+      if (!current) return;
+      try {
+        await api("/account/totp/rotate", { method: "POST", body: { current } });
+        toast("New secret issued. Sign in again and enrol it.", "toast--ok");
+        toGate("Authenticator secret replaced. Sign in again with the new secret.");
+      } catch (error) {
+        toast(error.message, "toast--err");
+      }
+    });
+
+    qs("#exportLeads").addEventListener("click", async () => {
+      try {
+        const data = await api("/leads");
         const url = URL.createObjectURL(
           new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })
         );
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `bywc-enquiries-${new Date().toISOString().slice(0, 10)}.json`;
-        a.click();
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = `bywc-enquiries-${new Date().toISOString().slice(0, 10)}.json`;
+        anchor.click();
         setTimeout(() => URL.revokeObjectURL(url), 4000);
         toast(`${data.length} enquiries exported`, "toast--ok");
-      } catch (e) {
-        toast(e.message, "toast--err");
+      } catch (error) {
+        toast(error.message, "toast--err");
       }
     });
   }
 
   (async function init() {
     gate();
-    toolbars();
+    wire();
 
     let health = null;
     try {
-      const r = await fetch(`${API}/health`, { cache: "no-store", credentials: "include" });
-      health = r.ok ? await r.json() : null;
+      const res = await fetch(`${API}/health`, { cache: "no-store", credentials: "include" });
+      health = res.ok ? await res.json() : null;
     } catch {}
 
     if (!health) {
-      qs("#gateTitle").textContent = "Portal not connected";
+      qs("#gateTitle").textContent = "Console not connected";
       qs("#gateSub").textContent =
-        "The admin interface loaded, but the authentication service is not reachable from this origin — so signing in is impossible, and no offline mode is offered.";
-      qs("#otpForm").hidden = true;
+        "This interface loaded, but the authentication service is not reachable from this origin, so signing in is impossible.";
+      qs("#stepPassword").hidden = true;
+      qs("#steps").hidden = true;
       qs("#gateNote").innerHTML =
-        "Start the BYWC API alongside this site, then reload. Expected endpoints: <span class='mono'>/api/health · /api/auth/code/send · /api/auth/code/verify · /api/auth/me</span>";
+        "Start the BYWC server alongside this site, then reload. Expected endpoints: <code>/api/health · /api/auth/login · /api/auth/verify</code>";
       return;
     }
 
-    const why = new URLSearchParams(location.search).get("auth");
-    if (why) {
-      const map = {
-        "not-allowed": "That address is not on the allowlist. An admin must add it.",
-        expired: "That code expired. Request a new one.",
-      };
-      qs("#gateErr").textContent = map[why] || "";
-      history.replaceState(null, "", "/admin/");
-      qs("#otpEmail").focus();
+    if (health.devEcho) {
+      qs("#gateNote").innerHTML =
+        "<b>Demo mode.</b> AUTH_DEV_ECHO is on, so codes are returned to this page instead of email. Turn it off before the console faces the internet.";
     }
 
     try {
-      const me = await req("/auth/me");
+      const me = await api("/auth/me");
       if (me?.user) {
         enter(me);
         return;
       }
     } catch {}
+    qs("#f-email").focus();
   })();
 })();
-
-  const emailForm = qs("#emailForm");
-  let changeToken = "";
-  emailForm?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const email = qs("#e-new").value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) return toast("Enter a valid email address.", "toast--err");
-    try {
-      const r = await req("/account/email/request", { method: "POST", body: { email } });
-      changeToken = r.change;
-      qs("#emailStep").hidden = false;
-      qs("#e-code").focus();
-      toast(r.sent ? `Confirmation code sent to ${r.masked}` : `Address queued for ${r.masked}, but mail delivery is not configured on this server`, r.sent ? "toast--ok" : "toast--err");
-    } catch (err) {
-      toast(err.message, "toast--err");
-    }
-  });
-  qs("#e-confirm")?.addEventListener("click", async () => {
-    const code = qs("#e-code").value.trim();
-    if (!/^\d{6}$/.test(code)) return toast("Enter the six digits sent to the new address.", "toast--err");
-    try {
-      const r = await req("/account/email/confirm", { method: "POST", body: { change: changeToken, code } });
-      S.csrf = r.csrf;
-      emailForm.reset();
-      qs("#emailStep").hidden = true;
-      toast("Sign-in email updated — remember to set ADMIN_EMAILS in your environment.", "toast--ok");
-      team();
-    } catch (err) {
-      toast(err.message, "toast--err");
-    }
-  });

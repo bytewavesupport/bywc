@@ -1,0 +1,47 @@
+[
+  {
+    "id": "f_scope",
+    "q": "What does the two-week Automation Audit actually give us?",
+    "a": "A ranked backlog. We map the process as it really runs — not as the SOP describes it — and hand back every candidate with effort, risk and payback on the same line. It starts at $6,400 and needs roughly four hours of your team's time across the fortnight. You own the document whether or not you continue with us."
+  },
+  {
+    "id": "f_build",
+    "q": "Who builds it, and who owns the code afterwards?",
+    "a": "A named engineer on our side builds it alongside one decision-maker on yours. Scope is fixed before work starts, and everything we write — workflows, infrastructure definitions, runbooks — is handed to you. There is no proprietary runtime you have to keep paying for."
+  },
+  {
+    "id": "f_start",
+    "q": "How quickly can work start?",
+    "a": "Usually within a week or two of a signed scope. The audit runs first and takes two weeks; build work begins the week after the audit lands, because the backlog it produces is the build plan."
+  },
+  {
+    "id": "f_handover",
+    "q": "What happens after launch — do you disappear?",
+    "a": "No. Every engagement includes run-state support, and the Fractional Automation Partner model exists for teams that want an engineer on call rather than a project. You get alerting, a runbook and a named person before anything goes live."
+  },
+  {
+    "id": "f_security",
+    "q": "How do you handle credentials and sensitive data?",
+    "a": "Secrets live in a managed secret store, never in code, spreadsheets or chat. Access is least-privilege and audited, production data stays in your tenancy wherever the platform allows it, and we run a security review early rather than at the end. Our security page lists the controls in detail."
+  },
+  {
+    "id": "f_ai",
+    "q": "Will you put an AI agent in a process that must not fail?",
+    "a": "Only where it earns its place. Agents are good at reading messy input and choosing a next step; they are bad at being the only thing standing between you and a compliance breach. We keep the deterministic parts deterministic, put a human approval step on anything irreversible, and tell you plainly when the honest answer is a rules engine rather than a model."
+  },
+  {
+    "id": "f_stack",
+    "q": "Do you work with our existing stack, or do we have to replatform?",
+    "a": "We work with what you run: AWS, Azure, GCP or Hetzner, Terraform, GitHub Actions, Grafana, Sentry, plus whatever SaaS sits in the middle. If a replatform is genuinely the cheaper path we will say so and give you a strangler-fig plan — but that is a recommendation, not a precondition."
+  },
+  {
+    "id": "f_buy",
+    "q": "Why not just buy an off-the-shelf automation tool?",
+    "a": "Sometimes you should, and we will tell you so. Build-versus-buy turns on how specific the process is to you. If your workflow is the reason customers choose you, a generic tool will fight you forever. If it is commodity work, buying is usually right and we will point you at it."
+  },
+  {
+    "id": "f_trackers",
+    "q": "Does this website track me?",
+    "a": "No. There are no cookies, no local storage, no third-party analytics and no ad pixels on the public site. Content is fetched from our own server and nothing is cached on your device. The privacy page explains exactly what the admin portal stores, which is a single session cookie for the person signing in."
+  }
+]

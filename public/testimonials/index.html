@@ -25,11 +25,11 @@
     <link rel="stylesheet" href="/assets/fonts/fonts.css?v=f647ce1b" />
     <link rel="stylesheet" href="/assets/css/00-tokens.css?v=34294416" />
     <link rel="stylesheet" href="/assets/css/10-base.css?v=684d46d6" />
-    <link rel="stylesheet" href="/assets/css/20-layout.css?v=8b4bf42f" />
-    <link rel="stylesheet" href="/assets/css/30-components.css?v=21bdd01c" />
-    <link rel="stylesheet" href="/assets/css/40-pages.css?v=3d04f9ea" />
+    <link rel="stylesheet" href="/assets/css/20-layout.css?v=5f1e27e8" />
+    <link rel="stylesheet" href="/assets/css/30-components.css?v=2a55ab7f" />
+    <link rel="stylesheet" href="/assets/css/40-pages.css?v=fdf9722a" />
     <script src="/assets/js/probe.js?v=d8cb4a80"></script>
-    <script defer src="/assets/js/core.js?v=85c83185"></script>
+    <script defer src="/assets/js/core.js?v=580790d3"></script>
     <script defer src="/assets/js/testimonials.js?v=2f8430e9"></script>
   </head>
   <body>
@@ -37,71 +37,187 @@
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="page">
 
-      <header class="bar" id="siteBar">
-        <div class="bar__inner">
-          <a class="wordmark" href="/" aria-label="ByteWave Consultancy — home">
-            <img src="{{MARK}}" alt="" width="28" height="28" />
-            <span>ByteWave</span>
-            <span class="wordmark__tag">BYWC</span>
+<header class="bar" id="siteBar">
+  <div class="bar__inner">
+    <a class="wordmark" href="/" aria-label="ByteWave Consultancy — home">
+      <img src="{{MARK}}" alt="" width="28" height="28" />
+      <span>ByteWave</span>
+      <span class="wordmark__tag">BYWC</span>
+    </a>
+
+    <nav class="bar__nav" id="barNav" aria-label="Main">
+      <details class="menu" data-menu="solutions">
+        <summary class="menu__btn">
+          Solutions
+          <svg class="chev" viewBox="0 0 10 6" fill="none" aria-hidden="true">
+            <path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </summary>
+        <div class="menu__panel menu__panel--wide">
+          <a class="menu__link" href="/solutions/#healthcare">
+            <span class="menu__ico">+</span>
+            <span>
+              <b>Healthcare &amp; clinics</b>
+              <i>Intake, scheduling, HL7/FHIR, claims</i>
+            </span>
           </a>
-
-          <nav class="bar__nav" id="barNav" aria-label="Main">
-            <details class="menu" data-menu="solutions">
-              <summary class="menu__btn">Solutions<svg class="chev" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg></summary>
-              <div class="menu__panel menu__panel--wide">
-                <a class="menu__link" href="/solutions/#healthcare"><span class="menu__ico">+</span><span><b>Healthcare &amp; clinics</b><i>Intake, scheduling, HL7/FHIR, claims</i></span></a>
-                <a class="menu__link" href="/solutions/#real-estate"><span class="menu__ico">⌂</span><span><b>Real estate &amp; property</b><i>Leads, listings, maintenance, tenancy</i></span></a>
-                <a class="menu__link" href="/solutions/#logistics"><span class="menu__ico">≡</span><span><b>Logistics &amp; supply</b><i>PO reconciliation, dispatch, EDI</i></span></a>
-                <a class="menu__link" href="/solutions/#fintech"><span class="menu__ico">%</span><span><b>Fintech &amp; insurance</b><i>KYC, underwriting, reconciliation</i></span></a>
-                <a class="menu__link" href="/solutions/#ecommerce"><span class="menu__ico">▣</span><span><b>Retail &amp; e-commerce</b><i>Catalogue, returns, CX deflection</i></span></a>
-                <a class="menu__link" href="/solutions/#public"><span class="menu__ico">◈</span><span><b>Public &amp; education</b><i>Case intake, SLA reporting, records</i></span></a>
-                <div class="menu__foot"><span>Not sure where you fit? Most work starts as a cross-system audit.</span><a href="/solutions/">Solution index</a></div>
-              </div>
-            </details>
-
-            <details class="menu" data-menu="services">
-              <summary class="menu__btn">Services<svg class="chev" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg></summary>
-              <div class="menu__panel">
-                <a class="menu__link" href="/services/#automation"><span class="menu__ico">⚡</span><span><b>Workflow automation</b><i>n8n, Make, Power Automate, code</i></span></a>
-                <a class="menu__link" href="/services/#ai"><span class="menu__ico">✦</span><span><b>AI agents &amp; LLM systems</b><i>Retrieval, tool-calling, document AI</i></span></a>
-                <a class="menu__link" href="/services/#integration"><span class="menu__ico">⇄</span><span><b>Integrations &amp; APIs</b><i>EHR, CRM, PMS, ERP, payments</i></span></a>
-                <a class="menu__link" href="/services/#development"><span class="menu__ico">&lt;/&gt;</span><span><b>Platform development</b><i>Portals, internal tools, APIs</i></span></a>
-                <a class="menu__link" href="/services/#data"><span class="menu__ico">▤</span><span><b>Data &amp; reporting</b><i>Pipelines, dashboards, board packs</i></span></a>
-                <a class="menu__link" href="/services/#cloud"><span class="menu__ico">☁</span><span><b>Cloud, DevOps &amp; security</b><i>IaC, secrets, monitoring, SOC 2</i></span></a>
-              </div>
-            </details>
-
-            <a class="bar__link" href="/work/">Work</a>
-            <a class="bar__link" href="/pricing/">Engagement</a>
-            <a class="bar__link" href="/blog/">Field notes</a>
-
-            <details class="menu" data-menu="company">
-              <summary class="menu__btn">Company<svg class="chev" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg></summary>
-              <div class="menu__panel menu__panel--compact">
-                <a class="menu__link" href="/about/"><span class="menu__ico">i</span><span><b>About BYWC</b><i>Who we are and how we decide</i></span></a>
-                <a class="menu__link" href="/testimonials/"><span class="menu__ico">”</span><span><b>Client results</b><i>Testimonials and outcomes</i></span></a>
-                <a class="menu__link" href="/security/"><span class="menu__ico">⛨</span><span><b>Security &amp; data</b><i>Credentials, PHI, infrastructure</i></span></a>
-                <a class="menu__link" href="/privacy/"><span class="menu__ico">◎</span><span><b>Privacy posture</b><i>No cookies, no local storage</i></span></a>
-              </div>
-            </details>
-
-            <div class="bar__mobile-cta">
-              <a class="btn btn--primary" href="/contact/">Start a project</a>
-              <a class="btn btn--ghost" href="/work/">See the work</a>
-            </div>
-          </nav>
-
-          <div class="bar__end">
-            <a class="bar__quiet" href="/contact/">Talk to us</a>
-            <a class="btn btn--primary btn--sm" href="/contact/">Start a project</a>
-            <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="barNav" aria-label="Open menu">
-              <span></span><span></span><span></span>
-            </button>
+          <a class="menu__link" href="/solutions/#real-estate">
+            <span class="menu__ico">⌂</span>
+            <span>
+              <b>Real estate &amp; property</b>
+              <i>Leads, listings, maintenance, tenancy</i>
+            </span>
+          </a>
+          <a class="menu__link" href="/solutions/#logistics">
+            <span class="menu__ico">≡</span>
+            <span>
+              <b>Logistics &amp; supply</b>
+              <i>PO reconciliation, dispatch, EDI</i>
+            </span>
+          </a>
+          <a class="menu__link" href="/solutions/#fintech">
+            <span class="menu__ico">%</span>
+            <span>
+              <b>Fintech &amp; insurance</b>
+              <i>KYC, underwriting, reconciliation</i>
+            </span>
+          </a>
+          <a class="menu__link" href="/solutions/#ecommerce">
+            <span class="menu__ico">▣</span>
+            <span>
+              <b>Retail &amp; e-commerce</b>
+              <i>Catalogue, returns, CX deflection</i>
+            </span>
+          </a>
+          <a class="menu__link" href="/solutions/#public">
+            <span class="menu__ico">◈</span>
+            <span>
+              <b>Public &amp; education</b>
+              <i>Case intake, SLA reporting, records</i>
+            </span>
+          </a>
+          <div class="menu__foot">
+            <span>Not sure where you fit? Most work starts as a cross-system audit.</span>
+            <a href="/solutions/">Solution index</a>
           </div>
         </div>
-      </header>
+      </details>
 
-      <main id="main">
+      <details class="menu" data-menu="services">
+        <summary class="menu__btn">
+          Services
+          <svg class="chev" viewBox="0 0 10 6" fill="none" aria-hidden="true">
+            <path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </summary>
+        <div class="menu__panel">
+          <a class="menu__link" href="/services/#automation">
+            <span class="menu__ico">⚡</span>
+            <span>
+              <b>Workflow automation</b>
+              <i>n8n, Make, Power Automate, code</i>
+            </span>
+          </a>
+          <a class="menu__link" href="/services/#ai">
+            <span class="menu__ico">✦</span>
+            <span>
+              <b>AI agents &amp; LLM systems</b>
+              <i>Retrieval, tool-calling, document AI</i>
+            </span>
+          </a>
+          <a class="menu__link" href="/services/#integration">
+            <span class="menu__ico">⇄</span>
+            <span>
+              <b>Integrations &amp; APIs</b>
+              <i>EHR, CRM, PMS, ERP, payments</i>
+            </span>
+          </a>
+          <a class="menu__link" href="/services/#development">
+            <span class="menu__ico">&lt;/&gt;</span>
+            <span>
+              <b>Platform development</b>
+              <i>Portals, internal tools, APIs</i>
+            </span>
+          </a>
+          <a class="menu__link" href="/services/#data">
+            <span class="menu__ico">▤</span>
+            <span>
+              <b>Data &amp; reporting</b>
+              <i>Pipelines, dashboards, board packs</i>
+            </span>
+          </a>
+          <a class="menu__link" href="/services/#cloud">
+            <span class="menu__ico">☁</span>
+            <span>
+              <b>Cloud, DevOps &amp; security</b>
+              <i>IaC, secrets, monitoring, SOC 2</i>
+            </span>
+          </a>
+        </div>
+      </details>
+
+      <a class="bar__link" href="/work/">Work</a>
+      <a class="bar__link" href="/pricing/">Engagement</a>
+      <a class="bar__link" href="/blog/">Field notes</a>
+
+      <details class="menu" data-menu="company">
+        <summary class="menu__btn">
+          Company
+          <svg class="chev" viewBox="0 0 10 6" fill="none" aria-hidden="true">
+            <path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </summary>
+        <div class="menu__panel menu__panel--compact">
+          <a class="menu__link" href="/about/">
+            <span class="menu__ico">i</span>
+            <span>
+              <b>About BYWC</b>
+              <i>Who we are and how we decide</i>
+            </span>
+          </a>
+          <a class="menu__link" href="/testimonials/">
+            <span class="menu__ico">”</span>
+            <span>
+              <b>Client results</b>
+              <i>Testimonials and outcomes</i>
+            </span>
+          </a>
+          <a class="menu__link" href="/security/">
+            <span class="menu__ico">⛨</span>
+            <span>
+              <b>Security &amp; data</b>
+              <i>Credentials, PHI, infrastructure</i>
+            </span>
+          </a>
+          <a class="menu__link" href="/privacy/">
+            <span class="menu__ico">◎</span>
+            <span>
+              <b>Privacy posture</b>
+              <i>No cookies, no local storage</i>
+            </span>
+          </a>
+        </div>
+      </details>
+
+      <div class="bar__mobile-cta">
+        <a class="btn btn--primary" href="/contact/">Start a project</a>
+        <a class="btn btn--ghost" href="/work/">See the work</a>
+      </div>
+    </nav>
+
+    <div class="bar__end">
+      <a class="bar__quiet" href="/contact/">Talk to us</a>
+      <a class="btn btn--primary btn--sm" href="/contact/">Start a project</a>
+      <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="barNav" aria-label="Open menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main"></main>
 
 <section class="page-head">
   <div class="wrap">

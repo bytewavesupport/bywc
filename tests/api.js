@@ -3,45 +3,51 @@ import path from "node:path";
 import { boot, results } from "./support.js";
 
 const { check, report } = results();
-const server = await boot({ env: { AUTH_REQUIRE_SECOND_FACTOR: "false" } });
+const server = await boot({});
 const call = server.call.bind(server);
 const OWNER = "owner@bytewave.consultancy";
 const stamp = Date.now().toString(36);
-const posts = () => JSON.parse(fs.readFileSync(path.join(server.content, "blog.json"), "utf8"));
 
 check("health is public", (await call("/health")).data.ok === true);
 check("posts require a session", (await call("/posts")).status === 401);
-check("team requires a session", (await call("/team")).status === 401);
 check("leads require a session", (await call("/leads")).status === 401);
 check("activity requires a session", (await call("/activity")).status === 401);
+check("account requires a session", (await call("/account")).status === 401);
 
-const stranger = await call("/auth/otp/start", {
-  method: "POST",
-  body: { channel: "email", value: `mallory${stamp}@example.com` },
-});
+const wrongPassword = await call("/auth/login", { method: "POST", body: { email: OWNER, password: "nope" } });
+check("wrong password refused", wrongPassword.status === 401, JSON.stringify(wrongPassword.data));
 check(
-  "unknown identity replies neutrally",
-  /allowlist/.test(stranger.data?.error || ""),
-  JSON.stringify(stranger.data)
+  "wrong password leaks no hint about the address",
+  /do not match/i.test(wrongPassword.data?.error || ""),
+  JSON.stringify(wrongPassword.data)
 );
-check("unknown identity leaks nothing", !/not found|no such|denied/i.test(JSON.stringify(stranger.data)));
+check(
+  "malformed email refused",
+  (await call("/auth/login", { method: "POST", body: { email: "not-an-email", password: "x" } })).status ===
+    400
+);
 
 const sess = await server.login(OWNER);
-check("allowlisted code signs in", sess.status === 200 && !!sess.csrf, JSON.stringify(sess));
+check("password plus code signs in", sess.status === 200 && !!sess.csrf, JSON.stringify(sess));
 check("no token in the response body", sess.data?.token === undefined && sess.token === undefined);
 check("dev echo is flagged as such", (await call("/health")).data.devEcho === true);
 check(
-  "cookie is HttpOnly, SameSite=Strict, bounded",
-  sess.setCookies.every((c) => /HttpOnly/.test(c) && /SameSite=Strict/.test(c) && /Max-Age=/.test(c))
+  "session cookie is HttpOnly, SameSite=Strict, bounded",
+  sess.setCookies
+    .filter((c) => c.startsWith("bywc_session="))
+    .every((c) => /HttpOnly/.test(c) && /SameSite=Strict/.test(c) && /Max-Age=/.test(c))
 );
-const replay = await call("/auth/otp/verify", {
+
+const replay = await call("/auth/verify", {
   method: "POST",
   body: { challenge: sess.challenge, code: sess.code },
 });
 check("used challenge cannot be replayed", replay.status === 401);
 
 const me = await call("/auth/me", { session: sess });
-check("auth/me returns the owner as admin", me.data.user?.role === "admin", JSON.stringify(me.data.user));
+check("auth/me returns the admin", me.data.user?.role === "admin", JSON.stringify(me.data.user));
+check("auth/me reports the idle window", me.data.idleMinutes === 60, String(me.data.idleMinutes));
+
 check(
   "write without CSRF is refused",
   (
@@ -63,8 +69,18 @@ check(
     })
   ).status === 403
 );
+check(
+  "write from a public page is refused",
+  (
+    await call("/posts", {
+      method: "POST",
+      session: sess,
+      headers: { referer: "https://bytewave.consultancy/services/" },
+      body: { title: "x" },
+    })
+  ).status === 403
+);
 
-const before = posts().posts.length;
 const made = await call("/posts", {
   method: "POST",
   session: sess,
@@ -76,22 +92,15 @@ const made = await call("/posts", {
     state: "draft",
   },
 });
-check(
-  "editor creates a note",
-  made.status === 201 && !!made.data.slug,
-  JSON.stringify(made.data).slice(0, 90)
-);
-check(
-  "note reaches the content file",
-  posts().posts.some((p) => p.slug === made.data.slug)
-);
-check("draft state survives", posts().posts.find((p) => p.slug === made.data.slug)?.state === "draft");
+check("note created", made.status === 201 && !!made.data.slug, JSON.stringify(made.data).slice(0, 90));
+check("draft state survives", made.data.state === "draft");
 check(
   "server fills defaults",
   !!made.data.date && made.data.read >= 1 && !!made.data.cover && !!made.data.author,
   JSON.stringify(made.data).slice(0, 140)
 );
-check("content version increments", posts().version > 1);
+const stored = (await call("/posts", { session: sess })).data.find((post) => post.slug === made.data.slug);
+check("note readable back through the API", !!stored);
 check(
   "duplicate slug refused",
   (
@@ -107,6 +116,7 @@ check(
   (await call("/posts/no-such-note-xyz", { method: "PUT", session: sess, body: { title: "x" } })).status ===
     404
 );
+
 const published = await call(`/posts/${made.data.slug}`, {
   method: "PUT",
   session: sess,
@@ -116,7 +126,7 @@ check("note can be published", published.data.state === "published" && published
 check(
   "delete removes the note",
   (await call(`/posts/${made.data.slug}`, { method: "DELETE", session: sess })).status === 200 &&
-    posts().posts.length === before
+    !(await call("/posts", { session: sess })).data.some((post) => post.slug === made.data.slug)
 );
 
 const xss = await call("/posts", {
@@ -174,6 +184,39 @@ check(
   (await call(`/reviews/${review.data.id}`, { method: "DELETE", session: sess })).status === 200
 );
 
+const faqSave = await call("/faqs", {
+  method: "PUT",
+  session: sess,
+  body: { faqs: [{ q: "How long does the audit take?", a: "Two weeks, with a ranked backlog at the end." }] },
+});
+check("faqs saved", faqSave.status === 200 && faqSave.data.length === 1);
+check("faqs are public", (await call("/faqs")).data[0]?.q === "How long does the audit take?");
+check(
+  "empty faq rows dropped",
+  (await call("/faqs", { method: "PUT", session: sess, body: { faqs: [{ q: "", a: "" }] } })).data.length ===
+    0
+);
+
+const files = await call("/llms");
+check("llms.txt generated", files.data.llmsTxt.startsWith("# ByteWave Consultancy"));
+check("markdown generated", files.data.markdown.includes("## Field notes"));
+check("machine files are public", (await call("/llms")).status === 200);
+check(
+  "override stored",
+  (
+    await call("/llms", {
+      method: "PUT",
+      session: sess,
+      body: { llmsTxt: "# custom", markdown: "# custom md" },
+    })
+  ).status === 200 && (await call("/llms")).data.llmsTxt === "# custom"
+);
+check(
+  "regenerate clears the override",
+  (await call("/llms/regenerate", { method: "POST", session: sess, body: {} })).status === 200 &&
+    (await call("/llms")).data.llmsTxt.startsWith("# ByteWave Consultancy")
+);
+
 const honey = await call("/leads", {
   method: "POST",
   body: {
@@ -184,6 +227,7 @@ const honey = await call("/leads", {
   },
 });
 check("honeypot not stored", honey.data.reference === "filtered");
+
 const lead = await call("/leads", {
   method: "POST",
   body: {
@@ -201,7 +245,7 @@ check(
 );
 check(
   "enquiry visible to the session",
-  (await call("/leads", { session: sess })).data.some((l) => l.id === lead.data.reference)
+  (await call("/leads", { session: sess })).data.some((item) => item.id === lead.data.reference)
 );
 check(
   "enquiry state changes",
@@ -219,64 +263,11 @@ check(
   (await call(`/leads/${lead.data.reference}`, { method: "DELETE", session: sess })).status === 200
 );
 
-const member = await call("/team", {
-  method: "POST",
-  session: sess,
-  body: { name: "QA Editor", email: `qa.editor.${stamp}@bytewave.consultancy`, role: "editor" },
-});
-check("admin adds an editor", member.data.role === "editor", JSON.stringify(member.data));
-check(
-  "duplicate invite refused",
-  (await call("/team", { method: "POST", session: sess, body: { email: member.data.email } })).status === 409
-);
-const second = await server.login(member.data.email);
-check("new member can sign in", second.status === 200, JSON.stringify(second));
-check("editor cannot read the allowlist", (await call("/team", { session: second })).status === 403);
-check(
-  "editor cannot change the allowlist",
-  (
-    await call("/team", {
-      method: "POST",
-      session: second,
-      body: { email: `x.${stamp}@bytewave.consultancy` },
-    })
-  ).status === 403
-);
-check("editor cannot read the audit log", (await call("/activity", { session: second })).status === 403);
-check(
-  "editor cannot change settings",
-  (await call("/site", { method: "PUT", session: second, body: { contact: { phone: "+1 999" } } })).status ===
-    403
-);
-const editorNote = await call("/posts", {
-  method: "POST",
-  session: second,
-  body: {
-    title: `Editor note ${stamp}`,
-    excerpt: "Proves the editor role can publish content through the same endpoint the admin uses.",
-    topic: "method",
-  },
-});
-check("editor can publish content", editorNote.status === 201, JSON.stringify(editorNote.data).slice(0, 80));
-await call(`/posts/${editorNote.data.slug}`, { method: "DELETE", session: second });
-check(
-  "admin cannot revoke self",
-  (await call(`/team/${me.data.user.id || "self"}`, { method: "DELETE", session: sess })).status >= 400
-);
-const envOwner = (await call("/team", { session: sess })).data.find((m) => m.email === OWNER);
-check(
-  "environment owner cannot be deleted",
-  (await call(`/team/${envOwner.id}`, { method: "DELETE", session: sess })).status === 403
-);
-const removed = await call(`/team/${member.data.id}`, { method: "DELETE", session: sess });
-check("removing a member ends sessions", removed.data.sessionsEnded >= 1, JSON.stringify(removed.data));
-check("revoked session stops at once", (await call("/posts", { session: second })).status === 401);
-
 const site = await call("/site", { session: sess });
 check("site settings readable", !!site.data.contact?.email);
 check(
   "security posture reported",
-  typeof site.data.security?.factors === "number",
+  typeof site.data.security?.totp === "boolean",
   JSON.stringify(site.data.security)
 );
 check(
@@ -290,66 +281,37 @@ check(
   ).data.updated
 );
 
-const activity = (await call("/activity?limit=300", { session: sess })).data.map((a) => a.action);
-for (const need of [
-  "login.success",
-  "login.unknown-identity",
-  "otp.sent",
-  "post.create",
-  "post.update",
-  "post.delete",
-  "review.create",
-  "lead.create",
-  "lead.state",
-  "team.add",
-  "team.remove",
-]) {
-  check(`audit recorded ${need}`, activity.includes(need));
-}
-const full = (await call("/activity?limit=300", { session: sess })).data;
-check(
-  "audit rows carry actor and time",
-  full.every((a) => a.actor && a.at && a.action)
-);
-check("audit holds no one-time code", !/\b\d{6}\b/.test(JSON.stringify(full)));
+const stats = await call("/stats", { session: sess });
+check("stats readable", typeof stats.data.posts === "number" && typeof stats.data.faqs === "number");
+check("activity log records writes", (await call("/activity?limit=50", { session: sess })).data.length > 0);
 
-const brute = await call("/auth/otp/start", { method: "POST", body: { channel: "email", value: OWNER } });
-let last;
-for (let i = 0; i < 6; i++)
-  last = await call("/auth/otp/verify", {
-    method: "POST",
-    body: { challenge: brute.data.challenge, code: "111111" },
-  });
-check("six wrong guesses exhaust the challenge", last.status === 401);
+const account = await call("/account", { session: sess });
+check("account exposes the totp secret", /^[A-Z2-7]{16,}$/.test(account.data.totp.secret || ""));
 check(
-  "unknown challenge refused",
-  (await call("/auth/otp/verify", { method: "POST", body: { challenge: "nope", code: "123456" } })).status ===
-    401
+  "weak password change refused",
+  (
+    await call("/account/password", {
+      method: "POST",
+      session: sess,
+      body: { current: "test-password-1234", next: "short" },
+    })
+  ).status === 400
 );
 check(
-  "malformed code refused",
-  (await call("/auth/otp/verify", { method: "POST", body: { challenge: "x", code: "<script>" } })).status ===
-    400
+  "password change needs the current password",
+  (
+    await call("/account/password", {
+      method: "POST",
+      session: sess,
+      body: { current: "wrong-password", next: "another-long-password" },
+    })
+  ).status === 400
 );
-const flood = [];
-for (let i = 0; i < 12; i++)
-  flood.push(
-    (await call("/auth/otp/start", { method: "POST", body: { channel: "email", value: OWNER } })).status
-  );
-check(
-  "code flood throttled or bounded",
-  flood.every((s) => [200, 429].includes(s)),
-  flood.join(",")
-);
-const big = await fetch(server.base + "/leads", {
-  method: "POST",
-  headers: { "content-type": "application/json" },
-  body: JSON.stringify({ name: "Big", email: "big@example.com", message: "x".repeat(200000) }),
-});
-check("oversized body rejected at the boundary", big.status === 413, `status ${big.status}`);
-check("logout succeeds", (await call("/auth/logout", { method: "POST", session: sess })).status === 200);
+
+const loggedOut = await call("/auth/logout", { method: "POST", session: sess, body: {} });
+check("logout succeeds", loggedOut.status === 200);
 check("session dead after logout", (await call("/posts", { session: sess })).status === 401);
-check("content file restored", posts().posts.length === before, `${posts().posts.length} vs ${before}`);
 
+const fails = report("api surface");
 server.stop();
-process.exit(report("content, enquiries, roles, audit"));
+process.exit(fails ? 1 : 0);

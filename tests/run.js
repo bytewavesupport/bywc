@@ -8,7 +8,7 @@ const SUITES = [
   "sanitize.js",
   "config.js",
   "api.js",
-  "email-auth.js",
+  "auth.js",
   "layout.js",
   "starvation.js",
   "render.js",

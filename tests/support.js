@@ -50,6 +50,9 @@ export async function boot({ port, env = {} } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "bywc-test-"));
   const content = path.join(dir, "content");
   fs.cpSync(path.join(ROOT, "public", "content"), content, { recursive: true });
+  for (const entry of fs.readdirSync(content)) {
+    if (entry.startsWith("bywc.db")) fs.rmSync(path.join(content, entry), { force: true });
+  }
   const file = path.join(dir, "out.log");
   const fd = fs.openSync(file, "w");
   const child = spawn(process.execPath, [path.join(ROOT, "server", "index.js")], {
@@ -62,15 +65,14 @@ export async function boot({ port, env = {} } = {}) {
       SITE_ORIGIN: `http://127.0.0.1:${port}`,
       SESSION_SECRET: "x".repeat(64),
       OTP_PEPPER: "test-pepper",
-      ADMIN_EMAILS: "owner@bytewave.consultancy",
-      ADMIN_ROLES: "owner@bytewave.consultancy:admin",
+      ADMIN_EMAIL: "owner@bytewave.consultancy",
+      ADMIN_PASSWORD: "test-password-1234",
       CONTENT_DIR: content,
       AUDIT_DIR: path.join(dir, "data"),
       STATIC_DIR: path.join(dir, "void"),
       AUTH_DEV_ECHO: "response",
-      RATE_MAX_OTP_PER_DEST: "60",
-      RATE_MAX_OTP_VERIFY: "200",
-      RATE_MAX_OTP_START: "200",
+      RATE_MAX_LOGIN: "200",
+      RATE_MAX_OTP_VERIFY: "400",
       BUILD_TAG: "tests",
       ...env,
     },
@@ -100,14 +102,15 @@ export async function boot({ port, env = {} } = {}) {
   const auditDir = path.join(dir, "data", "private");
   return {
     base: `http://127.0.0.1:${port}/api`,
+    origin: `http://127.0.0.1:${port}`,
     root: ROOT,
     content,
-    audit: () => {
-      try {
-        return JSON.parse(fs.readFileSync(path.join(auditDir, "activity.json"), "utf8"));
-      } catch {
-        return [];
-      }
+    audit: async (session) => {
+      if (!session) return [];
+      const res = await fetch(`http://127.0.0.1:${port}/api/activity?limit=500`, {
+        headers: { cookie: session.cookie, accept: "application/json" },
+      });
+      return res.ok ? res.json() : [];
     },
     log,
     stop,
@@ -135,18 +138,19 @@ export async function boot({ port, env = {} } = {}) {
         setCookies: res.headers.getSetCookie?.() || [],
       };
     },
-    async login(email, { pending } = {}) {
-      const start = await this.call("/auth/code/send", {
-        method: "POST",
-        body: { email },
-        headers: pending ? { cookie: pending } : {},
-      });
+    async login(email = "owner@bytewave.consultancy", password = "test-password-1234") {
+      const start = await this.call("/auth/login", { method: "POST", body: { email, password } });
       if (!start.data?.challenge)
-        return { status: start.status, error: start.data?.error, setCookies: start.setCookies || [], cookie: "" };
-      const verify = await this.call("/auth/code/verify", {
+        return {
+          status: start.status,
+          error: start.data?.error,
+          setCookies: start.setCookies || [],
+          cookie: "",
+        };
+      const verify = await this.call("/auth/verify", {
         method: "POST",
         body: { challenge: start.data.challenge, code: start.data.devCode },
-        headers: pending ? { cookie: pending } : {},
+        headers: { referer: `http://127.0.0.1:${port}/admin/` },
       });
       return {
         status: verify.status,

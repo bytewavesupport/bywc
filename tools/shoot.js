@@ -13,7 +13,19 @@ const PORT = 9433;
 const PROFILE = "/tmp/shots-" + process.pid;
 
 fs.mkdirSync("shots/audit", { recursive: true });
-const chrome = spawn(CHROME, ["--headless=new", "--no-sandbox", "--disable-gpu", `--remote-debugging-port=${PORT}`, `--user-data-dir=${PROFILE}`, "--window-size=1500,1000", "about:blank"], { stdio: "ignore" });
+const chrome = spawn(
+  CHROME,
+  [
+    "--headless=new",
+    "--no-sandbox",
+    "--disable-gpu",
+    `--remote-debugging-port=${PORT}`,
+    `--user-data-dir=${PROFILE}`,
+    "--window-size=1500,1000",
+    "about:blank",
+  ],
+  { stdio: "ignore" }
+);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let wsUrl;
 for (let i = 0; i < 60; i++) {
@@ -25,11 +37,25 @@ for (let i = 0; i < 60; i++) {
   await wait(250);
 }
 const ws = new WebSocket(wsUrl);
-await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
+await new Promise((res, rej) => {
+  ws.onopen = res;
+  ws.onerror = rej;
+});
 let n = 0;
 const inflight = new Map();
-ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id && inflight.has(m.id)) { inflight.get(m.id)(m); inflight.delete(m.id); } };
-const send = (method, params = {}) => new Promise((res) => { const id = ++n; inflight.set(id, res); ws.send(JSON.stringify({ id, method, params })); });
+ws.onmessage = (e) => {
+  const m = JSON.parse(e.data);
+  if (m.id && inflight.has(m.id)) {
+    inflight.get(m.id)(m);
+    inflight.delete(m.id);
+  }
+};
+const send = (method, params = {}) =>
+  new Promise((res) => {
+    const id = ++n;
+    inflight.set(id, res);
+    ws.send(JSON.stringify({ id, method, params }));
+  });
 const val = async (expression) => {
   const r = await send("Runtime.evaluate", { expression, returnByValue: true });
   const v = r.result && (r.result.value ?? (r.result.result && r.result.result.value));
@@ -68,11 +94,20 @@ const probe = `(JSON.stringify((() => {
 const rows = [];
 for (const dev of DEVICES) {
   for (const route of ROUTES) {
-    await send("Emulation.setDeviceMetricsOverride", { width: dev.w, height: dev.h, deviceScaleFactor: 2, mobile: dev.w < 700 });
-    await send("Page.navigate", { url: URL.replace(/\/$/, "") + route + (route.includes("?") ? "&" : "?") + "s=" + dev.name });
+    await send("Emulation.setDeviceMetricsOverride", {
+      width: dev.w,
+      height: dev.h,
+      deviceScaleFactor: 2,
+      mobile: dev.w < 700,
+    });
+    await send("Page.navigate", {
+      url: URL.replace(/\/$/, "") + route + (route.includes("?") ? "&" : "?") + "s=" + dev.name,
+    });
     await wait(dev.w === 390 ? 1700 : 1400);
     if (dev.w === 390 && route === "/") {
-      await val(`(() => { const t = document.querySelector("#burger"); if (t) t.click(); const d = document.querySelector("details.menu"); if (d) d.open = true; return 1; })()`);
+      await val(
+        `(() => { const t = document.querySelector("#burger"); if (t) t.click(); const d = document.querySelector("details.menu"); if (d) d.open = true; return 1; })()`
+      );
       await wait(500);
       const st = await val(`(JSON.stringify((() => {
         const de = document.documentElement;
@@ -98,13 +133,19 @@ for (const dev of DEVICES) {
     rows.push({ dev: dev.name, route, ...d });
     if (route === "/" || route === "/blog/") {
       const s = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true });
-      if (s.result) fs.writeFileSync(`shots/audit/${dev.name}${route.replace(/[^a-z]/gi, "") || "-home"}.png`, Buffer.from(s.result.data, "base64"));
+      if (s.result)
+        fs.writeFileSync(
+          `shots/audit/${dev.name}${route.replace(/[^a-z]/gi, "") || "-home"}.png`,
+          Buffer.from(s.result.data, "base64")
+        );
     }
   }
 }
 console.log("\nbody bg:", rows[0].bg, "| renders captured:", fs.readdirSync("shots/audit").join(" "));
 for (const r of rows)
-  console.log(`  ${r.dev.padEnd(13)} ${(r.route || "/").padEnd(16)} ovf=${String(r.overflow).padStart(3)} hidden=${String(r.hiddenReveals).padStart(2)} nodes_out=${String(r.nodesOut).padEnd(4)} nav=${String(r.navDisplay).padEnd(6)} burger=${String(r.burger).padEnd(6)} panel=${JSON.stringify(r.panelBox)} wide=${r.widestChild} cards=${r.cards} pill="${r.pill}" chip=${r.chip} foldHidden=${r.aboveFoldHidden}${r.offenders.length ? "  ⚠ " + r.offenders.join(",") : ""}`);
+  console.log(
+    `  ${r.dev.padEnd(13)} ${(r.route || "/").padEnd(16)} ovf=${String(r.overflow).padStart(3)} hidden=${String(r.hiddenReveals).padStart(2)} nodes_out=${String(r.nodesOut).padEnd(4)} nav=${String(r.navDisplay).padEnd(6)} burger=${String(r.burger).padEnd(6)} panel=${JSON.stringify(r.panelBox)} wide=${r.widestChild} cards=${r.cards} pill="${r.pill}" chip=${r.chip} foldHidden=${r.aboveFoldHidden}${r.offenders.length ? "  ⚠ " + r.offenders.join(",") : ""}`
+  );
 ws.close();
 chrome.kill();
 setTimeout(() => fs.rmSync(PROFILE, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }), 400);

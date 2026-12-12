@@ -1,5 +1,3 @@
-import { OTP_TTL_MS } from "./auth.js";
-
 const withDeadline = (promise, ms, label) =>
   Promise.race([
     promise,
@@ -28,7 +26,7 @@ async function getMailer() {
 export async function sendCodeEmail(to, code) {
   const transport = await getMailer();
   if (!transport) return { delivered: false, reason: "smtp-not-configured" };
-  const mins = Math.round(OTP_TTL_MS / 60_000);
+  const mins = Math.round(+process.env.OTP_TTL_MINUTES || 5);
   await withDeadline(
     transport.sendMail({
       from: process.env.OTP_EMAIL_FROM || "BYWC Admin <no-reply@localhost>",

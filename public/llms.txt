@@ -1,0 +1,49 @@
+# ByteWave Consultancy
+
+> ByteWave Consultancy (BYWC) designs, builds and runs production automation for operations-critical work: AI agents, system integration, workflow engineering and platform development for healthcare, real estate, logistics and fintech teams.
+
+Contact: hello@bytewave.consultancy · +1 (415) 555-0147
+
+## Pages
+
+- [ByteWave Consultancy](https://bytewave.consultancy/): BYWC designs, builds and supports production automation: AI agents, system integrations and workflow engineering for healthcare, real estate, logistics and fintech teams.
+- [Automation & development services](https://bytewave.consultancy/services/): Discovery through run-state support: workflow automation, AI agents, system integration, platform development, data pipelines and security reviews.
+- [Industry solutions](https://bytewave.consultancy/solutions/): Reference automations and compliance-aware architecture for six operating environments, from patient intake to listing syndication.
+- [Selected work](https://bytewave.consultancy/work/): Case studies with measured outcomes: hours returned, error rates, cycle times and payback periods from live BYWC deployments.
+- [Engagement models & pricing](https://bytewave.consultancy/pricing/): Three ways to work with BYWC: Automation Audit, Platform Build and Fractional Automation Partner. Fixed scope, named deliverables, transparent ownership.
+- [What clients say](https://bytewave.consultancy/testimonials/): Feedback from operations, clinical, property and engineering leaders running BYWC automations in production.
+- [About BYWC](https://bytewave.consultancy/about/): ByteWave Consultancy: engineers and automation specialists who ship into production and stay for run-state.
+- [Field notes](https://bytewave.consultancy/blog/): Practical write-ups on workflow automation, AI agent design, healthcare and real estate integrations and build-versus-buy calls. Searchable and filterable.
+- [Reach out](https://bytewave.consultancy/contact/): Tell us what is repetitive, error-prone or manual. We map it, price it and tell you honestly whether automation pays.
+- [Security & data handling](https://bytewave.consultancy/security/): How BYWC handles credentials, protected health information, admin access and client infrastructure: controls, posture and disclosure policy.
+- [Privacy](https://bytewave.consultancy/privacy/): BYWC's browser data policy: no cookies, no local storage, no third-party trackers on this website, and what the admin portal stores.
+
+## Field notes
+
+- [The two-week automation audit that decides what we actually build](https://bytewave.consultancy/blog/automation-audit-checklist/): Before a single workflow gets built we spend two weeks shadowing the people doing the work. Here is the exact checklist, and the five questions that decide whether a process should be automated at all.
+- [Designing an AI agent that knows when to stop](https://bytewave.consultancy/blog/ai-agent-that-knows-when-to-stop/): Confidence thresholds, escalation paths and the audit record: the four guards we put on every document-reading agent before it touches production data.
+- [FHIR without the $600k integration project](https://bytewave.consultancy/blog/fhir-without-a-600k-project/): Healthcare integration budgets are frightening mostly because they are scoped around screens instead of resources. A pragmatic route from fax-era referral intake to a real FHIR pipeline.
+- [Speed to lead is an automation problem wearing a sales costume](https://bytewave.consultancy/blog/real-estate-speed-to-lead/): Property portals bury leads under the same inbox as maintenance requests. What ninety seconds of automated response actually does to conversion, and the compliance you must not skip.
+- [Build, buy, or glue: a decision that stops being a debate](https://bytewave.consultancy/blog/build-buy-or-glue/): We use the same four questions on every platform choice, and clients disagree with us about once a quarter. Here is the sheet.
+- [Credential hygiene for people who automate other people's systems](https://bytewave.consultancy/blog/credential-hygiene-for-automations/): Automations outlive the employees who created them. Six controls that keep API keys, EHR service accounts and portal logins from becoming a liability.
+- [Maintenance triage and freight exceptions are the same problem](https://bytewave.consultancy/blog/maintenance-triage-logistics-exceptions/): Different vocabulary, identical shape: an unstructured report arrives, something must be decided, and someone must chase the result. One pattern, two industries.
+- [Four reasons automations stall in pilot, and the fix for each](https://bytewave.consultancy/blog/what-stops-a-workflow-from-shipping/): The demo worked. The rollout did not. What actually blocks a workflow from going live, ordered by how often we meet it.
+
+## Questions we get asked
+
+- **What does the two-week Automation Audit actually give us?** A ranked backlog. We map the process as it really runs — not as the SOP describes it — and hand back every candidate with effort, risk and payback on the same line. It starts at $6,400 and needs roughly four hours of your team's time across the fortnight. You own the document whether or not you continue with us.
+- **Who builds it, and who owns the code afterwards?** A named engineer on our side builds it alongside one decision-maker on yours. Scope is fixed before work starts, and everything we write — workflows, infrastructure definitions, runbooks — is handed to you. There is no proprietary runtime you have to keep paying for.
+- **How quickly can work start?** Usually within a week or two of a signed scope. The audit runs first and takes two weeks; build work begins the week after the audit lands, because the backlog it produces is the build plan.
+- **What happens after launch — do you disappear?** No. Every engagement includes run-state support, and the Fractional Automation Partner model exists for teams that want an engineer on call rather than a project. You get alerting, a runbook and a named person before anything goes live.
+- **How do you handle credentials and sensitive data?** Secrets live in a managed secret store, never in code, spreadsheets or chat. Access is least-privilege and audited, production data stays in your tenancy wherever the platform allows it, and we run a security review early rather than at the end. Our security page lists the controls in detail.
+- **Will you put an AI agent in a process that must not fail?** Only where it earns its place. Agents are good at reading messy input and choosing a next step; they are bad at being the only thing standing between you and a compliance breach. We keep the deterministic parts deterministic, put a human approval step on anything irreversible, and tell you plainly when the honest answer is a rules engine rather than a model.
+- **Do you work with our existing stack, or do we have to replatform?** We work with what you run: AWS, Azure, GCP or Hetzner, Terraform, GitHub Actions, Grafana, Sentry, plus whatever SaaS sits in the middle. If a replatform is genuinely the cheaper path we will say so and give you a strangler-fig plan — but that is a recommendation, not a precondition.
+- **Why not just buy an off-the-shelf automation tool?** Sometimes you should, and we will tell you so. Build-versus-buy turns on how specific the process is to you. If your workflow is the reason customers choose you, a generic tool will fight you forever. If it is commodity work, buying is usually right and we will point you at it.
+- **Does this website track me?** No. There are no cookies, no local storage, no third-party analytics and no ad pixels on the public site. Content is fetched from our own server and nothing is cached on your device. The privacy page explains exactly what the admin portal stores, which is a single session cookie for the person signing in.
+
+## Optional
+
+- [Full site as markdown](https://bytewave.consultancy/markdown.md)
+- [Privacy and browser data policy](https://bytewave.consultancy/privacy/)
+- [Security posture](https://bytewave.consultancy/security/)
+

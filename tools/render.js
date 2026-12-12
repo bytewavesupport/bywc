@@ -1,22 +1,45 @@
 const esc = (s = "") =>
-  String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  String(s ?? "").replace(
+    /[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
+  );
 
 export const fmtDate = (iso) =>
-  new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
+  new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
 
 export const initials = (n = "") =>
-  (n || "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+  (n || "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase();
 
-const star = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg>';
+const star =
+  '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L1.8 9.4 9 8.6z"/></svg>';
 
 const covered = (p) => p.cover || "/assets/img/note-cover.svg";
 
-export const hrefFor = (p, base = "") => (p.static ? `${base}/blog/${p.slug}/` : `${base}/blog/post/?slug=${encodeURIComponent(p.slug)}`);
+export const hrefFor = (p, base = "") =>
+  p.static ? `${base}/blog/${p.slug}/` : `${base}/blog/post/?slug=${encodeURIComponent(p.slug)}`;
 
 const readHtml = (body) => {
   const heads = [];
   const html = String(body || "").replace(/<h([23])([^>]*)>(.*?)<\/h\1>/gs, (m, lvl, attrs, text) => {
-    const id = (attrs.match(/id="([^"]+)"/) || [])[1] || text.toLowerCase().replace(/<[^>]+>/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
+    const id =
+      (attrs.match(/id="([^"]+)"/) || [])[1] ||
+      text
+        .toLowerCase()
+        .replace(/<[^>]+>/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "")
+        .slice(0, 60);
     heads.push({ level: +lvl, id, text: text.replace(/<[^>]+>/g, "") });
     return `<h${lvl} id="${id}">${text}</h${lvl}>`;
   });
@@ -49,7 +72,10 @@ export function rowHtml(p, base = "") {
           <h3 class="h4"><a href="${href}">${esc(p.title)}</a></h3>
           <p class="muted" style="font-size:.95rem;margin-top:.35rem">${esc(p.excerpt)}</p>
         </div>
-        <div class="row" style="gap:.4rem">${(p.tags || []).slice(0, 2).map((t) => `<span class="chip">#${esc(t)}</span>`).join("")}</div>
+        <div class="row" style="gap:.4rem">${(p.tags || [])
+          .slice(0, 2)
+          .map((t) => `<span class="chip">#${esc(t)}</span>`)
+          .join("")}</div>
       </article>`;
 }
 
@@ -72,13 +98,19 @@ export function reviewHtml(t) {
 export function topicChips(posts, base = "") {
   const topics = [...new Set(posts.map((p) => p.topic))];
   return topics
-    .map((t) => `<button type="button" data-topic="${esc(t)}" aria-pressed="false">${esc(t)}<span class="badge-count">${posts.filter((p) => p.topic === t).length}</span></button>`)
+    .map(
+      (t) =>
+        `<button type="button" data-topic="${esc(t)}" aria-pressed="false">${esc(t)}<span class="badge-count">${posts.filter((p) => p.topic === t).length}</span></button>`
+    )
     .join("");
 }
 
 export function industryChips(reviews) {
   return [...new Set(reviews.map((r) => r.industry).filter(Boolean))]
-    .map((i) => `<button type="button" data-ind="${esc(i)}" aria-pressed="false">${esc(i)}<span class="badge-count">${reviews.filter((r) => r.industry === i).length}</span></button>`)
+    .map(
+      (i) =>
+        `<button type="button" data-ind="${esc(i)}" aria-pressed="false">${esc(i)}<span class="badge-count">${reviews.filter((r) => r.industry === i).length}</span></button>`
+    )
     .join("");
 }
 
@@ -89,7 +121,11 @@ export function articleHtml(post, all, base = "") {
   const prev = sorted[i + 1];
   const next = sorted[i - 1];
   const topical = all
-    .filter((p) => p.slug !== post.slug && (p.topic === post.topic || (p.tags || []).some((t) => (post.tags || []).includes(t))))
+    .filter(
+      (p) =>
+        p.slug !== post.slug &&
+        (p.topic === post.topic || (p.tags || []).some((t) => (post.tags || []).includes(t)))
+    )
     .slice(0, 3);
   const related =
     topical.length >= 3
@@ -127,7 +163,10 @@ export function articleHtml(post, all, base = "") {
         </div>
       </div>
       <nav class="article__toc" aria-label="On this page">
-        ${heads.filter((h) => h.level === 2).map((h) => `<a href="#${esc(h.id)}">${esc(h.text)}</a>`).join("")}
+        ${heads
+          .filter((h) => h.level === 2)
+          .map((h) => `<a href="#${esc(h.id)}">${esc(h.text)}</a>`)
+          .join("")}
       </nav>
     </div>
     <footer class="stack" style="margin-top:3.4rem;border-top:1px solid var(--line);padding-top:2rem">

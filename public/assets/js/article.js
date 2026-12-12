@@ -1,7 +1,8 @@
 (() => {
   "use strict";
   const { qs, qsa, esc, fmtDate, loadJSON, toast, url } = window.BYWC;
-    const postUrl = (p) => url(p.static ? `/blog/${p.slug}/` : `/blog/post/?slug=${encodeURIComponent(p.slug)}`);
+  const postUrl = (p) =>
+    url(p.static ? `/blog/${p.slug}/` : `/blog/post/?slug=${encodeURIComponent(p.slug)}`);
 
   const slug = new URLSearchParams(location.search).get("slug") || "";
 
@@ -18,7 +19,8 @@
       qs("#aExcerpt").textContent = slug
         ? `“${slug}” is not in the index. It may have been renamed — the list below is current as of this load.`
         : "The full index is one click away.";
-      qs("#aBody").innerHTML = `<div class="notice"><a class="link-arrow" href="${url("/blog/")}">Open all field notes
+      qs("#aBody").innerHTML =
+        `<div class="notice"><a class="link-arrow" href="${url("/blog/")}">Open all field notes
         <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h9M8 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></a></div>`;
       qs("#aToc").remove();
       if (data) related(data.posts.slice(0, 3));
@@ -95,7 +97,9 @@
         .join("") || "";
 
     const topical = data.posts.filter(
-      (p) => p.slug !== post.slug && (p.topic === post.topic || (p.tags || []).some((t) => (post.tags || []).includes(t)))
+      (p) =>
+        p.slug !== post.slug &&
+        (p.topic === post.topic || (p.tags || []).some((t) => (post.tags || []).includes(t)))
     );
     const fresh = data.posts
       .filter((p) => p.slug !== post.slug && !topical.includes(p))

@@ -32,17 +32,15 @@ check(
 );
 check(
   "allowlist has members",
-  configured ? !!process.env.ADMIN_EMAILS : !!read(".env.example").match(/^ADMIN_EMAILS=\S+/m),
-  "set ADMIN_EMAILS or nobody can sign in"
+  configured ? !!process.env.ADMIN_EMAIL : !!read(".env.example").match(/^ADMIN_EMAIL=\S+/m),
+  "set ADMIN_EMAIL or nobody can sign in"
 );
 check(
   "allowlist addresses valid",
-  (process.env.ADMIN_EMAILS || "")
-    .split(",")
-    .every((e) => !e.trim() || /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(e.trim()))
+  !configured || /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(process.env.ADMIN_EMAIL || "")
 );
 
-for (const f of ["blog.json", "testimonials.json", "site.json"]) {
+for (const f of ["blog.json", "testimonials.json", "site.json", "faqs.json"]) {
   let ok = false;
   try {
     JSON.parse(read("public", "content", f));
@@ -268,16 +266,25 @@ const code = sources
   .replace(/https?:\/\/[^\s"'`)]+/g, "");
 const commentHit = code.match(/<!--|\/\*|(?:^|[^:"'`\\])\/\/\s*[A-Za-z]/);
 check(
-  "no docs files in the repo",
-  !fs.readdirSync(ROOT).some((f) => f.endsWith(".md")) &&
-    !exists("docs") &&
-    !fs.readdirSync(PUB).some((f) => f.endsWith(".md"))
+  "machine-readable files are built",
+  exists("public", "llms.txt") && exists("public", "markdown.md"),
+  "run: npm run build"
+);
+check(
+  "llms.txt follows the spec shape",
+  read("public", "llms.txt").startsWith("# ") && read("public", "llms.txt").includes("## Pages")
 );
 check(
   "env template lists every secret",
-  ["SITE_ORIGIN", "SESSION_SECRET", "OTP_PEPPER", "ADMIN_EMAILS", "SMTP_HOST", "OTP_SHOW_IN_LOGS"].every(
-    (k) => read(".env.example").includes(k + "=")
-  )
+  [
+    "SITE_ORIGIN",
+    "SESSION_SECRET",
+    "OTP_PEPPER",
+    "ADMIN_EMAIL",
+    "ADMIN_PASSWORD",
+    "TURSO_DATABASE_URL",
+    "SMTP_HOST",
+  ].every((k) => read(".env.example").includes(k + "="))
 );
 check(
   "gitignore hides env and private data",

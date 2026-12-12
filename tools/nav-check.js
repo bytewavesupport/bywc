@@ -7,7 +7,19 @@ const W = +(process.argv[3] || 390);
 const PORT = 9455;
 const PROFILE = "/tmp/nav-" + process.pid;
 
-const chrome = spawn(CHROME, ["--headless=new", "--no-sandbox", "--disable-gpu", `--remote-debugging-port=${PORT}`, `--user-data-dir=${PROFILE}`, "--window-size=1000,900", "about:blank"], { stdio: "ignore" });
+const chrome = spawn(
+  CHROME,
+  [
+    "--headless=new",
+    "--no-sandbox",
+    "--disable-gpu",
+    `--remote-debugging-port=${PORT}`,
+    `--user-data-dir=${PROFILE}`,
+    "--window-size=1000,900",
+    "about:blank",
+  ],
+  { stdio: "ignore" }
+);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 let wsUrl;
@@ -19,7 +31,11 @@ for (let i = 0; i < 60; i++) {
   } catch {}
   await wait(250);
 }
-if (!wsUrl) { console.log("no debugger"); chrome.kill(); process.exit(1); }
+if (!wsUrl) {
+  console.log("no debugger");
+  chrome.kill();
+  process.exit(1);
+}
 
 const ws = new WebSocket(wsUrl);
 await new Promise((r) => (ws.onopen = r));
@@ -27,7 +43,10 @@ await new Promise((r) => (ws.onopen = r));
 const inflight = new Map();
 ws.onmessage = (e) => {
   const m = JSON.parse(e.data);
-  if (m.id && inflight.has(m.id)) { inflight.get(m.id)(m); inflight.delete(m.id); }
+  if (m.id && inflight.has(m.id)) {
+    inflight.get(m.id)(m);
+    inflight.delete(m.id);
+  }
 };
 let seq = 0;
 function send(method, params = {}) {
@@ -35,16 +54,28 @@ function send(method, params = {}) {
   return new Promise((res) => {
     inflight.set(id, res);
     ws.send(JSON.stringify({ id, method, params }));
-    setTimeout(() => { if (inflight.has(id)) { inflight.delete(id); res({ timedOut: method }); } }, 10000);
+    setTimeout(() => {
+      if (inflight.has(id)) {
+        inflight.delete(id);
+        res({ timedOut: method });
+      }
+    }, 10000);
   });
 }
 
 await send("Page.enable");
 await send("Runtime.enable");
-await send("Emulation.setDeviceMetricsOverride", { width: W, height: 844, deviceScaleFactor: 1, mobile: W < 700 });
+await send("Emulation.setDeviceMetricsOverride", {
+  width: W,
+  height: 844,
+  deviceScaleFactor: 1,
+  mobile: W < 700,
+});
 await send("Page.navigate", { url: URL });
 await wait(2000);
-await send("Runtime.evaluate", { expression: `document.querySelector('#burger')?.click(); document.querySelectorAll('details.menu').forEach(d => d.open = true); 1` });
+await send("Runtime.evaluate", {
+  expression: `document.querySelector('#burger')?.click(); document.querySelectorAll('details.menu').forEach(d => d.open = true); 1`,
+});
 await wait(800);
 
 const EXPR = `(() => {

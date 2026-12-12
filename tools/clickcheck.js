@@ -6,7 +6,19 @@ const URL = process.argv[2] || "http://localhost:3000/";
 const PORT = 9479;
 const PROFILE = "/tmp/click-" + process.pid;
 
-const chrome = spawn(CHROME, ["--headless=new", "--no-sandbox", "--disable-gpu", `--remote-debugging-port=${PORT}`, `--user-data-dir=${PROFILE}`, "--window-size=1280,900", "about:blank"], { stdio: "ignore" });
+const chrome = spawn(
+  CHROME,
+  [
+    "--headless=new",
+    "--no-sandbox",
+    "--disable-gpu",
+    `--remote-debugging-port=${PORT}`,
+    `--user-data-dir=${PROFILE}`,
+    "--window-size=1280,900",
+    "about:blank",
+  ],
+  { stdio: "ignore" }
+);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 let wsUrl;
@@ -22,14 +34,41 @@ const ws = new WebSocket(wsUrl);
 await new Promise((r) => (ws.onopen = r));
 let seq = 0;
 const inflight = new Map();
-ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id && inflight.has(m.id)) { inflight.get(m.id)(m); inflight.delete(m.id); } };
-const send = (method, params = {}) => new Promise((res) => { const id = ++seq; inflight.set(id, res); ws.send(JSON.stringify({ id, method, params })); setTimeout(() => { if (inflight.has(id)) { inflight.delete(id); res({ timedOut: method }); } }, 12000); });
+ws.onmessage = (e) => {
+  const m = JSON.parse(e.data);
+  if (m.id && inflight.has(m.id)) {
+    inflight.get(m.id)(m);
+    inflight.delete(m.id);
+  }
+};
+const send = (method, params = {}) =>
+  new Promise((res) => {
+    const id = ++seq;
+    inflight.set(id, res);
+    ws.send(JSON.stringify({ id, method, params }));
+    setTimeout(() => {
+      if (inflight.has(id)) {
+        inflight.delete(id);
+        res({ timedOut: method });
+      }
+    }, 12000);
+  });
 const val = async (expression) => {
   const r = await send("Runtime.evaluate", { expression, returnByValue: true });
   if (process.env.TRACE) console.log("  RAW:", JSON.stringify(r).slice(0, 260));
-  if (r.exceptionDetails) console.log("  EVAL EXC:", (r.exceptionDetails.exception?.description || r.exceptionDetails.text || "").slice(0, 200).replace(/\n/g, " | "));
+  if (r.exceptionDetails)
+    console.log(
+      "  EVAL EXC:",
+      (r.exceptionDetails.exception?.description || r.exceptionDetails.text || "")
+        .slice(0, 200)
+        .replace(/\n/g, " | ")
+    );
   const v = r.result?.result?.value ?? r.result?.value;
-  try { return typeof v === "string" ? JSON.parse(v) : v; } catch { return v; }
+  try {
+    return typeof v === "string" ? JSON.parse(v) : v;
+  } catch {
+    return v;
+  }
 };
 
 await send("Page.enable");
@@ -68,14 +107,26 @@ for (const y of [0, 300, 700, 1200, 2000, 3200, 5000, 8000]) {
   await send("Runtime.evaluate", { expression: `window.scrollTo(0, ${y})` });
   await wait(700);
   const d = await val(PROBE);
-  if (!d && process.env.TRACE) { const t = await val('1+1'); console.log('  sanity:', JSON.stringify(t)); }
-  if (!d) { console.log(`  y=${y}: probe failed`); continue; }
+  if (!d && process.env.TRACE) {
+    const t = await val("1+1");
+    console.log("  sanity:", JSON.stringify(t));
+  }
+  if (!d) {
+    console.log(`  y=${y}: probe failed`);
+    continue;
+  }
   rows.push(d);
-  console.log(`  y=${String(d.y).padStart(5)}  visible=${String(d.visible).padStart(3)}  clickable=${String(d.clickable).padStart(3)}  ${d.clickable === d.visible ? "OK" : "BLOCKED: " + JSON.stringify(d.blockers)}`);
+  console.log(
+    `  y=${String(d.y).padStart(5)}  visible=${String(d.visible).padStart(3)}  clickable=${String(d.clickable).padStart(3)}  ${d.clickable === d.visible ? "OK" : "BLOCKED: " + JSON.stringify(d.blockers)}`
+  );
 }
 
 const bad = rows.filter((r) => r.clickable < r.visible);
-console.log(bad.length ? `\n  INTERACTION BROKEN at ${bad.length} scroll depth(s)\n` : "\n  every visible control is hit-testable at all depths\n");
+console.log(
+  bad.length
+    ? `\n  INTERACTION BROKEN at ${bad.length} scroll depth(s)\n`
+    : "\n  every visible control is hit-testable at all depths\n"
+);
 
 const clickTargets = [
   ["nav Work", 'a[href$="/work/"]'],
@@ -98,13 +149,28 @@ for (const [label, sel] of clickTargets) {
     const b = el.getBoundingClientRect();
     return { x: Math.round(b.left + b.width / 2), y: Math.round(b.top + b.height / 2), href: el.getAttribute("href") };
   })()))`);
-  if (!box) { console.log(`  ${label.padEnd(18)} selector not found`); continue; }
+  if (!box) {
+    console.log(`  ${label.padEnd(18)} selector not found`);
+    continue;
+  }
   const t = typeof box === "string" ? JSON.parse(box) : box;
-  const hit = await val(`(() => { const h = document.elementFromPoint(${t.x}, ${t.y}); return h ? h.tagName.toLowerCase() : "null"; })()`);
-  for (const type of ["mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type, x: t.x, y: t.y, button: "left", clickCount: 1, buttons: type === "mousePressed" ? 1 : 0 });
+  const hit = await val(
+    `(() => { const h = document.elementFromPoint(${t.x}, ${t.y}); return h ? h.tagName.toLowerCase() : "null"; })()`
+  );
+  for (const type of ["mousePressed", "mouseReleased"])
+    await send("Input.dispatchMouseEvent", {
+      type,
+      x: t.x,
+      y: t.y,
+      button: "left",
+      clickCount: 1,
+      buttons: type === "mousePressed" ? 1 : 0,
+    });
   await wait(1600);
   const path = await val("location.pathname");
-  console.log(`  ${label.padEnd(18)} → ${t.href} | top element: ${hit} | landed: ${path} ${path !== "/" ? "✓" : "✗"}`);
+  console.log(
+    `  ${label.padEnd(18)} → ${t.href} | top element: ${hit} | landed: ${path} ${path !== "/" ? "✓" : "✗"}`
+  );
 }
 ws.close();
 chrome.kill();

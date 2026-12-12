@@ -35,7 +35,10 @@ main {
   border: 1px solid var(--line-2);
   border-radius: var(--nav-r);
   box-shadow: 0 8px 22px -18px rgba(17, 26, 33, 0.5);
-  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), background var(--dur) var(--ease);
+  transition:
+    border-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease),
+    background var(--dur) var(--ease);
 }
 .bar.is-stuck .bar__inner {
   background: rgba(255, 255, 255, 0.97);
@@ -86,7 +89,9 @@ main {
   font-size: 0.9rem;
   font-weight: 500;
   color: var(--fg-2);
-  transition: color 0.18s var(--ease), background 0.18s var(--ease);
+  transition:
+    color 0.18s var(--ease),
+    background 0.18s var(--ease);
   cursor: pointer;
   list-style: none;
 }
@@ -330,7 +335,6 @@ main {
     height: 58px;
   }
 }
-
 
 footer {
   background: var(--ink);
@@ -651,7 +655,9 @@ footer .social a:hover {
   color: var(--fg-inv-2);
   padding-block: 0.35rem;
   border-radius: 6px;
-  transition: color 0.16s var(--ease), transform 0.16s var(--ease);
+  transition:
+    color 0.16s var(--ease),
+    transform 0.16s var(--ease);
 }
 .footer-col a:hover {
   color: #fff;

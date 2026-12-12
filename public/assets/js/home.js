@@ -1,7 +1,8 @@
 (() => {
   "use strict";
   const { qs, qsa, esc, loadJSON, toast, prefersReduced, url } = window.BYWC;
-    const postUrl = (p) => url(p.static ? `/blog/${p.slug}/` : `/blog/post/?slug=${encodeURIComponent(p.slug)}`);
+  const postUrl = (p) =>
+    url(p.static ? `/blog/${p.slug}/` : `/blog/post/?slug=${encodeURIComponent(p.slug)}`);
 
   const EDGES = [
     ["trigger", "parse"],
@@ -30,7 +31,14 @@
     const gPackets = qs("#heroPackets", box);
     const log = qs("#heroLog", box);
     const nodes = qsa(".node", box).map((el) => {
-      const n = { el, id: el.dataset.node, ax: +el.dataset.x / 100, ay: +el.dataset.y / 100, x: +el.dataset.x / 100, y: +el.dataset.y / 100 };
+      const n = {
+        el,
+        id: el.dataset.node,
+        ax: +el.dataset.x / 100,
+        ay: +el.dataset.y / 100,
+        x: +el.dataset.x / 100,
+        y: +el.dataset.y / 100,
+      };
       el.style.left = `${n.x * 100}%`;
       el.style.top = `${n.y * 100}%`;
       return n;
@@ -197,7 +205,10 @@
 
     (async function cycle() {
       while (alive && !prefersReduced) {
-        if (!visible) { await wait(400); continue; }
+        if (!visible) {
+          await wait(400);
+          continue;
+        }
         await runLoop();
       }
       if (prefersReduced && log) log.children[1].textContent = "workflow idle · 7 steps ready";
@@ -247,7 +258,7 @@
           `
           <article class="card card--hover post-card reveal is-in" data-delay="${i}">
             <a class="post-card__thumb" href="${postUrl(p)}" tabindex="-1" aria-hidden="true">
-              <img src="${url(p.cover || '/assets/img/note-cover.svg')}" alt="" loading="lazy">
+              <img src="${url(p.cover || "/assets/img/note-cover.svg")}" alt="" loading="lazy">
               <span>${esc(p.topic)}</span>
             </a>
             <div class="post-card__meta"><em>${esc(p.topic)}</em> · ${esc(p.date)} · ${p.read} min</div>
@@ -259,7 +270,8 @@
         );
       });
     } catch {
-      if (!root.querySelector(".post-card")) root.insertAdjacentHTML("beforeend", `<p class="dim">Field notes are temporarily unavailable.</p>`);
+      if (!root.querySelector(".post-card"))
+        root.insertAdjacentHTML("beforeend", `<p class="dim">Field notes are temporarily unavailable.</p>`);
     }
   }
 

@@ -44,6 +44,12 @@
           <option value="long">Longest read</option>
           <option value="az">Title A–Z</option>
         </select>
+        <select class="select" id="bSince" aria-label="Filter by date">
+          <option value="">Any time</option>
+          <option value="30">Last 30 days</option>
+          <option value="90">Last 90 days</option>
+          <option value="365">Last year</option>
+        </select>
         <div class="tabs" role="group" aria-label="Layout">
           <button class="tab" id="viewGrid" data-view="grid" aria-selected="true">Cards</button>
           <button class="tab" id="viewList" data-view="list" aria-selected="false">List</button>
@@ -52,8 +58,11 @@
 
       <div class="tagfilter" id="bTopics" role="group" aria-label="Filter by topic"></div>
 
+      <div class="tagfilter" id="bTags" role="group" aria-label="Filter by tag"></div>
+
       <div class="filters__meta">
         <span id="bResultsInfo">—</span>
+        <span class="row" id="bActive" style="gap: 0.4rem; flex-wrap: wrap"></span>
         <button class="btn btn--quiet btn--sm" id="bClear" hidden>Clear filters</button>
       </div>
     </div>

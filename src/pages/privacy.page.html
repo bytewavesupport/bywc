@@ -107,8 +107,9 @@
         <div>
           <h3 class="h4">Admin portal accounts</h3>
           <p>
-            For the people added to the allowlist: name, email, phone if enabled, role, hashed session records, one-time-code hashes, and a
-            login audit log. No passwords are ever stored — authentication is OAuth or OTP.
+            For the single admin account: the email address, a scrypt password hash (never the password itself), the authenticator secret,
+            hashed session records, one-time-code hashes, and a login audit log. Sign-in is the password, then a six-digit code by email or
+            from Google Authenticator.
           </p>
         </div>
       </div>
