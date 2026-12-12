@@ -1,52 +1,55 @@
 # Deployment
 
-One Oracle Cloud VM runs the Node app, Cloudflare sits in front, Turso holds the data.
-No Docker, no second host, no split origin.
+Everything below happens in a browser or on the server. Your laptop is never involved — no local
+clone, no local `.env`, no local build. The server pulls straight from GitHub.
 
 ```
-visitor → Cloudflare (proxy, TLS, bots) → Caddy on the VM (:443) → node :8787 → Turso
+GitHub → Oracle VM (git pull, build, node :8787) → Caddy :443 → Cloudflare → visitor
 ```
 
-## 1. Database first (Turso)
+## 1. Database — Turso, in the browser
 
-Do this before the server so the app has somewhere to write on its first boot.
+Open [app.turso.tech](https://app.turso.tech), sign in with GitHub.
+
+1. **Create database** → name `bywc` → pick the region closest to your Oracle region.
+2. Open it → copy the **Database URL** (`libsql://bywc-xxxx.turso.io`).
+3. **Tokens** → **Create token** → copy it. It is shown once.
+
+Keep both. They go into the env file in step 8. Nothing is installed anywhere.
+
+## 2. SSH key — generated inside Oracle's Cloud Shell
+
+Open the Oracle Cloud console, then the **Cloud Shell** icon (`>_`) in the top bar. It is a bash
+prompt in your browser with 5 GB of persistent storage, so the private key never touches your
+machine.
 
 ```bash
-curl -sSfL https://get.tur.so/install.sh | bash
-turso auth signup
-turso db create bywc
-turso db show bywc --url          # → libsql://bywc-xxxx.turso.io
-turso db tokens create bywc       # → the auth token, shown once
+ssh-keygen -t ed25519 -N "" -f ~/.ssh/id_ed25519 -C "bywc"
+cat ~/.ssh/id_ed25519.pub
 ```
 
-Keep both values; they go in the env file in step 5.
+Copy that one line. It goes into the instance in the next step.
 
-## 2. The VM (Oracle Cloud)
+## 3. The VM
 
-**Console → Compute → Instances → Create instance.**
+**Compute → Instances → Create instance.**
 
 | Field | Value |
 | --- | --- |
 | Image | Canonical Ubuntu 24.04 |
 | Shape | `VM.Standard.A1.Flex`, 2 OCPU / 12 GB |
-| Boot volume | 47 GB (the minimum) |
-| SSH keys | upload your public key |
+| Boot volume | 47 GB |
+| SSH keys | **Paste public keys** → paste the line from step 2 |
 
-If you get **"out of host capacity"**, try another availability domain, or pick
-`VM.Standard.E2.1.Micro` (1 GB RAM) — that is still enough for this app. Note the public IP.
+If you get **"out of host capacity"**, pick another availability domain, or use
+`VM.Standard.E2.1.Micro`. Note the public IP.
 
 ### Open the ports — both layers
 
-**Cloud side:** VCN → Security Lists → Default → Add Ingress Rules.
+**Console:** VCN → Security Lists → Default → Add Ingress Rules: TCP **80** and **443** from
+`0.0.0.0/0`, TCP **22** from `0.0.0.0/0` (Cloud Shell's egress address is not fixed).
 
-| Source | Protocol | Port |
-| --- | --- | --- |
-| `0.0.0.0/0` | TCP | 80 |
-| `0.0.0.0/0` | TCP | 443 |
-| your IP | TCP | 22 |
-
-**Server side.** Oracle's Ubuntu images ship with iptables rules that reject everything except
-SSH. This is the step everyone forgets:
+**Server.** Oracle's Ubuntu images reject everything but SSH. This is the step people miss:
 
 ```bash
 ssh ubuntu@<vm-ip>
@@ -55,33 +58,75 @@ sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 443 -j ACCEPT
 sudo netfilter-persistent save
 ```
 
-## 3. Node 22 and the app
+## 4. Node, Caddy and a service account
+
+Still inside the Cloud Shell session, on the VM:
 
 ```bash
 curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
 sudo apt-get install -y nodejs git caddy
 
 sudo useradd --system --create-home --shell /usr/sbin/nologin bywc
-sudo git clone https://github.com/bytewavesupport/bywc.git /srv/bywc
-sudo chown -R bywc:bywc /srv/bywc
-cd /srv/bywc && sudo -u bywc npm ci --omit=dev
+sudo mkdir -p /srv/bywc && sudo chown bywc:bywc /srv/bywc
+```
+
+## 5. Give the server read access to the repo
+
+**If the repo is public**, skip to step 6 and clone over HTTPS.
+
+**If it is private**, create a deploy key on the server — read-only, no password, scoped to this
+one repository:
+
+```bash
+sudo -u bywc mkdir -p /home/bywc/.ssh && sudo chmod 700 /home/bywc/.ssh
+sudo -u bywc ssh-keygen -t ed25519 -N "" -f /home/bywc/.ssh/id_ed25519 -C "bywc-server"
+sudo cat /home/bywc/.ssh/id_ed25519.pub
+```
+
+Copy that output, then in the browser: **GitHub → the repo → Settings → Deploy keys → Add deploy
+key**, paste it, leave "Allow write access" unticked.
+
+Then record GitHub's host key so `git` trusts it:
+
+```bash
+sudo -u bywc ssh -o StrictHostKeyChecking=accept-new -T git@github.com || true
+```
+
+## 6. Clone and build
+
+```bash
+# private repo
+sudo -u bywc git clone git@github.com:bytewavesupport/bywc.git /srv/bywc
+
+# public repo instead
+sudo -u bywc git clone https://github.com/bytewavesupport/bywc.git /srv/bywc
+
+cd /srv/bywc
+sudo -u bywc npm ci --omit=dev
 sudo -u bywc npm run build
 ```
 
-`npm run build` renders `public/` and regenerates `llms.txt` and `markdown.md`. It must run on the
-server, and again after every content-affecting update.
+`npm run build` renders `public/` and regenerates `llms.txt` and `markdown.md`. It runs on the
+server, and again after every update.
 
-## 4. Where `.env` lives
+## 7. Where `.env` lives
 
-Two different files, and this matters:
+**Only on the server.** There is no `.env` in the repo and none on your machine. The file is
+`/etc/bywc/bywc.env`, mode `600`, owned by root, injected by systemd.
 
-| Where | File | Used by |
-| --- | --- | --- |
-| Your laptop | `<repo>/.env` | `npm run dev` — gitignored, never committed |
-| Production | `/etc/bywc/bywc.env` | systemd passes it in — mode `600`, owned by root |
+In development a `.env` at the repo root is read instead — irrelevant here, and gitignored.
 
-The app reads `.env` from the repo root in development. In production we never create one; systemd
-injects the variables, and dotenv leaves existing values alone.
+## 8. The env file
+
+Generate the two secrets first, on the server:
+
+```bash
+cd /srv/bywc
+npm run secret     # prints 64 hex characters → SESSION_SECRET
+npm run secret     # run again            → OTP_PEPPER
+```
+
+Then create the file:
 
 ```bash
 sudo mkdir -p /etc/bywc
@@ -90,42 +135,35 @@ NODE_ENV=production
 SITE_ORIGIN=https://yourdomain.com
 PORT=8787
 
-SESSION_SECRET=REPLACE_ME
-OTP_PEPPER=REPLACE_ME
+SESSION_SECRET=PASTE_FROM_ABOVE
+OTP_PEPPER=PASTE_FROM_ABOVE
 
 ADMIN_EMAIL=you@yourdomain.com
-ADMIN_PASSWORD=REPLACE_ME
+ADMIN_PASSWORD=CHANGE_ME_12_PLUS_CHARACTERS
 
 TURSO_DATABASE_URL=libsql://bywc-xxxx.turso.io
-TURSO_AUTH_TOKEN=REPLACE_ME
+TURSO_AUTH_TOKEN=PASTE_FROM_STEP_1
 
 SMTP_HOST=smtp.yourprovider.com
 SMTP_PORT=587
 SMTP_SECURE=false
 SMTP_USER=you@yourdomain.com
-SMTP_PASS=REPLACE_ME
+SMTP_PASS=PASTE_ME
 OTP_EMAIL_FROM=BYWC Admin <no-reply@yourdomain.com>
 LEAD_NOTIFY=you@yourdomain.com
 
 SESSION_IDLE_MINUTES=60
 SESSION_ABSOLUTE_HOURS=12
 EOF
+
 sudo chmod 600 /etc/bywc/bywc.env
 sudo chown root:root /etc/bywc/bywc.env
 ```
 
-Generate the two secrets on the server — run the command twice:
+`ADMIN_PASSWORD` is hashed into Turso on the first boot and ignored afterwards — delete the line
+once you have signed in. Leave `ADMIN_TOTP_SECRET` out; one is generated and shown in the console.
 
-```bash
-npm run secret        # paste into SESSION_SECRET
-npm run secret        # paste into OTP_PEPPER
-```
-
-`ADMIN_PASSWORD` must be 12+ characters. It is hashed into the database on the first boot and
-ignored after that, so you can delete the line afterwards. Leave `ADMIN_TOTP_SECRET` blank — a
-secret is generated for you and shown in the console under **Security**.
-
-## 5. Run it as a service
+## 9. Run it as a service
 
 ```bash
 sudo tee /etc/systemd/system/bywc.service > /dev/null <<'EOF'
@@ -150,19 +188,16 @@ EOF
 
 sudo systemctl daemon-reload
 sudo systemctl enable --now bywc
-sudo journalctl -u bywc -f        # watch the first boot
+sudo journalctl -u bywc -f
 ```
 
-You want to see `listening on :8787`, `database turso`, and `bootstrap admin credentials created`.
+Expect `listening on :8787`, `database turso`, `bootstrap admin credentials created`. Then:
 
 ```bash
 curl -s localhost:8787/api/health
 ```
 
-## 6. Caddy in front
-
-Replace the Caddyfile. The `www` block redirects rather than serving, so the site stays on one
-origin — the session cookie and CSRF check depend on that.
+## 10. Caddy in front
 
 ```bash
 sudo tee /etc/caddy/Caddyfile > /dev/null <<'EOF'
@@ -179,67 +214,104 @@ EOF
 sudo systemctl reload caddy
 ```
 
-At this point point DNS straight at the VM (grey cloud) so Caddy can issue a Let's Encrypt
-certificate. Check `https://yourdomain.com` loads before moving on.
+`www` redirects rather than serves, because the session cookie and CSRF check need one origin.
 
-## 7. Custom domain and Cloudflare
+## 11. Custom domain and Cloudflare
 
-**Registrar → nameservers.** Add the domain to Cloudflare, then replace your registrar's
-nameservers with the two Cloudflare gives you. Wait for "Active" in the dashboard.
+All in the browser.
 
-**DNS records** (both proxied — orange cloud):
+1. **Cloudflare → Add a site** → your domain → Free plan.
+2. It shows two nameservers. Replace your registrar's nameservers with them. Wait for **Active**.
+3. **DNS → Records:**
 
-| Type | Name | Content |
-| --- | --- | --- |
-| A | `@` | `<vm-ip>` |
-| CNAME | `www` | `yourdomain.com` |
+   | Type | Name | Content | Proxy |
+   | --- | --- | --- | --- |
+   | A | `@` | `<vm-ip>` | Proxied |
+   | CNAME | `www` | `yourdomain.com` | Proxied |
 
-**SSL/TLS → Overview → Full (strict).** The certificate Caddy already installed on the origin is
-what Cloudflare validates against.
+4. **SSL/TLS → Overview → Full (strict).**
+5. **SSL/TLS → Edge Certificates → Always Use HTTPS: on.**
+6. **Security → Bots → Bot Fight Mode: on.**
+7. **Speed → Optimization → Brotli: on.**
 
-**Then turn on:**
+Let Caddy issue its certificate before you flip the proxy on — set the A record to DNS-only, confirm
+`https://yourdomain.com` loads, then switch it to Proxied.
 
-- SSL/TLS → Edge Certificates → **Always Use HTTPS**
-- Security → Bots → **Bot Fight Mode** — the fake-traffic filter you asked for
-- Speed → Optimization → **Brotli**
-- Caching → **Standard**
+`app.set("trust proxy", 1)` is already in the code, so rate limits see real visitor IPs.
 
-Nothing else needs changing. `app.set("trust proxy", 1)` is already in the code, so visitor IPs and
-the login rate limits see real addresses through the proxy.
+## 12. First sign-in
 
-If you ever want Turnstile on the contact form, it needs a small code change — ask and I will wire
-it.
+1. `https://yourdomain.com/admin/`
+2. Email + `ADMIN_PASSWORD`
+3. Six-digit code by email, or Google Authenticator if mail is slow
+4. **Security → Google Authenticator** — add the secret, confirm one code
+5. **Security → Change password**
 
-## 8. First sign-in
+Then delete the `ADMIN_PASSWORD` line and `sudo systemctl restart bywc`.
 
-1. Open `https://yourdomain.com/admin/`
-2. Email + the `ADMIN_PASSWORD` you set
-3. The six-digit code arrives by email — or use Google Authenticator if mail is slow
-4. **Security → Google Authenticator**: add the secret to the app, confirm one code
-5. **Security → Change password** to something you have not written in a file
+## 13. Disable GitHub Pages
 
-Then delete `ADMIN_PASSWORD` from `/etc/bywc/bywc.env` and `sudo systemctl restart bywc`.
+In the browser: **GitHub → the repo → Actions**, disable the `deploy` workflow, or delete
+`.github/workflows/deploy.yml`. Otherwise every push publishes a static copy with no working
+`/admin`.
 
-## 9. Turn off GitHub Pages
+## 14. Updates, with no laptop
 
-The VM now serves everything. In the repo, delete or disable
-`.github/workflows/deploy.yml`, otherwise every push redeploys a static copy to Pages that has no
-working `/admin`.
-
-## Updating the site
+Manual, on the server:
 
 ```bash
 cd /srv/bywc
-sudo -u bywc git pull
+sudo -u bywc git pull --ff-only
 sudo -u bywc npm ci --omit=dev
 sudo -u bywc npm run build
 sudo systemctl restart bywc
 ```
 
-## Backups
+Or let the server pull on its own:
 
-All content, enquiries and credentials live in Turso, so the VM is disposable — a rebuild is
-`git clone` plus this file. Back up the database on a schedule:
+```bash
+sudo tee /usr/local/bin/bywc-deploy.sh > /dev/null <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+cd /srv/bywc
+sudo -u bywc git pull --ff-only
+sudo -u bywc npm ci --omit=dev
+sudo -u bywc npm run build
+systemctl restart bywc
+EOF
+sudo chmod +x /usr/local/bin/bywc-deploy.sh
+
+sudo tee /etc/systemd/system/bywc-deploy.service > /dev/null <<'EOF'
+[Unit]
+Description=BYWC deploy from GitHub
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/bywc-deploy.sh
+EOF
+
+sudo tee /etc/systemd/system/bywc-deploy.timer > /dev/null <<'EOF'
+[Unit]
+Description=Pull BYWC from GitHub every five minutes
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=5min
+Unit=bywc-deploy.service
+
+[Install]
+WantedBy=timers.target
+EOF
+
+sudo systemctl daemon-reload
+sudo systemctl enable --now bywc-deploy.timer
+```
+
+Push to `main` and the site is live within five minutes.
+
+## 15. Backups
+
+Everything — content, enquiries, credentials — lives in Turso, so the VM is disposable.
 
 ```bash
 turso db dump bywc > /root/bywc-$(date +%F).sql
@@ -249,16 +321,16 @@ turso db dump bywc > /root/bywc-$(date +%F).sql
 
 | Symptom | Cause |
 | --- | --- |
-| Site unreachable, `curl localhost:8787` works | iptables, or the VCN security list — check both |
-| Cloudflare 522 | Caddy is down or not listening on 443 |
+| `localhost:8787` works, the site does not | iptables, or the VCN security list — check both |
+| Cloudflare 522 | Caddy is down or not on 443 |
 | Cloudflare 526 | SSL mode is Full (strict) but the origin cert is missing — reissue with Caddy |
-| `refusing to start: SESSION_SECRET must be…` | env file not loaded, or the value is under 32 characters |
-| Codes never arrive | `SMTP_*` wrong — check `journalctl -u bywc`, or sign in with the authenticator |
-| Console says "not connected" | the API is not on the same origin — check `SITE_ORIGIN` matches the browser's address bar exactly |
-| Instance stopped by Oracle | the Always Free idle policy — restart it, and consider a 2 OCPU / 12 GB resize |
+| `refusing to start: SESSION_SECRET must be…` | env file not loaded, or under 32 characters |
+| Codes never arrive | wrong `SMTP_*` — check `journalctl -u bywc`, or use the authenticator |
+| Console says "not connected" | `SITE_ORIGIN` does not match the address bar exactly |
+| `Permission denied (publickey)` | the key in step 2 was not the one pasted at instance creation |
+| Instance stopped by Oracle | the Always Free idle policy — start it, or resize to 2 OCPU / 12 GB |
 
 ## Cost
 
-Everything here is free: Oracle Always Free compute, Cloudflare's free plan, Turso's free tier.
-The only thing that can cost money is exceeding Turso's free limits, which this site will not come
-close to.
+Oracle Always Free compute, Cloudflare's free plan, Turso's free tier. The only billable risk is
+exceeding Turso's free limits, which this site will not approach.
